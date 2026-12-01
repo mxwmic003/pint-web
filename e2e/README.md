@@ -15,7 +15,7 @@ and tests it in iPhone Safari (WebKit), plus Android and desktop sizes for the s
   for a pint you hold, decoded and matched; B can't open A's; turns to Redeemed when scanned), Delete my account (as
   the DELETE account, made again before every run), Price Scout, Friends between A and B (set up, find, accept, check in, cheers, map layer, pause, friend code, block;
   no account ids in any answer), I'm here and ratings with an emulated location (and that it's never sent), Best
-  rated, the Portfolio drill-down, news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
+  rated, the Portfolio drill-down, Market search, the security re-check (security.spec.ts), news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
   report, and every page at three screen sizes with no errors and no sideways scrolling.
 - **Needs:** `npx playwright install webkit` once, Google Chrome, and the Postgres tools (`brew install libpq`).
 - **macOS keeps the display awake while they run** (`caffeinate`): Safari's engine can't click anything while the

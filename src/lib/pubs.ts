@@ -21,12 +21,40 @@ export interface Pub {
 const tidy = (p: Pub): Pub => ({ ...p, drinks: [...(p.drinks ?? [])].sort((a, b) => a.id - b.id) });
 
 /** Pubs inside a box (the app loads 500 at a time the same way) */
-export async function fetchPubsIn(box: { minLat: number; maxLat: number; minLng: number; maxLng: number }): Promise<Pub[]> {
+export type Box = { minLat: number; maxLat: number; minLng: number; maxLng: number };
+
+// Your location stays in the browser: pubs are always asked for in fixed grid cells (about 2 km square), never in a
+// box centred on you, so the server (and anything in between) can't work out where you are from the request.
+// The list is then narrowed to the box here, in the browser.
+export const CELL_LAT = 0.02, CELL_LNG = 0.03;
+const edge = (v: number) => Number(v.toFixed(4));
+/** The grid cells that cover a box (at most 16; a bigger box is asked for as one snapped box) */
+export function cellsFor(box: Box): Box[] {
+  const lat0 = Math.floor(box.minLat / CELL_LAT), lat1 = Math.ceil(box.maxLat / CELL_LAT);
+  const lng0 = Math.floor(box.minLng / CELL_LNG), lng1 = Math.ceil(box.maxLng / CELL_LNG);
+  if ((lat1 - lat0) * (lng1 - lng0) > 16) {
+    return [{ minLat: edge(lat0 * CELL_LAT), maxLat: edge(lat1 * CELL_LAT), minLng: edge(lng0 * CELL_LNG), maxLng: edge(lng1 * CELL_LNG) }];
+  }
+  const cells: Box[] = [];
+  for (let a = lat0; a < lat1; a++) for (let b = lng0; b < lng1; b++) {
+    cells.push({ minLat: edge(a * CELL_LAT), maxLat: edge((a + 1) * CELL_LAT), minLng: edge(b * CELL_LNG), maxLng: edge((b + 1) * CELL_LNG) });
+  }
+  return cells;
+}
+
+async function fetchCell(cell: Box): Promise<Pub[]> {
   const { data, error } = await supabase.from("pubs").select(PUB_COLUMNS)
-    .gte("latitude", box.minLat).lte("latitude", box.maxLat).gte("longitude", box.minLng).lte("longitude", box.maxLng)
-    .limit(500);
+    .gte("latitude", cell.minLat).lt("latitude", cell.maxLat).gte("longitude", cell.minLng).lt("longitude", cell.maxLng)
+    .limit(1000);
   if (error) throw error;
   return (data as unknown as Pub[]).map(tidy);
+}
+
+/** The pubs in a box, asked for by grid cell (see above) */
+export async function fetchPubsIn(box: Box): Promise<Pub[]> {
+  const found = (await Promise.all(cellsFor(box).map(fetchCell))).flat();
+  const inBox = (p: Pub) => p.latitude >= box.minLat && p.latitude <= box.maxLat && p.longitude >= box.minLng && p.longitude <= box.maxLng;
+  return [...new Map(found.filter(inBox).map((p) => [p.id, p])).values()];
 }
 
 /** Search a city's pubs by name ("red lion") */

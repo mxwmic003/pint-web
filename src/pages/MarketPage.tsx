@@ -8,6 +8,7 @@ import { useAuth } from "../lib/auth";
 import { ChangePill } from "../components/ChangePill";
 import { TypeFilterBar } from "../components/TypeFilterBar";
 import { TypeIndexCard } from "../components/TypeIndexCard";
+import { fetchCatalogueFor, matchesSearch, noMatchText } from "../lib/search";
 import { Card, PageHeader } from "../components/PageHeader";
 import { LeaderboardCard } from "../components/LeaderboardCard";
 import { WeekendCupCard } from "../components/WeekendCupCard";
@@ -18,6 +19,8 @@ export function MarketPage() {
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const [typeFilter, setTypeFilter] = useState(loadTypeFilter);
+  const [search, setSearch] = useState("");
+  const searching = search.trim().length > 0;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,10 +29,12 @@ export function MarketPage() {
   const account = useQuery({ queryKey: ["sim_account", session?.user.id], queryFn: fetchSimAccount, enabled: !!session, refetchInterval: 10_000 });
   const holdings = useQuery({ queryKey: ["holdings", session?.user.id], queryFn: fetchHoldings, enabled: !!account.data, refetchInterval: 10_000 });
 
+  const names = (market.data ?? []).map((d) => d.drink_name);
+  const catalogue = useQuery({ queryKey: ["catalogue-for", names.join("|")], queryFn: () => fetchCatalogueFor(names), enabled: names.length > 0, staleTime: 3600_000 });
   const shown = useMemo(() => (market.data ?? [])
-    .filter((d) => matchesType(d.drink_type, typeFilter))
+    .filter((d) => matchesType(d.drink_type, typeFilter) && matchesSearch(d.drink_name, search, catalogue.data ?? {}))
     .map((d) => ({ ...d, change: changePercent(d.price, d.open_price) }))
-    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)), [market.data, typeFilter]);
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)), [market.data, typeFilter, search, catalogue.data]);
 
   const holdingsValue = (holdings.data ?? []).reduce((sum, h) => sum + h.price * h.quantity, 0);
   const total = (account.data?.cash ?? 0) + holdingsValue;
@@ -80,15 +85,18 @@ export function MarketPage() {
       )}
       {error && <p className="error">{error}</p>}
 
+      <input type="search" className="search" placeholder="Search drinks or breweries" aria-label="Search drinks or breweries"
+        value={search} onChange={(e) => setSearch(e.target.value)} />
       <TypeFilterBar selected={typeFilter} available={(market.data ?? []).map((d) => d.drink_type)}
         onChange={(v) => { setTypeFilter(v); saveTypeFilter(v); }} />
-      {typeFilter && <TypeIndexCard type={typeFilter} />}
+      {typeFilter && !searching && <TypeIndexCard type={typeFilter} />}
 
       <Card title="Practice market" subtitle="Prices move every 30 seconds. Tap a drink to trade.">
         {market.isPending && <p className="muted">Opening the practice market…</p>}
         {market.isError && <p className="error">The market couldn't load. <button className="link" onClick={() => market.refetch()}>Try again</button></p>}
         {market.data && shown.length === 0 && (
-          <p className="muted">{typeFilter ? `No ${typeFilter.toLowerCase()} on the practice market yet.` : "No drinks on the practice market yet."}</p>
+          <p className="muted" role="status">{searching ? noMatchText(search, typeFilter)
+            : typeFilter ? `No ${typeFilter.toLowerCase()} on the practice market yet.` : "No drinks on the practice market yet."}</p>
         )}
         <ul className="rows">
           {shown.map((d) => (

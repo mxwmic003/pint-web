@@ -11,7 +11,7 @@
     "e2e": "caffeinate -d -u playwright test",
     "e2e:iphone": "caffeinate -d -u playwright test --project=sign-in --project=iphone",
     "safety:live": "caffeinate -d -u playwright test --config playwright.live.config.ts",
-    "e2e:visitor": "E2E_READ_ONLY=1 caffeinate -d -u playwright test --no-deps --project=iphone e2e/prices.spec.ts e2e/map.spec.ts e2e/screens.spec.ts"
+    "e2e:visitor": "E2E_READ_ONLY=1 caffeinate -d -u playwright test --no-deps --project=iphone e2e/prices.spec.ts e2e/map.spec.ts e2e/screens.spec.ts e2e/market.spec.ts"
   },
   "dependencies": {
     "@sentry/react": "10.78.0",

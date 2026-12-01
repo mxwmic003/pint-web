@@ -21,7 +21,7 @@ export function startMonitoring(): void {
           delete event.request.cookies;
           delete event.request.data;
           delete event.request.headers;
-          if (event.request.url) event.request.url = event.request.url.split("?")[0];
+          if (event.request.url) event.request.url = withoutIds(event.request.url.split("?")[0]);
         }
         return event;
       },
@@ -29,6 +29,10 @@ export function startMonitoring(): void {
     return Sentry;
   });
 }
+
+/** "#/wallet/3f2a…" -> "#/wallet/:id" (a pint's or a pub's id isn't needed to fix a bug) */
+export const withoutIds = (url: string) =>
+  url.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ":id").replace(/\/\d+(?=\/|$)/g, "/:id");
 
 export function report(error: unknown, area: string): void {
   if (!sentry || !navigator.onLine) return;
@@ -48,5 +52,5 @@ export const canSendFeedback = () => Boolean(SENTRY_DSN);
 export async function sendFeedback(message: string): Promise<void> {
   if (!sentry) throw new Error("Bug reports aren't switched on");
   const Sentry = await sentry;
-  Sentry.captureFeedback({ message: scrub(message).slice(0, 2000) }, { captureContext: { tags: { page: location.hash.split("?")[0] || "#/" } } });
+  Sentry.captureFeedback({ message: scrub(message).slice(0, 2000) }, { captureContext: { tags: { page: withoutIds(location.hash.split("?")[0]) || "#/" } } });
 }
