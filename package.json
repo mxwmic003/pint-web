@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
-    "e2e:iphone": "playwright test --project=iphone"
+    "e2e:iphone": "playwright test --project=iphone",
+    "safety:live": "playwright test --config playwright.live.config.ts"
   },
   "dependencies": {
     "@sentry/react": "10.78.0",

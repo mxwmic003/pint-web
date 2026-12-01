@@ -1,12 +1,12 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { SUPABASE_URL } from "./src/config";
+import { LIVE_SUPABASE_URL } from "./src/liveProject";
 
 // Content Security Policy: the page may only load code from itself and Cloudflare's Turnstile check, and only talk to
 // our Supabase project and Sentry. GitHub Pages can't send headers, so it goes in a <meta> tag, and only in the
 // published build (the dev server needs inline scripts for instant reloads).
-const supabaseHost = new URL(SUPABASE_URL).host;
+const supabaseHost = new URL(LIVE_SUPABASE_URL).host;
 const csp = [
   "default-src 'self'",
   "script-src 'self' https://challenges.cloudflare.com",

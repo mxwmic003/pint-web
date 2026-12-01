@@ -1,0 +1,122 @@
+import { test, expect, type APIRequestContext } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { dbPassword, testRef } from "../e2e/env";
+
+// Visitor safety on the LIVE site (npm run safety:live): what a stranger with the public key can reach. Read-only:
+// it never signs in and never changes anything. The table list comes from the TEST project, which is a copy of live's
+// structure (no live data is needed to know which tables exist).
+const LIVE_URL = "https://uwtmahxfxkowsiihfowc.supabase.co";
+const LIVE_KEY = "sb_publishable_oro2yJqjIU6xbvoIESDuhQ_k7RAgFZx";
+const SITE = "https://mxwmic003.github.io/pint-web/";
+const headers = { apikey: LIVE_KEY, Authorization: `Bearer ${LIVE_KEY}` };
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+// Columns a visitor must never read, in any table
+const PRIVATE = /^(user_id|owner_id|buyer_user_id|seller_user_id|first_user_id|from_user|to_user|friend_id|email|contact_email|code|friend_code.*|payment_intent_id|stripe_.*|username.*|reporter_id|reported_by)$/;
+
+function structure(): { table: string; column: string }[] {
+  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
+  const out = execFileSync(process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql", [
+    `host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`, "-At", "-X", "-F", "\t", "-c",
+    "select table_name, column_name from information_schema.columns where table_schema = 'public' order by 1, ordinal_position",
+  ], { env: { ...process.env, PGPASSWORD: dbPassword() } }).toString();
+  return out.trim().split("\n").map((l) => { const [table, column] = l.split("\t"); return { table, column }; });
+}
+
+async function get(request: APIRequestContext, path: string) {
+  const r = await request.get(`${LIVE_URL}/rest/v1/${path}`, { headers });
+  return { status: r.status(), body: await r.text() };
+}
+async function rpc(request: APIRequestContext, name: string, params: Record<string, unknown> = {}) {
+  const r = await request.post(`${LIVE_URL}/rest/v1/rpc/${name}`, { headers: { ...headers, "Content-Type": "application/json" }, data: params });
+  return { status: r.status(), body: await r.text() };
+}
+const refusedOrEmpty = (r: { status: number; body: string }) => r.status >= 400 || r.body.trim() === "[]";
+
+test("a visitor can't read any private column in any table", async ({ request }) => {
+  const columns = structure().filter((c) => PRIVATE.test(c.column));
+  expect(columns.length).toBeGreaterThan(20); // the structure really loaded
+  const leaks: string[] = [];
+  for (const { table, column } of columns) {
+    const r = await get(request, `${table}?select=${column}&limit=1`);
+    if (!refusedOrEmpty(r)) leaks.push(`${table}.${column}: ${r.body.slice(0, 80)}`);
+  }
+  expect(leaks).toEqual([]);
+});
+
+test("tables a visitor can read show no account ids", async ({ request }) => {
+  const tables = [...new Set(structure().map((c) => c.table))];
+  const found: string[] = [];
+  for (const table of tables) {
+    const r = await get(request, `${table}?select=*&limit=20`);
+    if (r.status < 400 && UUID.test(r.body)) found.push(table);
+  }
+  expect(found).toEqual([]);
+});
+
+test("signed-in actions refuse a visitor", async ({ request }) => {
+  const calls: [string, Record<string, unknown>][] = [
+    ["sim_trade", { p_drink_name: "Guinness", p_side: "buy", p_quantity: 1 }],
+    ["sim_join", {}], ["sim_portfolio", {}], ["sim_my_trades", {}], ["sim_performance", { p_days: 7 }],
+    ["my_orders", {}], ["my_credit_balance", {}], ["cancel_order", { p_order_id: 1 }], ["swap_voucher", {}],
+    ["post_news_comment", { p_event_id: 1, p_body: "visitor test" }], ["set_news_cheer", { p_event_id: 1, p_on: true }],
+    ["set_leaderboard_name", { p_show: true, p_name: "Visitor" }], ["report_leaderboard_name", { p_name: "x", p_reason: null }],
+  ];
+  const allowed: string[] = [];
+  for (const [name, params] of calls) {
+    const r = await rpc(request, name, params);
+    // refused outright, or the function's own "please sign in" answer; never a success with data
+    if (r.status < 400 && !/sign in|signed in|not allowed|null|^\[\]$|^false$/i.test(r.body.trim())) allowed.push(`${name}: ${r.status} ${r.body.slice(0, 80)}`);
+  }
+  expect(allowed).toEqual([]);
+});
+
+test("public functions work for visitors and never return account ids", async ({ request }) => {
+  const feed = await rpc(request, "sim_news_feed", { p_limit: 5 });
+  expect(feed.status).toBe(200);
+  const firstStory = (JSON.parse(feed.body) as { id: number }[])[0]?.id ?? 1;
+  const calls: [string, Record<string, unknown>][] = [
+    ["pint_stats", {}], ["sim_market", {}], ["sim_leaderboard", {}], ["weekend_cup", { p_limit: 20 }],
+    ["sim_trade_feed", { p_limit: 20 }], ["sim_news_feed", { p_limit: 40 }], ["news_comments_for", { p_event_id: firstStory }],
+  ];
+  for (const [name, params] of calls) {
+    const r = await rpc(request, name, params);
+    expect(r.status, `${name} works for visitors`).toBe(200);
+    expect(UUID.test(r.body), `${name} returns no account ids`).toBe(false);
+  }
+});
+
+test("the live site: right keys, no secrets, security policy on", async ({ request }) => {
+  const html = await (await request.get(SITE)).text();
+  expect(html).toContain('http-equiv="Content-Security-Policy"');
+  const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((m) => new URL(m[1], SITE).href);
+  expect(scripts.length).toBeGreaterThan(0);
+  let js = "";
+  for (const s of scripts) js += await (await request.get(s)).text();
+  // the main file loads the rest on demand: fetch those too
+  for (const m of new Set(js.match(/assets\/[\w.-]+\.js/g) ?? [])) js += await (await request.get(new URL(m, SITE).href)).text();
+
+  expect(js).toContain("0x4AAAAAAGa1ojLPmNCDQ2v-"); // the live Turnstile site key
+  expect(js).not.toContain("1x00000000000000000000AA"); // never Cloudflare's always-pass test key
+  expect(js).not.toContain(testRef); // never the test project
+  // secret-key patterns, written in pieces so no-secrets.test.ts doesn't flag this file itself
+  for (const secret of ["sk_(live|test)_[A-Za-z0-9]{8,}", "whsec" + "_", "sb_" + "secret_", "service" + "_role", "sk-" + "ant-"]) {
+    expect(js).not.toMatch(new RegExp(secret));
+  }
+  expect((await request.get(`${SITE}assets/index.js.map`)).status()).not.toBe(200); // no source maps published
+});
+
+const PAGES = ["#/prices", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/account"];
+for (const path of PAGES) {
+  test(`live ${path} opens for a visitor with no errors and fits the screen`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // Cloudflare's Turnstile box logs its own messages from inside its frame: only our page's errors count
+    page.on("console", (m) => { if (m.type() === "error" && !/cloudflare/.test(m.location().url)) errors.push(m.text()); });
+    await page.goto(SITE + path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForTimeout(2000);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(errors.filter((e) => !/challenges\.cloudflare\.com|turnstile|Private Access Token/i.test(e))).toEqual([]);
+  });
+}
