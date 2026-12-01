@@ -41,3 +41,13 @@ export const SITE_URL = "https://mxwmic003.github.io/pint-web/";
 // money, time zone, map area and price limits from it. Until then src/lib/city.ts uses its built-in row. (Off, because
 // asking for a table that doesn't exist yet shows an error in every visitor's browser console.)
 export const CITIES_TABLE = false;
+
+// Features whose server part (an SQL file) is on the test project but not yet on live. Until Michael runs the file on
+// live they show only in the browser tests (test project); then set it to true in the same change, and they're live.
+export const LIVE_SQL = {
+  deleteAccount: IS_TEST_PROJECT, // 20a-delete-account.sql
+  rewards: IS_TEST_PROJECT,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
+};
+
+// Where people write to for help (shown on Delete my account)
+export const SUPPORT_EMAIL = "enzulaltd@gmail.com";

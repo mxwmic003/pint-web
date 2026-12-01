@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { accounts, dbPassword, scraperDir, testRef } from "./env";
+import { accounts, dbPassword, ensureDeleteAccount, scraperDir, testRef } from "./env";
 
 // Before every run: wait for the test project to be free (the app's UI tests use the same project and accounts), then
 // clear what the test accounts did (pint-scraper's reset, the same one the app's UI tests use) and add the web tests'
@@ -23,12 +23,13 @@ function takeLock() {
   writeFileSync(LOCK, `pint-web e2e, started ${new Date().toISOString()}\n`);
 }
 
-export default function globalSetup() {
+export default async function globalSetup() {
   if (process.env.E2E_READ_ONLY === "1") return;
   takeLock();
   const reset = join(scraperDir, "supabase/test-project/setup.sh");
   if (!existsSync(reset)) throw new Error(`Can't find ${reset}`);
   execFileSync("zsh", [reset, "reset"], { stdio: "pipe" });
+  await ensureDeleteAccount();
 
   const psql = process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql";
   const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";

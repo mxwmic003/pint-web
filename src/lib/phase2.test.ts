@@ -110,3 +110,21 @@ describe("the map at each zoom (the app's MapClusters)", () => {
     expect(c.map((x) => x.ids.length).sort()).toEqual([1, 2]);
   });
 });
+
+describe("Price Scout (the app's Rewards.swift)", async () => {
+  const { describePoints, progress, statusText, stillToCheck } = await import("./rewards");
+  it("level progress and wording", () => {
+    const r = { points: 30, level_starts_at: 20, next_level_at: 70 } as Parameters<typeof progress>[0];
+    expect(progress(r)).toBeCloseTo(0.2);
+    expect(progress({ ...r, next_level_at: null })).toBe(1);
+    expect(describePoints(10, "pending", null)).toBe("+10 points, pending until 3 other visitors (or the pub) confirm the same price.");
+    expect(describePoints(0, "none", "you reported this drink here this week")).toBe("No points this time: you reported this drink here this week");
+    expect(statusText({ status: "rejected", points: 10 } as Parameters<typeof statusText>[0])).toBe("−5");
+  });
+  it("asks about prices over 2 weeks old, 3 at most", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const d = (days: number, price = 5) => ({ price, price_checked_at: new Date(now - days * 86_400_000).toISOString() });
+    expect(stillToCheck([d(20), d(3), d(15, 0), d(30), d(40), d(50)], now).length).toBe(3);
+    expect(stillToCheck([d(3)], now)).toEqual([]);
+  });
+});

@@ -12,6 +12,8 @@ import { featureIcon } from "../lib/filters";
 import { useFeatureList } from "../lib/pubHooks";
 import { serverMessage } from "../lib/sim";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
+import { LIVE_SQL } from "../config";
+import { confirmPrice, describePoints, fetchRewardHistory, stillToCheck } from "../lib/rewards";
 import { Chip } from "../components/FilterSheet";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
@@ -25,7 +27,7 @@ export function PubPage() {
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
-  const [reporting, setReporting] = useState(false);
+  const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
 
   if (pub.isPending) return <><PageHeader title="Pub" back="/prices" backLabel="Prices" /><p className="muted">Loading…</p></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/prices" backLabel="Prices" /><p className="muted">That pub isn't on Pint Trader.</p></>;
@@ -75,9 +77,11 @@ export function PubPage() {
         </section>
       )}
 
+      {session && LIVE_SQL.rewards && !p.on_pint_trader && <StillThePrice pub={p} city={city} onChanged={(name) => setReporting(name)} />}
+
       {session ? (
-        reporting ? <ReportPrice pub={p} city={city} onDone={() => setReporting(false)} />
-          : <button className="secondary" onClick={() => setReporting(true)}>＋ Report a price</button>
+        reporting != null ? <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />
+          : <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
 
       <WhatsHere pub={p} />
@@ -135,13 +139,14 @@ function Ratings({ pubId }: { pubId: number }) {
 }
 
 /** Report a price (the app's ReportPriceView), within the city's price limits */
-function ReportPrice({ pub, city, onDone }: { pub: Pub; city: City; onDone: () => void }) {
+function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; startDrink?: string; onDone: () => void }) {
   const queryClient = useQueryClient();
   const catalogue = useQuery({ queryKey: ["catalogue"], queryFn: fetchCatalogue, staleTime: 3600_000 });
-  const [name, setName] = useState(pub.drinks[0]?.name ?? "");
+  const first = pub.drinks.find((d) => d.name === startDrink) ?? pub.drinks[0];
+  const [name, setName] = useState(first?.name ?? "");
   const known = (n: string) => pub.drinks.find((d) => d.name.toLowerCase() === n.toLowerCase()) ?? catalogue.data?.find((d) => d.name.toLowerCase() === n.toLowerCase());
   const [type, setType] = useState(known(name)?.type ?? "Lager");
-  const [price, setPrice] = useState(pub.drinks[0] ? livePrice(pub.drinks[0]).toFixed(2) : "");
+  const [price, setPrice] = useState(first ? livePrice(first).toFixed(2) : "");
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
@@ -152,8 +157,11 @@ function ReportPrice({ pub, city, onDone }: { pub: Pub; city: City; onDone: () =
     setSending(true);
     try {
       await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100);
-      setMessage({ text: "Thanks! 🍺 Your price is in.", error: false });
+      // Points for it (Price Scout): the server decides; show what happened, like the app
+      const row = LIVE_SQL.rewards ? (await fetchRewardHistory(1).catch(() => []))[0] : undefined;
+      setMessage({ text: row ? `Thanks! Your price is in. ${describePoints(row.points, row.status, row.reason)}` : "Thanks! 🍺 Your price is in.", error: false });
       queryClient.invalidateQueries({ queryKey: ["pub", pub.id] });
+      queryClient.invalidateQueries({ queryKey: ["my_rewards"] });
     } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); } finally { setSending(false); }
   }
 
@@ -177,6 +185,42 @@ function ReportPrice({ pub, city, onDone }: { pub: Pub; city: City; onDone: () =
       </div>
       {message && <p className={message.error ? "error" : "good strong"} role="status">{message.text}</p>}
     </section>
+  );
+}
+
+/** "Still £5.50?" for prices nobody has checked in 2 weeks (the app's StillThePriceSection). Yes needs "I'm here" first. */
+function StillThePrice({ pub, city, onChanged }: { pub: Pub; city: City; onChanged: (drink: string) => void }) {
+  const queryClient = useQueryClient();
+  const [answered, setAnswered] = useState<Record<string, string>>({});
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const stale = stillToCheck(pub.drinks);
+  if (stale.length === 0) return null;
+
+  async function yes(drink: string) {
+    try {
+      const r = await confirmPrice(pub.id, drink);
+      setAnswered((a) => ({ ...a, [drink]: `Thanks! ${describePoints(r.points, r.status, r.reason)}` }));
+      queryClient.invalidateQueries({ queryKey: ["my_rewards"] });
+    } catch (e) {
+      setProblems((p) => ({ ...p, [drink]: serverMessage(e, "Couldn't send that. Please try again.") }));
+    }
+  }
+
+  return (
+    <Card title="Still the same?" subtitle={'You\'re at the pub? Tap "I\'m here" first, then confirm. 3 points each once other visitors agree.'}>
+      {stale.map((d) => (
+        <div key={d.id} className="still" aria-label={`Still ${money(d.price, city)} for ${d.name}?`} role="group">
+          <strong className="block">Still {money(d.price, city)} for {d.name}?</strong>
+          {problems[d.name] && !answered[d.name] && <p className="error small" data-testid="still-problem">{problems[d.name]}</p>}
+          {answered[d.name] ? <p className="good small strong" data-testid="still-answer">{answered[d.name]}</p> : (
+            <div className="button-row start">
+              <button className="button" onClick={() => yes(d.name)}>Yes</button>
+              <button className="secondary" onClick={() => onChanged(d.name)}>It's changed</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </Card>
   );
 }
 

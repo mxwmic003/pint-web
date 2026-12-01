@@ -43,8 +43,14 @@ demand; its worker file is handed over with `setWorkerUrl`).
   regenerate the fixture the same way.
 - `src/lib/`: also sign-in state (`auth.tsx`), formatting (`format.ts`, same wording as the app), Turnstile,
   monitoring (Sentry, scrubbed; `sendFeedback` for Report a bug), appearance (`theme.ts`), small settings (`stored.ts`).
-- `src/lib/wallet.ts`: the Wallet, read-only. `WALLET_COLUMNS` lists every voucher column the web may read; never
-  `code` (`wallet.test.ts` fails if it's added, or if another file reads vouchers).
+- `src/lib/wallet.ts`: the Wallet. `WALLET_COLUMNS` lists every voucher column the list may read; never `code`.
+  Only `fetchVoucherCode` reads a code: one pint you hold, ready to use, for its "Show QR" page (`VoucherPage.tsx`,
+  the app's QR text `pinttrader:voucher:<code>`). `wallet.test.ts` fails if another file reads vouchers or codes, if
+  anything else draws the QR, or if anything redeems.
+- `src/lib/rewards.ts` + `PriceScoutPage.tsx`: Price Scout (points, levels, "Still £5.50?"), the same functions as
+  the app's Rewards.swift. `DeleteAccountPage.tsx`: Delete my account (`account_deletion_check`, `delete_my_account`).
+- `LIVE_SQL` in `config.ts`: features whose SQL is on the test project but not yet live show only in the browser
+  tests; set each to `true` once Michael has run its file on live.
 - `src/lib/city.ts`: **the one city source.** Money (`money()`), time zone (`cityClock()`), centre and box, price limits,
   what a pint means, weather source. Reads the server's `cities` once `CITIES_TABLE` (config.ts) is true; until then
   its built-in London row. Never write "London", "£", a centre point or a price limit anywhere else (city-ready for
@@ -56,8 +62,8 @@ demand; its worker file is handed over with `setWorkerUrl`).
 - `src/components/Layout.tsx`: the tab bar (Prices, Market, Map, Wallet, Account, like the app).
   `src/components/charts/`: Lightweight Charts (price, Pro charts, performance) and an SVG depth chart.
 - `src/pages/`: Market (practice market, leaderboard, weekend cup, live trades), Drink (charts, order book, trade
-  ticket), Portfolio (allocation ring like the app's), News and Story (cheers, comments), Wallet (pints held, no
-  codes), Account (sign in, leaderboard name, settings, Add to Home Screen, Your pubs), Prices (list, search, filter
+  ticket), Portfolio (allocation ring like the app's), News and Story (cheers, comments), Wallet (pints held; a pint's
+  QR code to show at the bar), Account (sign in, leaderboard name, settings, Add to Home Screen, Your pubs), Prices (list, search, filter
   sheet), Pub (menu, deals, ratings shown, report a price, What's here, quick questions), Owner (tonight, features,
   prices, deals; no Stripe, offers or market pricing), Map (bubbles, dots and price pins by zoom, like the app).
   Pages with charts load on demand (`lazy` in `main.tsx`) to keep the first download small.
@@ -71,8 +77,9 @@ demand; its worker file is handed over with `setWorkerUrl`).
 - **All rules live on the server** (row level security and database functions), shared with the app. The website only
   calls the same functions the app calls; never put game, price or privacy logic only in TypeScript.
 - **No real money:** no Stripe, no buying or redeeming pints. Deals say "buy in the app".
-- **The Wallet is read-only and never shows a redeemable code** (no voucher `code`, no QR code): "Open the iPhone app
-  to redeem".
+- **Wallet codes are tickets** (changed by Michael 1 Dec so friends on the web can redeem): the list never downloads
+  a code; a pint's QR code shows only on its own page, for a pint you hold that's ready to use. The web never
+  redeems, swaps, refunds or sells pints on: the pub scans the QR in its app.
 - Account ids never reach the page: use the functions that return names and `is_me` instead.
 - Turnstile tokens go with every sign-in and sign-up. Supabase's captcha switch stays OFF until the iPhone app sends
   tokens too (it's one switch for both; agreed 1 Dec).

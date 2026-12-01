@@ -12,6 +12,8 @@ import { ReportBug } from "../components/ReportBug";
 import { AddToHomeScreen } from "../components/AddToHomeScreen";
 import { MyPubsCard } from "./OwnerPage";
 import { useCity } from "../lib/city";
+import { Link } from "react-router";
+import { LIVE_SQL } from "../config";
 
 export function AccountPage() {
   const { session, ready } = useAuth();
@@ -51,6 +53,7 @@ export function AccountPage() {
     return (
       <div className="stack">
         <PageHeader title="Account" />
+        <DeletedNotice />
         <SignInForm />
         {settings}
         <ReportBug />
@@ -72,6 +75,12 @@ export function AccountPage() {
         <LeaderboardNameControl />
       </Card>
       <MyPubsCard />
+      {LIVE_SQL.rewards && (
+        <Card>
+          <Link className="link-row row-between" to="/account/price-scout"><span className="strong">🏅 Price Scout</span><span className="muted">›</span></Link>
+          <p className="muted small">Points for keeping prices right. They count once other visitors confirm them.</p>
+        </Card>
+      )}
       {settings}
       <Card title="Coming soon on the web">
         <ul className="ticks">
@@ -83,6 +92,22 @@ export function AccountPage() {
       </Card>
       <ReportBug />
       <button className="secondary danger" onClick={signOut}>Sign out</button>
+      {LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
     </div>
+  );
+}
+
+/** Set by Delete my account; read once by the sign-in page */
+export const DELETED_NOTICE = "accountDeletedNotice";
+
+/** Once, on the sign-in page, after deleting an account (like the app's AccountDeletedNotice) */
+function DeletedNotice() {
+  const [show, setShow] = useStored(DELETED_NOTICE, false);
+  if (!show) return null;
+  return (
+    <p className="notice row-between" role="status">
+      <span>Your account has been deleted.</span>
+      <button className="link" onClick={() => setShow(false)}>OK</button>
+    </p>
   );
 }

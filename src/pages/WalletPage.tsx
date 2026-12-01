@@ -5,10 +5,10 @@ import { gbp } from "../lib/format";
 import { fetchCreditBalance, fetchMyPints, isUsable, pubName, saving, statusLabel, total, type HeldPint } from "../lib/wallet";
 import { PageHeader } from "../components/PageHeader";
 
-const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
+export const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
 
-// The app's Wallet tab, read-only: what you hold, where, and until when. No QR code and no voucher code on the web:
-// redeeming (and swapping, refunds, selling on) happen in the iPhone app.
+// The app's Wallet tab: what you hold, where, and until when. Tap a pint to show its QR code at the bar (VoucherPage);
+// swapping, refunds and selling on stay in the iPhone app.
 export function WalletPage() {
   const { session, ready } = useAuth();
   const uid = session?.user.id;
@@ -39,9 +39,6 @@ export function WalletPage() {
   return (
     <div className="stack">
       <PageHeader title="Wallet" />
-      <p className="notice small">
-        <strong>Open the iPhone app to redeem.</strong> The web shows what you hold, but never the code the bar scans.
-      </p>
       {pints.isError && <p className="error">Couldn't load your Wallet. Please try again.</p>}
       {(credit.data ?? 0) > 0 && <p className="strong good">Pint Trader credit: {gbp(credit.data!)}</p>}
 
@@ -83,7 +80,7 @@ export function WalletPage() {
 
 function HeldCard({ pint }: { pint: HeldPint }) {
   return (
-    <section className="hero ticket" aria-label={`${pint.quantity} ${pint.drink_name} at ${pubName(pint)}`}>
+    <Link to={`/wallet/${pint.id}`} className="hero ticket ticket-link" aria-label={`${pint.quantity} ${pint.drink_name} at ${pubName(pint)}: show QR`}>
       <div className="row-between">
         <div className="grow">
           <span className="label">{pint.quantity} {pint.quantity === 1 ? "PINT" : "PINTS"} · {pint.drink_name.toUpperCase()}</span>
@@ -98,8 +95,8 @@ function HeldCard({ pint }: { pint: HeldPint }) {
       {pint.deal_label && <p className="hero-muted small">{pint.deal_label}</p>}
       <div className="row-between small hero-muted ticket-foot">
         <span>Redeem by {day.format(new Date(pint.redeem_by))}</span>
-        <span className="strong">Open the iPhone app to redeem</span>
+        <span className="strong">Show QR ›</span>
       </div>
-    </section>
+    </Link>
   );
 }

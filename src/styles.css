@@ -122,6 +122,13 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .button.primary-on-hero { display: inline-block; width: auto; margin-top: 10px; background: var(--hero-text); color: var(--hero); }
 .secondary { border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; background: var(--card); color: var(--text); font-weight: 600; }
 .secondary.danger { color: var(--up); }
+.danger-button { background: var(--up); color: #fff; } .danger-button:disabled { opacity: .45; }
+.button-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; } .button-row .button { width: auto; }
+.button-row.start { justify-content: flex-start; }
+.still { padding: 10px 0; border-top: 1px solid var(--line); } .still:first-of-type { border-top: 0; } .still .button-row { margin-top: 8px; }
+.progress { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--hero-muted) 30%, transparent); overflow: hidden; margin: 8px 0 4px; }
+.progress span { display: block; height: 100%; background: var(--hero-accent); border-radius: inherit; }
+.notice.bad { border-color: var(--up); color: var(--up); } .notice.bad a { color: inherit; font-weight: 700; }
 .link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; }
 .muted-link { color: var(--muted); font-weight: 500; }
 .segmented { display: grid; grid-auto-flow: column; background: color-mix(in srgb, var(--line) 60%, var(--background)); border-radius: 10px; padding: 3px; }
@@ -167,6 +174,17 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .ring-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .ring-legend li { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 @media (max-width: 340px) { .ring-wrap { flex-direction: column; align-items: stretch; } .ring { align-self: center; } }
+.ticket-link { display: block; text-decoration: none; color: inherit; }
+.ticket-link:active { opacity: 0.85; }
+.voucher { display: flex; flex-direction: column; gap: 14px; }
+.center { text-align: center; }
+.qr-frame { align-self: center; background: #fff; padding: 12px; border-radius: 18px; line-height: 0; }
+.qr { display: block; width: min(240px, 62vw); height: auto; }
+.voucher-code { text-align: center; font-size: 18px; letter-spacing: 3px; color: var(--hero-text); user-select: all; }
+.voucher-done { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 0; color: var(--hero-text); font-size: 20px; }
+.voucher-tick { width: 90px; height: 90px; border-radius: 50%; background: var(--hero-good); color: var(--hero); font-size: 54px; display: grid; place-items: center; }
+.voucher-facts { display: grid; gap: 8px; border-top: 1px solid color-mix(in srgb, var(--hero-muted) 40%, transparent); padding-top: 12px; margin: 0; }
+.voucher-facts div { display: flex; justify-content: space-between; } .voucher-facts dt { color: var(--hero-muted); } .voucher-facts dd { margin: 0; color: var(--hero-text); }
 .ticket .label { margin-bottom: 4px; } .ticket-foot { margin-top: 12px; flex-wrap: wrap; }
 .empty { text-align: center; } .empty .button { margin-top: 10px; }
 .headline { font-size: 19px; margin: 6px 0 2px; }

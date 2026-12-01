@@ -8,3 +8,4 @@ dist
 e2e/.auth/
 e2e/results/
 playwright-report/
+*.tsbuildinfo

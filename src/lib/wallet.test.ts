@@ -3,7 +3,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isUsable, statusLabel, WALLET_COLUMNS, type HeldPint } from "./wallet";
 
-// The web must never get a voucher's redeemable code (it's what the bar scans)
+// A voucher's code is what the bar scans: the list never gets it, and only fetchVoucherCode (one pint, ready to use)
+// reads it. Redeeming is the pub's scan in the app, never the web.
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -12,18 +13,24 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("Wallet: no redeemable code on the web", () => {
-  it("never asks for the code column, or for every column", () => {
+describe("Wallet: the code only for one pint you show at the bar", () => {
+  it("the list never asks for the code column, or for every column", () => {
     const columns = WALLET_COLUMNS.split(",").map((c) => c.trim());
     expect(columns).not.toContain("code");
     expect(WALLET_COLUMNS).not.toMatch(/\*|\bcode\b/);
   });
 
-  it("only wallet.ts reads vouchers, and nothing draws a QR code", () => {
+  it("only wallet.ts reads vouchers; only the Show QR page draws one; nothing redeems", () => {
     const files = sourceFiles(join(__dirname, ".."));
+    const rel = (f: string) => f.replace(/.*\/src\//, "src/");
     const readers = files.filter((f) => /from\(\s*["'`]vouchers["'`]\s*\)/.test(readFileSync(f, "utf8")));
-    expect(readers.map((f) => f.replace(/.*\/src\//, "src/"))).toEqual(["src/lib/wallet.ts"]);
-    for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/qrcode|pinttrader:voucher|redeem_voucher/i);
+    expect(readers.map(rel)).toEqual(["src/lib/wallet.ts"]);
+    const codeReaders = files.filter((f) => /select\(\s*["'`][^"'`]*\bcode\b/.test(readFileSync(f, "utf8")));
+    expect(codeReaders.map(rel)).toEqual(["src/lib/wallet.ts"]);
+    expect(readFileSync(join(__dirname, "wallet.ts"), "utf8").match(/\bcode\b[^"'`]*["'`]\)/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    const qrUsers = files.filter((f) => /qrText\(|<QrCode/.test(readFileSync(f, "utf8"))).map(rel);
+    expect(qrUsers).toEqual(["src/pages/VoucherPage.tsx"]);
+    for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/redeem_voucher|redeem-pint/i);
   });
 });
 
