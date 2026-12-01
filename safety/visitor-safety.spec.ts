@@ -61,6 +61,15 @@ test("signed-in actions refuse a visitor", async ({ request }) => {
     ["my_orders", {}], ["my_credit_balance", {}], ["cancel_order", { p_order_id: 1 }], ["swap_voucher", {}],
     ["post_news_comment", { p_event_id: 1, p_body: "visitor test" }], ["set_news_cheer", { p_event_id: 1, p_on: true }],
     ["set_leaderboard_name", { p_show: true, p_name: "Visitor" }], ["report_leaderboard_name", { p_name: "x", p_reason: null }],
+    // phase 2 (pubs): a pub that doesn't exist, so nothing could change even if a check were missing
+    ["answer_pub_feature", { p_pub_id: -1, p_key: "beer_garden", p_answer: true, p_rating: null }], ["my_pub_ids", {}],
+    ["set_pub_closed", { p_pub_id: -1, p_closed: true }], ["set_drink_available", { p_drink_id: -1, p_available: false }],
+    ["set_pub_features", { p_pub_id: -1, p_values: {} }],
+    // phase 3 and later (friends, check-ins, ratings, rewards, delete): refused, or not on live yet
+    ["friends_me", {}], ["friends_list", {}], ["friends_feed", { p_limit: 5 }], ["my_check_ins", { p_limit: 5 }],
+    ["check_in", { p_pub_id: -1, p_note: null, p_audience: "friends" }], ["ratings_here", { p_pub_id: -1 }], ["my_ratings", {}],
+    ["my_rewards", {}], ["confirm_price", { p_pub_id: -1, p_drink_name: "x" }], ["account_deletion_check", {}],
+    ["delete_my_account", { p_confirm: "DELETE" }],
   ];
   const allowed: string[] = [];
   for (const [name, params] of calls) {
@@ -71,6 +80,14 @@ test("signed-in actions refuse a visitor", async ({ request }) => {
   expect(allowed).toEqual([]);
 });
 
+test("a visitor can't report a price (refused by the security rules, not just by a missing pub)", async ({ request }) => {
+  const r = await request.post(`${LIVE_URL}/rest/v1/price_reports`, {
+    headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+    data: { pub_id: -1, drink_name: "Visitor test", drink_type: "Lager", price: 5 },
+  });
+  expect([401, 403]).toContain(r.status()); // 409 would mean the rules let it through and only the missing pub stopped it
+});
+
 test("public functions work for visitors and never return account ids", async ({ request }) => {
   const feed = await rpc(request, "sim_news_feed", { p_limit: 5 });
   expect(feed.status).toBe(200);
@@ -78,7 +95,13 @@ test("public functions work for visitors and never return account ids", async ({
   const calls: [string, Record<string, unknown>][] = [
     ["pint_stats", {}], ["sim_market", {}], ["sim_leaderboard", {}], ["weekend_cup", { p_limit: 20 }],
     ["sim_trade_feed", { p_limit: 20 }], ["sim_news_feed", { p_limit: 40 }], ["news_comments_for", { p_event_id: firstStory }],
+    ["rating_pins", { p_pub_ids: [1, 2, 3] }], ["pub_rating_scores", { p_pub_id: 2 }],
   ];
+  for (const table of ["pub_feature_list?select=*&limit=5", "pub_feature_status?select=*&limit=50", "london_weather?select=*"]) {
+    const r = await get(request, table);
+    expect(r.status, `${table} readable`).toBe(200);
+    expect(UUID.test(r.body), `${table} has no account ids`).toBe(false);
+  }
   for (const [name, params] of calls) {
     const r = await rpc(request, name, params);
     expect(r.status, `${name} works for visitors`).toBe(200);
@@ -108,7 +131,7 @@ test("the live site: right keys, no secrets, security policy on", async ({ reque
   expect((await request.get(`${SITE}assets/index.js.map`)).status()).not.toBe(200); // no source maps published
 });
 
-const PAGES = ["#/prices", "#/prices/pub/2", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/account"];
+const PAGES = ["#/prices", "#/prices/pub/2", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/wallet/1", "#/account"];
 for (const path of PAGES) {
   test(`live ${path} opens for a visitor with no errors and fits the screen`, async ({ page }) => {
     const errors: string[] = [];
@@ -135,4 +158,22 @@ test("live map: tiles draw and pubs show (the map's worker and tiles get past th
   await expect(map.locator(".map-bubble, .map-dot, .map-pin").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText(/OpenStreetMap/);
   expect(errors).toEqual([]);
+});
+
+test("live weather: the site can ask the shared weather-now function (CORS) and gets one reading", async ({ page }) => {
+  await page.goto(SITE + "#/prices");
+  const answer = await page.evaluate(async ([url, key]) => {
+    const r = await fetch(url, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    return { status: r.status, body: await r.json() };
+  }, [`${LIVE_URL}/functions/v1/weather-now`, LIVE_KEY]);
+  expect(answer.status).toBe(200);
+  expect(answer.body.attribution).toBe("Data supplied by the Met Office");
+  expect(typeof answer.body.fetched_at).toBe("string");
+});
+
+test("features waiting for their SQL aren't on the live site yet", async ({ page }) => {
+  for (const path of ["#/account/delete", "#/account/price-scout"]) {
+    await page.goto(SITE + path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  }
 });

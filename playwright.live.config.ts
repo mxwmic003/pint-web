@@ -12,6 +12,7 @@ export default defineConfig({
   use: { screenshot: "only-on-failure", trace: "off" },
   projects: [
     { name: "iphone", use: { ...devices["iPhone 15"] } },
+    { name: "android", testMatch: /visitor-safety/, grep: /live #/, use: { ...devices["Pixel 7"], channel: "chrome" } },
     { name: "desktop", testMatch: /visitor-safety/, grep: /live #/, use: { ...devices["Desktop Chrome"], channel: "chrome" } },
   ],
 });
