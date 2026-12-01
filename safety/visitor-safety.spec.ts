@@ -131,7 +131,7 @@ test("the live site: right keys, no secrets, security policy on", async ({ reque
   expect((await request.get(`${SITE}assets/index.js.map`)).status()).not.toBe(200); // no source maps published
 });
 
-const PAGES = ["#/prices", "#/prices/pub/2", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/wallet/1", "#/account"];
+const PAGES = ["#/prices", "#/prices/pub/2", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/wallet/1", "#/account", "#/friends", "#/prices/best", "#/account/ratings", "#/market/portfolio"];
 for (const path of PAGES) {
   test(`live ${path} opens for a visitor with no errors and fits the screen`, async ({ page }) => {
     const errors: string[] = [];

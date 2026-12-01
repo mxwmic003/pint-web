@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { money, servingLabel, useCity, type City } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
-  fetchMyAnswers, fetchMyPubIds, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
+  fetchMyAnswers, fetchMyPubIds, fetchPub, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
   reportPrice, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
 } from "../lib/pubs";
 import { featureIcon } from "../lib/filters";
@@ -13,6 +13,8 @@ import { useFeatureList } from "../lib/pubHooks";
 import { serverMessage } from "../lib/sim";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { LIVE_SQL } from "../config";
+import { PubRatings } from "../components/PubRatings";
+import { CheckInHere } from "./FriendsPage";
 import { confirmPrice, describePoints, fetchRewardHistory, stillToCheck } from "../lib/rewards";
 import { Chip } from "../components/FilterSheet";
 
@@ -48,7 +50,8 @@ export function PubPage() {
       </section>
       {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
 
-      <Ratings pubId={p.id} />
+      <CheckInHere pubId={p.id} />
+      <PubRatings pub={p} />
 
       {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
       {p.on_pint_trader
@@ -108,33 +111,6 @@ function DrinkLine({ drink, city }: { drink: DrinkRow; city: City }) {
         <span className={`confidence ${level.toLowerCase()}`}>{level}</span>
       </span>
     </div>
-  );
-}
-
-/** Scores from real visits (shown only; rating after a visit is in the iPhone app) */
-function Ratings({ pubId }: { pubId: number }) {
-  const scores = useQuery({ queryKey: ["pub_scores", pubId], queryFn: () => fetchPubScores(pubId) });
-  const s = scores.data;
-  if (!s || (!s.pub?.score && s.drinks.length === 0)) {
-    return <p className="muted small">No ratings yet. Ratings come from people who visit, in the iPhone app.</p>;
-  }
-  const one = (v: number | null | undefined) => (v == null ? "–" : v.toFixed(1));
-  return (
-    <Card title="Ratings" subtitle="From people who've been here (rate after a visit in the iPhone app)">
-      {s.pub?.score != null && (
-        <div className="row-between">
-          <span><span className="big-score">{one(s.pub.score)}</span><span className="muted small"> / 10 from {s.pub.raters} {s.pub.raters === 1 ? "person" : "people"}</span></span>
-          <span className="muted small">Service {one(s.pub.service)} · Atmosphere {one(s.pub.atmosphere)} · Value {one(s.pub.value)}</span>
-        </div>
-      )}
-      {s.drinks.map((d) => (
-        <div key={d.drink} className="row compact">
-          <span className="grow"><strong>{d.drink}</strong>
-            {d.tags.length > 0 && <span className="muted small block">{d.tags.slice(0, 3).map((t) => `${t.tag} ${t.pct}%`).join(" · ")}</span>}</span>
-          <span className="mono strong">{one(d.score)}</span><span className="muted tiny">({d.raters})</span>
-        </div>
-      ))}
-    </Card>
   );
 }
 

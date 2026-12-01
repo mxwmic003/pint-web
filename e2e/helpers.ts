@@ -17,8 +17,8 @@ export async function signIn(page: Page, who: Who) {
 }
 
 /** A second person on their own iPhone (for tests with A and B together) */
-export async function personOnIPhone(browser: Browser, who: Who): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ ...devices["iPhone 15"], storageState: authFile(who) });
+export async function personOnIPhone(browser: Browser, who: Who, extra: Parameters<Browser["newContext"]>[0] = {}): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ ...devices["iPhone 15"], storageState: authFile(who), ...extra });
   return { context, page: await context.newPage() };
 }
 
