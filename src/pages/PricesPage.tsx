@@ -36,14 +36,16 @@ export function PricesPage() {
   const filtered = useMemo(() => applyFilters(nearby, filters, inputs), [nearby, filters, inputs]);
 
   const sorted = useMemo(() => {
-    const dist = (p: Pub) => (me.at ? metres(me.at.lat, me.at.lng, p.latitude, p.longitude) : 0);
+    // distance from you, or from the city centre the list is showing until you tap "Near me"
+    const dist = (p: Pub) => metres(centre.lat, centre.lng, p.latitude, p.longitude);
     const price = (p: Pub) => livePrice(featured(p)!);
     let list: Pub[];
-    if (sort === "nearest") list = me.at ? [...filtered].sort((a, b) => dist(a) - dist(b)) : [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "nearest") list = [...filtered].sort((a, b) => dist(a) - dist(b));
     else if (sort === "cheapest") list = filtered.filter((p) => featured(p)).sort((a, b) => price(a) - price(b));
     else list = me.at ? filtered.filter((p) => featured(p) && dist(p) < 1600).sort((a, b) => price(a) - price(b)) : [];
     return list.slice(0, 50);
-  }, [filtered, sort, me.at]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtered, sort, me.at, centre.lat, centre.lng]);
 
   const searching = query.length >= 2;
   const results = useMemo(() => {
