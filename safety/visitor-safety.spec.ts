@@ -100,7 +100,9 @@ test("the live site: right keys, no secrets, security policy on", async ({ reque
   expect(js).not.toContain("1x00000000000000000000AA"); // never Cloudflare's always-pass test key
   expect(js).not.toContain(testRef); // never the test project
   // secret-key patterns, written in pieces so no-secrets.test.ts doesn't flag this file itself
-  for (const secret of ["sk_(live|test)_[A-Za-z0-9]{8,}", "whsec" + "_", "sb_" + "secret_", "service" + "_role", "sk-" + "ant-"]) {
+  // (the prefix plus a key's characters: Supabase's library mentions the prefix "sb_secret_" to recognise key types)
+  for (const secret of ["sk_(live|test)_[A-Za-z0-9]{8,}", "whsec" + "_[A-Za-z0-9]{8,}", "sb_" + "secret_[A-Za-z0-9_-]{8,}",
+    "service" + "_role", "sk-" + "ant-[A-Za-z0-9-]{8,}"]) {
     expect(js).not.toMatch(new RegExp(secret));
   }
   expect((await request.get(`${SITE}assets/index.js.map`)).status()).not.toBe(200); // no source maps published
@@ -117,6 +119,8 @@ for (const path of PAGES) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForTimeout(2000);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    expect(errors.filter((e) => !/challenges\.cloudflare\.com|turnstile|Private Access Token/i.test(e))).toEqual([]);
+    // Turnstile's script (Account page only) probes a "data:" connection, which our security policy blocks on purpose
+    const known = /challenges\.cloudflare\.com|turnstile|Private Access Token|connect to data:|load data:,/i;
+    expect(errors.filter((e) => !known.test(e))).toEqual([]);
   });
 }
