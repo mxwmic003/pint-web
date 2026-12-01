@@ -115,7 +115,7 @@ export function PortfolioPage() {
               const bar = (
                 <>
                   <span className="row-between">
-                    <span><strong>{b.name}</strong>{!profitType && <span className="muted small"> {b.drinks} {b.drinks === 1 ? "drink" : "drinks"}</span>}</span>
+                    <span><span className="dot9" style={{ background: b.colour, opacity: b.opacity }} /><strong>{b.name}</strong>{!profitType && <span className="muted small"> {b.drinks} {b.drinks === 1 ? "drink" : "drinks"}</span>}</span>
                     <span><span className={`mono strong ${b.contribution >= 0 ? "down" : "up"}`}>{money(b.contribution)}</span>{!profitType && <span className="muted small"> ›</span>}</span>
                   </span>
                   {profitType && <span className="muted small block">Worth {gbp(b.value)} now</span>}

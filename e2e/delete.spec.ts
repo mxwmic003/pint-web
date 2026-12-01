@@ -1,6 +1,6 @@
 import { test, expect, devices } from "@playwright/test";
 import { accounts, signIn, testValue } from "./helpers";
-import { ensureDeleteAccount } from "./env";
+import { ensureDeleteAccount, testKey, testUrl } from "./env";
 
 // Delete my account (20a), as the DELETE test account: blocked while it holds a paid pint, then confirmed twice,
 // signed out with a notice, and gone from the database. The account is made again afterwards (and before every run).
@@ -21,10 +21,25 @@ test("Delete my account: blocked by a paid pint, then confirmed twice and gone",
     await page.getByRole("link", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "What's deleted" })).toBeVisible();
     await expect(page.getByText("What's kept, anonymously")).toBeVisible();
-    await expect(page.getByTestId("delete-holding")).toContainText("You still have 1 unused pint in your Wallet");
-    await expect(page.getByTestId("delete-holding")).toContainText("enzulaltd@gmail.com");
+    await expect(page.getByTestId("delete-holding")).toContainText("Use, sell or ask for a refund first");
+    await expect(page.getByTestId("delete-holding")).toContainText("You still have 1 paid pint.");
+    await expect(page.getByRole("link", { name: "Ask for a refund: enzulaltd@gmail.com" })).toHaveAttribute("href", /^mailto:enzulaltd@gmail\.com/);
+    await expect(page.getByRole("link", { name: "Open your Wallet" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Delete my account" })).toBeDisabled();
 
+    // The server refuses too, whatever the page shows (its own words, with the support address)
+    const login = await fetch(`${testUrl}/auth/v1/token?grant_type=password`, {
+      method: "POST", headers: { apikey: testKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: accounts.DELETE.email, password: accounts.DELETE.password }),
+    });
+    const token = (await login.json()).access_token as string;
+    const refusal = await fetch(`${testUrl}/rest/v1/rpc/delete_my_account`, {
+      method: "POST", headers: { apikey: testKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_confirm: "DELETE" }),
+    });
+    expect(refusal.ok).toBe(false);
+    expect((await refusal.json()).message).toMatch(/You still have 1 paid pint.*enzulaltd@gmail\.com/);
+    expect(userCount()).toBe("1");
     // Used it: now it can go
     testValue("update vouchers set status = 'redeemed', redeemed_at = now() where id = :'id'", { id: pint });
     await page.reload();

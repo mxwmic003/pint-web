@@ -16,9 +16,10 @@ interface Check {
   unused_pints: number;
   credit: number;
   runs_pub: boolean;
-  // Coming in the updated 20a (the app chat, 1 Dec): only paid pints and paid credit block deleting
+  // 20a as updated 1 Dec: only paid pints and paid credit block deleting; pretend pints and earned credit are just lost
   paid_pints?: number;
   paid_credit?: number;
+  earned_credit?: number;
   can_delete?: boolean;
 }
 
@@ -26,7 +27,8 @@ async function fetchCheck(): Promise<Check | null> {
   const { data, error } = await supabase.rpc("account_deletion_check");
   if (error) throw error;
   const row = (Array.isArray(data) ? data[0] : data) as Check | undefined;
-  return row ? { ...row, credit: Number(row.credit), paid_credit: row.paid_credit == null ? undefined : Number(row.paid_credit) } : null;
+  const n = (v: unknown) => (v == null ? undefined : Number(v));
+  return row ? { ...row, credit: Number(row.credit), paid_credit: n(row.paid_credit), earned_credit: n(row.earned_credit) } : null;
 }
 
 /** Whether the server will let this account go. Until it says can_delete, any pints or credit count. */
@@ -35,13 +37,20 @@ export function canDelete(c: Check): boolean {
   return !c.runs_pub && c.unused_pints === 0 && c.credit <= 0;
 }
 
-function holding(c: Check): string {
-  const pints = c.paid_pints ?? c.unused_pints;
-  const credit = c.paid_credit ?? c.credit;
+function describe(pints: number, credit: number, paid: boolean): string {
   const parts: string[] = [];
-  if (pints > 0) parts.push(pints === 1 ? "1 unused pint in your Wallet" : `${pints} unused pints in your Wallet`);
-  if (credit > 0) parts.push(`${gbp(credit)} of Pint Trader credit`);
+  if (pints > 0) parts.push(`${pints} ${paid ? "paid " : "unused "}${pints === 1 ? "pint" : "pints"}`);
+  if (credit > 0) parts.push(`${gbp(credit)} of ${paid ? "paid " : "Pint Trader "}credit`);
   return parts.join(" and ");
+}
+/** What blocks deleting (paid pints and paid credit), in words */
+function blocking(c: Check): string {
+  return c.paid_pints !== undefined ? describe(c.paid_pints, c.paid_credit ?? 0, true) : describe(c.unused_pints, c.credit, false);
+}
+/** What you'd lose if you go on (pretend pints, earned credit), in words */
+function losing(c: Check): string {
+  if (c.paid_pints === undefined) return describe(c.unused_pints, c.credit, false);
+  return describe(Math.max(0, c.unused_pints - c.paid_pints), c.earned_credit ?? 0, false);
 }
 
 export function DeleteAccountPage() {
@@ -65,7 +74,8 @@ export function DeleteAccountPage() {
 
   const c = check.data;
   const allowed = c ? canDelete(c) : false;
-  const held = c ? holding(c) : "";
+  const blocked = c ? blocking(c) : "";
+  const lose = c ? losing(c) : "";
 
   async function remove() {
     setWorking(true);
@@ -111,18 +121,19 @@ export function DeleteAccountPage() {
 
       {c && c.runs_pub && (
         <p className="notice bad" data-testid="delete-runs-pub">
-          This account runs a pub on Pint Trader. Contact Pint Trader to hand the pub over first, then you can delete it here
-          (<a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>).
+          This account runs a pub on Pint Trader. Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> to hand the pub over
+          first, then you can delete it here.
         </p>
       )}
-      {c && !c.runs_pub && !allowed && held && (
-        <p className="notice bad" data-testid="delete-holding">
-          You still have {held}. Use them, sell pints on in the iPhone app, or ask for a refund first, then you can delete your
-          account. Need help? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-        </p>
+      {c && !c.runs_pub && !allowed && blocked && (
+        <section className="notice bad" data-testid="delete-holding">
+          <strong className="block">Use, sell or ask for a refund first</strong>
+          <p>You still have {blocked}. Use them, sell pints on in the iPhone app, or ask for a refund, then you can delete your account.</p>
+          <p><Link to="/wallet">Open your Wallet</Link> · <a href={`mailto:${SUPPORT_EMAIL}?subject=Refund%20before%20deleting%20my%20account`}>Ask for a refund: {SUPPORT_EMAIL}</a></p>
+        </section>
       )}
-      {c && allowed && held && (
-        <p className="notice bad" data-testid="delete-lose">You have {held}. Deleting your account loses them.</p>
+      {c && allowed && lose && (
+        <p className="notice bad" data-testid="delete-lose">You have {lose}. Deleting your account loses them.</p>
       )}
 
       {c && step === 0 && (

@@ -91,6 +91,37 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
   await expect(a.page.getByTestId("friend-code")).toHaveText(/^[A-Z0-9]{5}-[A-Z0-9]{5}$/);
   await expect(a.page.getByRole("img", { name: "QR code for your friend code" })).toBeVisible();
 
+  // Privacy page: "Only with my friend code" hides A from a username search
+  await a.page.goto("#/friends/privacy");
+  await a.page.getByRole("button", { name: "Only with my friend code" }).click();
+  await expect(a.page.getByRole("button", { name: "Only with my friend code" })).toHaveAttribute("aria-pressed", "true");
+  const o = await personOnIPhone(browser, "OWNER"); // someone who isn't A's friend
+  await setUp(o.page, `web_o${tag}`);
+  await o.page.goto("#/friends/add");
+  await o.page.getByLabel("Exact username").fill(nameA);
+  await o.page.getByRole("button", { name: "Find" }).click();
+  await expect(o.page.getByText("No one found with that username.")).toBeVisible();
+  await a.page.getByRole("button", { name: "Anyone with my username" }).click();
+  await expect(a.page.getByRole("button", { name: "Anyone with my username" })).toHaveAttribute("aria-pressed", "true");
+  await o.page.getByRole("button", { name: "Find" }).click();
+  await expect(o.page.getByLabel(`Found ${nameA}`)).toBeVisible();
+  await o.context.close();
+
+  // B shares again, then checks in somewhere for "Only me": A sees the first check-in but never the second
+  await b.page.goto("#/friends/privacy");
+  await b.page.locator("label.toggle", { hasText: "Pause sharing" }).click();
+  await expect(b.page.locator("label.toggle", { hasText: "Pause sharing" }).locator("input")).not.toBeChecked();
+  await b.page.goto("#/friends/check-in");
+  await b.page.getByLabel("Search pubs").fill("Old Bell");
+  await b.page.getByRole("link", { name: /The Old Bell \(test\)/ }).click();
+  await b.page.getByRole("button", { name: "🔒 Only me" }).click();
+  await b.page.getByRole("button", { name: "Check in", exact: true }).click();
+  await expect(b.page.getByRole("listitem", { name: "My check-in at The Old Bell (test)" })).toContainText("Only me");
+  await a.page.goto("#/friends");
+  await a.page.getByRole("button", { name: "Recent" }).click();
+  await expect(a.page.getByRole("listitem", { name: `${nameB} at The Scout's Rest (test)` })).toBeVisible();
+  await expect(a.page.getByRole("listitem", { name: `${nameB} at The Old Bell (test)` })).toHaveCount(0);
+
   // A blocks B: they stop being friends, and B isn't told
   await a.page.goto("#/friends");
   await a.page.getByRole("button", { name: "Friends", exact: true }).click();
@@ -101,6 +132,20 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
   await b.page.goto("#/friends");
   await b.page.getByRole("button", { name: "Friends", exact: true }).click();
   await expect(b.page.getByText("No friends yet.")).toBeVisible();
+
+  // B deletes all their check-ins, then leaves Friends (username, friends, requests, check-ins and cheers go)
+  await b.page.goto("#/friends/privacy");
+  await b.page.getByRole("button", { name: "Delete all my check-ins" }).click();
+  await b.page.getByRole("alertdialog", { name: "Delete all your check-ins?" }).getByRole("button", { name: "Delete all" }).click();
+  await expect(b.page.getByRole("status")).toHaveText("All your check-ins are deleted.");
+  await b.page.goto("#/friends/check-ins");
+  await expect(b.page.getByText("No check-ins yet.")).toBeVisible();
+  await b.page.goto("#/friends/privacy");
+  await b.page.getByRole("button", { name: "Leave Friends" }).click();
+  await b.page.getByRole("alertdialog", { name: "Leave Friends?" }).getByRole("button", { name: "Leave and delete everything" }).click();
+  await expect(b.page.getByRole("heading", { name: "Account" })).toBeVisible();
+  await b.page.goto("#/friends");
+  await expect(b.page.getByRole("heading", { name: "See which friends are at the pub" })).toBeVisible();
 
   // No account ids in anything the friends functions sent
   expect(seenA.length + seenB.length).toBeGreaterThan(10);

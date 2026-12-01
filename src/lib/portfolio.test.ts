@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { profitSlices, ringSlices, typeSlices } from "./portfolio";
+import { profitSlices, ringSlices, shade, typeColour, typeSlices } from "./portfolio";
 
 const rows = [
   { drink_name: "Guinness", drink_type: "Stout", quantity: 2, value: 12, unrealised: 1, realised: 0.5 },
@@ -21,5 +21,17 @@ describe("portfolio drill-down (the app's PortfolioView)", () => {
     expect(profitSlices(rows, "Stout").map((s) => s.name)).toEqual(["Guinness", "Murphy's"]);
     expect(profitSlices(rows, "Cider")[0].contribution).toBe(-1);
     expect(typeSlices(rows, "contribution")[0].name).toBe("Stout");
+  });
+  it("colours belong to the type, and a type's drinks are shades of it", () => {
+    const top = ringSlices(rows, 10, null);
+    expect(top.map((s) => s.colour)).toEqual(["var(--t-stout)", "var(--t-lager)", "var(--t-cash)"]);
+    const stout = ringSlices(rows, 10, "Stout");
+    expect(stout.map((s) => s.colour)).toEqual(["var(--t-stout)", "var(--t-stout)"]);
+    expect(stout.map((s) => s.opacity)).toEqual([1, 0.4]);
+    expect([0, 1, 2].map((i) => shade(i, 3))).toEqual([1, 0.7, 0.4]);
+    expect(shade(0, 1)).toBe(1);
+    expect(typeColour("Wheat beer")).toBe("var(--t-other)");
+    // profit: drinks inside a type, shaded in profit order
+    expect(profitSlices(rows, "Stout").map((s) => [s.name, s.opacity])).toEqual([["Guinness", 1], ["Murphy's", 0.4]]);
   });
 });

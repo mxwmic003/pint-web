@@ -11,6 +11,7 @@
   --tabbar-height: 58px;
   /* chart colours: the app's default Swift Charts colours (Apple's system colours) */
   --c1: #007AFF; --c2: #34C759; --c3: #FF9500; --c4: #AF52DE; --c5: #FF3B30; --c6: #30B0C7; --c7: #FFCC00; --c8: #A2845E;
+  --t-lager: #2E9E5B; --t-pale-ale: #D99A12; --t-ale: #B5562B; --t-stout: #2F5DA8; --t-cider: #8A5CC2; --t-af: #1C9C9C; --t-other: #7D7D7D; --t-cash: #C9BFAE;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -20,6 +21,7 @@
     --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
     --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
     --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
+  --t-lager: #3CC273; --t-pale-ale: #F2B838; --t-ale: #D9703F; --t-stout: #5B8DE0; --t-cider: #A982E0; --t-af: #3CC4C4; --t-other: #9A9A9A; --t-cash: #5C574F;
   }
 }
 :root[data-theme="dark"] {
@@ -29,6 +31,7 @@
   --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
   --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
   --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
+  --t-lager: #3CC273; --t-pale-ale: #F2B838; --t-ale: #D9703F; --t-stout: #5B8DE0; --t-cider: #A982E0; --t-af: #3CC4C4; --t-other: #9A9A9A; --t-cash: #5C574F;
 }
 
 * { box-sizing: border-box; }
@@ -146,6 +149,7 @@ button.small, .button.small { font-size: 13px; padding: 6px 10px; width: auto; }
 .best .place { width: 26px; flex: none; font-size: 17px; font-weight: 700; } ol.rows { padding: 0; list-style: none; }
 a.secondary { text-decoration: none; display: inline-block; }
 .map-friends { border: 0; border-radius: 999px; padding: 4px 9px; background: var(--down); color: #fff; font: 700 12px var(--sans); box-shadow: 0 1px 4px rgb(0 0 0 / .3); white-space: nowrap; }
+.dot9 { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .ring-row { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; }
 button.ring-row { cursor: pointer; } .ring-detail { padding-left: 14px; } .ring-slice-open { cursor: pointer; }
 .bars { display: flex; flex-direction: column; gap: 12px; }

@@ -55,6 +55,12 @@ demand; its worker file is handed over with `setWorkerUrl`).
   account ids. **Location stays in the browser:** "Near me", the check-in list and "I'm here" (within 150 m) work it
   out on the device; only the chosen pub is sent (`ratings.spec.ts` checks no request carries the coordinates).
 - `src/lib/portfolio.ts`: the Portfolio drill-down (types first, then the drinks inside; like the app's PortfolioView).
+  The colour belongs to the type (`--t-*` in styles.css, the app's hex values); a type's drinks are shades of it.
+- `src/lib/search.ts`: Market search (name, brewery or alias, ignoring case and accents, with the type filter).
+- **Pubs are always asked for in fixed grid cells** (`cellsFor` in pubs.ts, 0.02° by 0.03°, the same grid as the app),
+  never a box centred on you, so a request can't give away where you are. Error reports carry no ids (`withoutIds`).
+- `e2e/security.spec.ts` (session 16): signed in, A sees only A's own account id in every table that holds one and
+  can't change or delete B's rows; nobody else gets A's pint codes; no request carries your coordinates.
 - `LIVE_SQL` in `config.ts`: features whose SQL is on the test project but not yet live show only in the browser
   tests; set each to `true` once Michael has run its file on live.
 - `src/lib/city.ts`: **the one city source.** Money (`money()`), time zone (`cityClock()`), centre and box, price limits,

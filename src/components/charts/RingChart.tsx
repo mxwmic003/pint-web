@@ -1,6 +1,6 @@
 // The app's allocation ring (Swift Charts SectorMark: inner radius 62%, a 1.5-point inset on each side), drawn in SVG.
 // The gaps are a card-coloured outline (3px, like the app's two 1.5-point insets), so they're even at every radius.
-export interface Slice { name: string; value: number }
+export interface Slice { name: string; value: number; colour?: string; opacity?: number }
 
 const SIZE = 150;
 const R = SIZE / 2;
@@ -48,7 +48,7 @@ export function RingChart<S extends Slice>({ slices, centre, centreLabel, onPick
       <svg className="ring" viewBox={`0 0 ${SIZE} ${SIZE}`} role="img"
         aria-label={`Allocation: ${slices.map((s) => `${s.name} ${pct(s)}%`).join(", ")}`}>
         {slices.map((s, i) => (
-          <path key={s.name} d={segmentPath(angles[i][0], angles[i][1])} fill={sliceColour(i)}
+          <path key={s.name} d={segmentPath(angles[i][0], angles[i][1])} fill={s.colour ?? sliceColour(i)} fillOpacity={s.opacity ?? 1}
             stroke={slices.length > 1 ? "var(--card)" : "none"} strokeWidth={3} strokeLinejoin="round"
             className={opens(s) ? "ring-slice-open" : undefined} onClick={opens(s) ? () => onPick!(s.name) : undefined} />
         ))}
@@ -59,7 +59,7 @@ export function RingChart<S extends Slice>({ slices, centre, centreLabel, onPick
         {slices.map((s, i) => {
           const line = (
             <>
-              <span className="dot" style={{ background: sliceColour(i) }} />
+              <span className="dot9" style={{ background: s.colour ?? sliceColour(i), opacity: s.opacity ?? 1 }} />
               <span className="grow one-line">{s.name}</span>
               <span className="mono strong">{pct(s)}%</span>
               {opens(s) && <span className="muted small" aria-hidden>›</span>}
