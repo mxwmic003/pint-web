@@ -4,11 +4,13 @@ import { createHashRouter, Navigate, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./lib/auth";
 import { startMonitoring } from "./lib/monitoring";
+import "./lib/install"; // catch the browser's one-time install prompt early
 import { applyAppearance, loadAppearance } from "./lib/theme";
 import { Layout } from "./components/Layout";
 import { MarketPage } from "./pages/MarketPage";
 import { NewsPage, StoryPage } from "./pages/NewsPage";
 import { AccountPage } from "./pages/AccountPage";
+import { WalletPage } from "./pages/WalletPage";
 import { ComingSoonPage } from "./pages/ComingSoonPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import "./styles.css";
@@ -31,6 +33,7 @@ const router = createHashRouter([
       { path: "market/portfolio", lazy: () => import("./pages/PortfolioPage").then((m) => ({ Component: m.PortfolioPage })) },
       { path: "market/news", element: <NewsPage /> },
       { path: "market/news/:id", element: <StoryPage /> },
+      { path: "wallet", element: <WalletPage /> },
       { path: "account", element: <AccountPage /> },
       { path: "sign-in", element: <Navigate to="/account" replace /> },
       { path: "*", element: <NotFoundPage /> },

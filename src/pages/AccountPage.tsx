@@ -9,6 +9,7 @@ import { SignInForm } from "../components/SignInForm";
 import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { Toggle } from "../components/Toggle";
 import { ReportBug } from "../components/ReportBug";
+import { AddToHomeScreen } from "../components/AddToHomeScreen";
 
 export function AccountPage() {
   const { session, ready } = useAuth();
@@ -32,6 +33,7 @@ export function AccountPage() {
         <Toggle label="Pro charts" checked={proCharts} onChange={setProCharts} />
         <p className="muted small">Candlesticks, moving averages, Bollinger bands, RSI, volume and a depth chart on practice market drinks.</p>
       </Card>
+      <AddToHomeScreen />
     </>
   );
 
@@ -68,7 +70,7 @@ export function AccountPage() {
           <li>Pint Stats with share cards</li>
           <li>Ratings, and your privacy settings</li>
         </ul>
-        <p className="muted small">Buying real pints and your Wallet stay in the iPhone app.</p>
+        <p className="muted small">Buying and redeeming real pints stay in the iPhone app. Your Wallet tab shows what you hold.</p>
       </Card>
       <ReportBug />
       <button className="secondary danger" onClick={signOut}>Sign out</button>

@@ -6,6 +6,7 @@ import { gbp, percentText } from "../lib/format";
 import { useAuth } from "../lib/auth";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { PerformanceChart } from "../components/charts/PerformanceChart";
+import { RingChart } from "../components/charts/RingChart";
 
 const RANGES = [{ label: "1D", value: 1 }, { label: "1W", value: 7 }, { label: "1M", value: 30 }, { label: "All", value: 3650 }];
 const money = (v: number) => `${v >= 0 ? "+" : "−"}${gbp(Math.abs(v))}`;
@@ -43,6 +44,7 @@ export function PortfolioPage() {
 
   const slices = [...rows.filter((r) => r.value > 0).map((r) => ({ name: r.drink_name, value: r.value })), { name: "Cash", value: cash }]
     .filter((s) => s.value > 0).sort((a, b) => b.value - a.value);
+  const drinkCount = slices.filter((x) => x.name !== "Cash").length;
   const contribution = (r: { unrealised: number; realised: number }) => r.unrealised + r.realised;
   const byDrink = [...rows].sort((a, b) => Math.abs(contribution(b)) - Math.abs(contribution(a)));
   const byType = Object.entries(rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r.drink_type]: (m[r.drink_type] ?? 0) + contribution(r) }), {}))
@@ -80,12 +82,7 @@ export function PortfolioPage() {
 
       {slices.length > 0 && (
         <Card title="Allocation">
-          {slices.map((s) => (
-            <div key={s.name} className="alloc">
-              <div className="row-between small"><span>{s.name}</span><span className="mono">{gbp(s.value)} · {((s.value / total) * 100).toFixed(0)}%</span></div>
-              <div className="alloc-bar"><span style={{ width: `${(s.value / total) * 100}%` }} className={s.name === "Cash" ? "muted-bg" : "accent-bg"} /></div>
-            </div>
-          ))}
+          <RingChart slices={slices} centre={String(drinkCount)} centreLabel={drinkCount === 1 ? "drink" : "drinks"} />
         </Card>
       )}
 

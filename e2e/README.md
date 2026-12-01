@@ -1,0 +1,18 @@
+# Browser tests (Playwright)
+
+`npm run e2e` runs the site on this computer **pointed at the test project** ("PintTrader Test"), never the live one,
+and tests it in iPhone Safari (WebKit), plus Android and desktop sizes for the screens test.
+
+- **Settings:** read from pint-scraper's `.env` on this computer (`TEST_SUPABASE_URL`, `TEST_SUPABASE_PUBLISHABLE_KEY`,
+  `TEST_SUPABASE_DB_PASSWORD`, `TEST_USER_A/B_EMAIL` and `_PASSWORD`). Never printed, never saved in this repo.
+  Another place: `PINT_SCRAPER_ENV=/path/to/.env npm run e2e`. The test mode refuses the live project, and the
+  published build refuses the test mode.
+- **Before each run:** pint-scraper's `supabase/test-project/setup.sh reset` clears what the test accounts did (the
+  same reset the app's UI tests use, so don't run both at once), then `seed-web.sql` adds two Wallet pints for A, a
+  news story and the market bots' prices.
+- **What's covered:** sign-in (and a wrong password), trading at the best price and at my price (waiting, then
+  cancelled), portfolio with the allocation ring, live trades, Wallet (and that the redeemable code never reaches the
+  browser), news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
+  report, and every page at three screen sizes with no errors and no sideways scrolling.
+- **Needs:** `npx playwright install webkit` once, Google Chrome, and the Postgres tools (`brew install libpq`).
+- Failure screenshots land in `e2e/results/` (not saved in git).

@@ -11,6 +11,9 @@ export const MarketIcon = () => (
 export const MapIcon = () => (
   <svg {...common}><path d="M3.5 6.2 9 4l6 2.2L20.5 4v13.8L15 20l-6-2.2-5.5 2.2z" /><path d="M9 4v13.8M15 6.2V20" /></svg>
 );
+export const WalletIcon = () => (
+  <svg {...common}><rect x="3.2" y="5.5" width="17.6" height="13.5" rx="2.6" /><path d="M3.2 9.5h17.6M15.5 14.2h2.3" /></svg>
+);
 export const AccountIcon = () => (
   <svg {...common}><circle cx="12" cy="12" r="9.2" /><circle cx="12" cy="10" r="3.2" /><path d="M6.2 18.4a6.6 6.6 0 0 1 11.6 0" /></svg>
 );

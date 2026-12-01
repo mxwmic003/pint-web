@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { SUPABASE_URL } from "./src/config";
@@ -26,9 +27,15 @@ const securityPolicy: Plugin = {
     html.replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`),
 };
 
-export default defineConfig({
-  base: "/pint-web/",   // published at https://mxwmic003.github.io/pint-web/
-  plugins: [react(), securityPolicy],
-  // React + Supabase come to ~180 KB compressed: normal, so only warn above 700 KB (uncompressed)
-  build: { sourcemap: false, chunkSizeWarningLimit: 700 },
+export default defineConfig(({ command, mode }) => {
+  // The test-project mode is for the browser tests on this computer only: never build it for publishing
+  if (command === "build" && mode === "e2e") throw new Error("Refusing to build the test-project mode for publishing");
+  return {
+    base: "/pint-web/",   // published at https://mxwmic003.github.io/pint-web/
+    plugins: [react(), securityPolicy],
+    // React + Supabase come to ~180 KB compressed: normal, so only warn above 700 KB (uncompressed)
+    build: { sourcemap: false, chunkSizeWarningLimit: 700 },
+    // unit tests only; the browser tests in e2e/ run with Playwright (npm run e2e)
+    test: { include: ["src/**/*.test.ts"] },
+  };
 });

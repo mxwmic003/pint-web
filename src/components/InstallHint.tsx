@@ -1,30 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { isIOS, isStandalone, useInstallPrompt } from "../lib/install";
 
-// "Add to home screen", so the site opens full screen like an app. Shown once until dismissed.
-interface InstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-}
-
+// A one-time "Add to home screen" hint at the top, until dismissed. The steps stay in Account > Add to Home Screen.
 const KEY = "installHintDismissed";
 function dismissedBefore(): boolean {
   try { return localStorage.getItem(KEY) === "1"; } catch { return false; }
 }
 
 export function InstallHint() {
-  const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
+  const prompt = useInstallPrompt();
   const [hidden, setHidden] = useState(dismissedBefore);
+  const ios = isIOS();
 
-  const standalone =
-    window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-
-  useEffect(() => {
-    const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e as InstallPromptEvent); };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
-  }, []);
-
-  if (hidden || standalone || (!isIOS && !prompt)) return null;
+  if (hidden || isStandalone() || (!ios && !prompt)) return null;
 
   function dismiss() {
     setHidden(true);
@@ -34,8 +22,8 @@ export function InstallHint() {
   return (
     <aside className="install" aria-label="Add to home screen">
       <span>
-        {isIOS
-          ? <>Add Pint Trader to your home screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</>
+        {ios
+          ? <>Add Pint Trader to your home screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The steps are also in Account.</>
           : <>Add Pint Trader to your home screen to open it like an app.</>}
       </span>
       {prompt && <button className="secondary" onClick={() => prompt.prompt().then(dismiss)}>Add</button>}

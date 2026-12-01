@@ -9,6 +9,8 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tabbar-height: 58px;
+  /* chart colours: the app's default Swift Charts colours (Apple's system colours) */
+  --c1: #007AFF; --c2: #34C759; --c3: #FF9500; --c4: #AF52DE; --c5: #FF3B30; --c6: #30B0C7; --c7: #FFCC00; --c8: #A2845E;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -17,6 +19,7 @@
     --down: #2FD07A; --up: #FF6166; --accent: #C9A54A;
     --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
     --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
+    --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
   }
 }
 :root[data-theme="dark"] {
@@ -25,6 +28,7 @@
   --down: #2FD07A; --up: #FF6166; --accent: #C9A54A;
   --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
   --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
+  --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
 }
 
 * { box-sizing: border-box; }
@@ -157,8 +161,14 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .board li { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
 .board .place { width: 36px; flex: none; font-weight: 700; } .board .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .board li.me .who { font-weight: 700; }
-.alloc { margin: 8px 0; } .alloc-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 4px; }
-.alloc-bar span { display: block; height: 100%; border-radius: 4px; }
+.ring-wrap { display: flex; align-items: center; gap: 16px; }
+.ring { width: 150px; height: 150px; flex: none; }
+.ring-number { font: 700 22px var(--mono); fill: var(--text); } .ring-label { font: 12px var(--sans); fill: var(--muted); }
+.ring-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ring-legend li { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+@media (max-width: 340px) { .ring-wrap { flex-direction: column; align-items: stretch; } .ring { align-self: center; } }
+.ticket .label { margin-bottom: 4px; } .ticket-foot { margin-top: 12px; flex-wrap: wrap; }
+.empty { text-align: center; } .empty .button { margin-top: 10px; }
 .headline { font-size: 19px; margin: 6px 0 2px; }
 .plain { color: inherit; text-decoration: none; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -167,3 +177,6 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .comments { list-style: none; padding: 0; margin: 6px 0 12px; }
 .comments li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.steps { margin: 6px 0 4px; padding-left: 22px; } .steps li { margin: 5px 0; }
+.inline-icon { vertical-align: -3px; color: var(--accent); }
+.explain .steps { color: var(--text); font-size: 15px; }

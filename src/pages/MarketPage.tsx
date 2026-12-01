@@ -59,13 +59,18 @@ export function MarketPage() {
           </div>
           <p className="hero-muted small">Cash {gbp(account.data.cash)} · Drinks {gbp(holdingsValue)}</p>
         </section>
+      ) : session && account.isPending ? (
+        <section className="hero" aria-busy="true">
+          <div className="label">YOUR PRACTICE ACCOUNT</div>
+          <p className="hero-muted">Loading your account…</p>
+        </section>
       ) : (
         <section className="hero">
           <div className="label">PRACTICE TRADING</div>
           <h2 className="hero-title">Trade drinks like stocks with £100 of Pint Credits</h2>
           <p className="hero-muted">No real money. Prices move all day with demand, news and other traders. See if you can top the leaderboard.</p>
           {session ? (
-            <button className="button primary-on-hero" disabled={joining || account.isPending} onClick={join}>
+            <button className="button primary-on-hero" disabled={joining} onClick={join}>
               {joining ? "Opening…" : "Start with £100 of Pint Credits"}
             </button>
           ) : (

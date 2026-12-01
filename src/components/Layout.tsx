@@ -2,13 +2,14 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useEffect } from "react";
 import { useAuth } from "../lib/auth";
 import { InstallHint } from "./InstallHint";
-import { AccountIcon, MapIcon, MarketIcon, PricesIcon } from "./Icons";
+import { AccountIcon, MapIcon, MarketIcon, PricesIcon, WalletIcon } from "./Icons";
 
-// The app's tab bar: Prices, Market, Map, Account (Wallet is app-only: it holds real pints)
+// The app's tab bar: Prices, Market, Map, Wallet, Account (the Wallet is read-only on the web)
 const TABS = [
   { to: "/prices", label: "Prices", Icon: PricesIcon },
   { to: "/market", label: "Market", Icon: MarketIcon },
   { to: "/map", label: "Map", Icon: MapIcon },
+  { to: "/wallet", label: "Wallet", Icon: WalletIcon },
   { to: "/account", label: "Account", Icon: AccountIcon },
 ];
 
