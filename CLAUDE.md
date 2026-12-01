@@ -19,6 +19,7 @@ npm ci           # install exactly what package-lock.json says
 npm run dev      # local site at http://localhost:5173/pint-web/
 npm test         # unit tests (Vitest), including the no-secrets check
 npm run e2e      # browser tests (Playwright) against the TEST project, never live: see e2e/README.md
+npm run safety:live   # read-only visitor-safety check of the LIVE site (no sign-in, changes nothing)
 npm run build    # type-check + production build into dist/
 ```
 
@@ -31,7 +32,8 @@ build refuses `--mode e2e`).
 React 19 + TypeScript + Vite 7, hash routing (`#/sign-in`, because GitHub Pages only serves real files),
 TanStack Query for loading server data, Supabase JS (PKCE sign-in), Cloudflare Turnstile on sign-in and sign-up,
 Sentry (only downloaded when `SENTRY_DSN` is set as a GitHub repo variable), Lightweight Charts (with TradingView's
-small logo, which its licence asks for), Playwright (browser tests). Planned: MapLibre + OpenFreeMap tiles (map).
+small logo, which its licence asks for), Playwright (browser tests), MapLibre with OpenFreeMap tiles (the Map; loads on
+demand; its worker file is handed over with `setWorkerUrl`).
 
 - `src/config.ts`: the public keys (the only place keys may live) and `CAPTCHA_REQUIRED` (false while Supabase's
   captcha switch is off). On `npm run dev` Turnstile uses Cloudflare's test key, which always shows and passes.
@@ -43,12 +45,21 @@ small logo, which its licence asks for), Playwright (browser tests). Planned: Ma
   monitoring (Sentry, scrubbed; `sendFeedback` for Report a bug), appearance (`theme.ts`), small settings (`stored.ts`).
 - `src/lib/wallet.ts`: the Wallet, read-only. `WALLET_COLUMNS` lists every voucher column the web may read; never
   `code` (`wallet.test.ts` fails if it's added, or if another file reads vouchers).
+- `src/lib/city.ts`: **the one city source.** Money (`money()`), time zone (`cityClock()`), centre and box, price limits,
+  what a pint means, weather source. Reads the server's `cities` once `CITIES_TABLE` (config.ts) is true; until then
+  its built-in London row. Never write "London", "£", a centre point or a price limit anywhere else (city-ready for
+  Cape Town, CAPE_TOWN_PLAN.md in pint-scraper; the app chat owns the city SQL).
+- `src/lib/pubs.ts` (pubs, drinks, features, ratings, deals, price reports, owner tools), `filters.ts` (the app's
+  PubFilter, shared by Prices and Map), `sun.ts` ("Sun's out"), `pubHooks.ts` (loading, and "Near me": the browser's
+  location is asked for only on a tap and never sent).
 - `src/lib/install.ts`: Add to Home Screen (the one-time hint and Account > Add to Home Screen).
 - `src/components/Layout.tsx`: the tab bar (Prices, Market, Map, Wallet, Account, like the app).
   `src/components/charts/`: Lightweight Charts (price, Pro charts, performance) and an SVG depth chart.
 - `src/pages/`: Market (practice market, leaderboard, weekend cup, live trades), Drink (charts, order book, trade
   ticket), Portfolio (allocation ring like the app's), News and Story (cheers, comments), Wallet (pints held, no
-  codes), Account (sign in, leaderboard name, settings, Add to Home Screen), Coming soon.
+  codes), Account (sign in, leaderboard name, settings, Add to Home Screen, Your pubs), Prices (list, search, filter
+  sheet), Pub (menu, deals, ratings shown, report a price, What's here, quick questions), Owner (tonight, features,
+  prices, deals; no Stripe, offers or market pricing), Map (bubbles, dots and price pins by zoom, like the app).
   Pages with charts load on demand (`lazy` in `main.tsx`) to keep the first download small.
 - `src/styles.css`: the app's colours as CSS variables, light and dark (device setting, or forced by `data-theme`).
 
@@ -66,5 +77,7 @@ small logo, which its licence asks for), Playwright (browser tests). Planned: Ma
 - Turnstile tokens go with every sign-in and sign-up. Supabase's captcha switch stays OFF until the iPhone app sends
   tokens too (it's one switch for both; agreed 1 Dec).
 - Keep the Content Security Policy in `vite.config.ts` up to date when adding a new outside service.
-- Credit OpenStreetMap wherever pub data or maps show. Never encourage drinking more.
+- The test project is shared with the app's UI tests: the browser tests take `~/Projects/pint-scraper/.test-project.lock`
+  and never re-seed the pretend pubs (tests undo their own changes).
+- Credit OpenStreetMap wherever pub data or maps show (and the Met Office next to "Sun's out"). Never encourage drinking more.
 - Every screen works in light and dark mode, at phone width (16px side margins, no sideways scrolling).

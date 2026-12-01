@@ -15,4 +15,6 @@ and tests it in iPhone Safari (WebKit), plus Android and desktop sizes for the s
   browser), news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
   report, and every page at three screen sizes with no errors and no sideways scrolling.
 - **Needs:** `npx playwright install webkit` once, Google Chrome, and the Postgres tools (`brew install libpq`).
+- **macOS keeps the display awake while they run** (`caffeinate`): Safari's engine can't click anything while the
+  display is asleep, so every test would time out.
 - Failure screenshots land in `e2e/results/` (not saved in git).

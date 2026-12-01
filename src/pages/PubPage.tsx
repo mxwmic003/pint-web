@@ -1,0 +1,257 @@
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../lib/auth";
+import { money, servingLabel, useCity, type City } from "../lib/city";
+import {
+  answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
+  fetchMyAnswers, fetchMyPubIds, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
+  reportPrice, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
+} from "../lib/pubs";
+import { featureIcon } from "../lib/filters";
+import { useFeatureList } from "../lib/pubHooks";
+import { serverMessage } from "../lib/sim";
+import { Ago, Card, PageHeader } from "../components/PageHeader";
+import { Chip } from "../components/FilterSheet";
+
+const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
+  "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
+
+// A pub's page (the app's PubDetailView), minus buying: pubs on Pint Trader say "buy in the iPhone app"
+export function PubPage() {
+  const id = Number(useParams().id);
+  const { city } = useCity();
+  const { session } = useAuth();
+  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
+  const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
+  const [reporting, setReporting] = useState(false);
+
+  if (pub.isPending) return <><PageHeader title="Pub" back="/prices" backLabel="Prices" /><p className="muted">Loading…</p></>;
+  if (!pub.data) return <><PageHeader title="Pub not found" back="/prices" backLabel="Prices" /><p className="muted">That pub isn't on Pint Trader.</p></>;
+  const p = pub.data;
+  const pint = featured(p);
+  const activeDeals = (deals.data ?? []).filter((d) => d.active);
+  const open = isOpen(p, city);
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const directions = isIOS ? `https://maps.apple.com/?daddr=${p.latitude},${p.longitude}`
+    : `https://www.openstreetmap.org/directions?route=%3B${p.latitude}%2C${p.longitude}`;
+
+  return (
+    <div className="stack">
+      <PageHeader title={p.name} back="/prices" backLabel="Prices" />
+      <section className="card row-between">
+        <span className="muted small">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}</span>
+        <a className="strong small" href={directions} target="_blank" rel="noreferrer">Directions</a>
+      </section>
+      {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
+
+      <Ratings pubId={p.id} />
+
+      {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
+      {p.on_pint_trader
+        ? <p className="notice small">✓ <strong>On Pint Trader.</strong> Buy pints here at these prices in the iPhone app (buying isn't on the web).</p>
+        : <p className="notice small">Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>}
+
+      {activeDeals.length > 0 && (
+        <Card title="Deals at this pub">
+          {activeDeals.map((d) => (
+            <div key={d.id} className="row compact"><span className="grow"><strong className="good">🏷️ {dealTitle(d)}</strong><span className="muted small block">{dealSchedule(d)}</span></span></div>
+          ))}
+        </Card>
+      )}
+
+      {pint ? (
+        <>
+          <Card title={`Featured ${servingLabel(city)}`}><DrinkLine drink={pint} city={city} /></Card>
+          <Card title="Full menu">
+            <ul className="rows">{p.drinks.map((d) => <li key={d.id}><DrinkLine drink={d} city={city} /></li>)}</ul>
+          </Card>
+        </>
+      ) : (
+        <section className="card empty">
+          <h2>No prices yet</h2>
+          <p className="muted">Been to {p.name}? Be the first to add a price.</p>
+        </section>
+      )}
+
+      {session ? (
+        reporting ? <ReportPrice pub={p} city={city} onDone={() => setReporting(false)} />
+          : <button className="secondary" onClick={() => setReporting(true)}>＋ Report a price</button>
+      ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
+
+      <WhatsHere pub={p} />
+    </div>
+  );
+}
+
+/** One drink: name, type, where the price came from and when, the price (deal crossed out), Reliable/Likely/Unconfirmed */
+function DrinkLine({ drink, city }: { drink: DrinkRow; city: City }) {
+  const level = confidenceLevel(drink);
+  return (
+    <div className="row">
+      <span className="grow">
+        <span className="row-title block">{drink.name}</span>
+        <span className="muted small block">{drink.type}</span>
+        {drink.available === false && <span className="error small strong block">✕ Out of stock</span>}
+        <span className={`tiny block ${isStale(drink) ? "stale" : "muted"}`}>
+          {isStale(drink) ? "⏰ " : ""}{trustLine(drink)}{drink.price_checked_at && <> · <Ago iso={drink.price_checked_at} /></>}
+        </span>
+      </span>
+      <span className="row-right">
+        <span className="number">{money(livePrice(drink), city)}</span>
+        {isDeal(drink) && <s className="muted tiny mono">{money(drink.price, city)}</s>}
+        <span className={`confidence ${level.toLowerCase()}`}>{level}</span>
+      </span>
+    </div>
+  );
+}
+
+/** Scores from real visits (shown only; rating after a visit is in the iPhone app) */
+function Ratings({ pubId }: { pubId: number }) {
+  const scores = useQuery({ queryKey: ["pub_scores", pubId], queryFn: () => fetchPubScores(pubId) });
+  const s = scores.data;
+  if (!s || (!s.pub?.score && s.drinks.length === 0)) {
+    return <p className="muted small">No ratings yet. Ratings come from people who visit, in the iPhone app.</p>;
+  }
+  const one = (v: number | null | undefined) => (v == null ? "–" : v.toFixed(1));
+  return (
+    <Card title="Ratings" subtitle="From people who've been here (rate after a visit in the iPhone app)">
+      {s.pub?.score != null && (
+        <div className="row-between">
+          <span><span className="big-score">{one(s.pub.score)}</span><span className="muted small"> / 10 from {s.pub.raters} {s.pub.raters === 1 ? "person" : "people"}</span></span>
+          <span className="muted small">Service {one(s.pub.service)} · Atmosphere {one(s.pub.atmosphere)} · Value {one(s.pub.value)}</span>
+        </div>
+      )}
+      {s.drinks.map((d) => (
+        <div key={d.drink} className="row compact">
+          <span className="grow"><strong>{d.drink}</strong>
+            {d.tags.length > 0 && <span className="muted small block">{d.tags.slice(0, 3).map((t) => `${t.tag} ${t.pct}%`).join(" · ")}</span>}</span>
+          <span className="mono strong">{one(d.score)}</span><span className="muted tiny">({d.raters})</span>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+/** Report a price (the app's ReportPriceView), within the city's price limits */
+function ReportPrice({ pub, city, onDone }: { pub: Pub; city: City; onDone: () => void }) {
+  const queryClient = useQueryClient();
+  const catalogue = useQuery({ queryKey: ["catalogue"], queryFn: fetchCatalogue, staleTime: 3600_000 });
+  const [name, setName] = useState(pub.drinks[0]?.name ?? "");
+  const known = (n: string) => pub.drinks.find((d) => d.name.toLowerCase() === n.toLowerCase()) ?? catalogue.data?.find((d) => d.name.toLowerCase() === n.toLowerCase());
+  const [type, setType] = useState(known(name)?.type ?? "Lager");
+  const [price, setPrice] = useState(pub.drinks[0] ? livePrice(pub.drinks[0]).toFixed(2) : "");
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  const [sending, setSending] = useState(false);
+  const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
+  const value = Number(price);
+  const valid = name.trim().length >= 2 && Number.isFinite(value) && value >= city.price_min && value <= city.price_max;
+
+  async function send() {
+    setSending(true);
+    try {
+      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100);
+      setMessage({ text: "Thanks! 🍺 Your price is in.", error: false });
+      queryClient.invalidateQueries({ queryKey: ["pub", pub.id] });
+    } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); } finally { setSending(false); }
+  }
+
+  return (
+    <section className="card form" aria-label="Report a price">
+      <h2>Report a price</h2>
+      <label>Drink
+        <input list="drink-names" value={name} onChange={(e) => { setName(e.target.value); const k = known(e.target.value); if (k) setType(k.type); }} autoCapitalize="words" />
+        <datalist id="drink-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
+      </label>
+      <label>Type
+        <select value={type} onChange={(e) => setType(e.target.value)}>{[...new Set([...DRINK_TYPES, type])].map((t) => <option key={t}>{t}</option>)}</select>
+      </label>
+      <label>Price for a {servingLabel(city)} ({city.currency_symbol})
+        <input type="number" inputMode="decimal" step="0.05" min={city.price_min} max={city.price_max} value={price} onChange={(e) => setPrice(e.target.value)} />
+      </label>
+      {!valid && price !== "" && <p className="muted small">Prices between {money(city.price_min, city)} and {money(city.price_max, city)}.</p>}
+      <div className="actions">
+        <button className="primary" disabled={!valid || sending} onClick={send}>{sending ? "Sending…" : "Send price"}</button>
+        <button className="link" onClick={onDone}>Close</button>
+      </div>
+      {message && <p className={message.error ? "error" : "good strong"} role="status">{message.text}</p>}
+    </section>
+  );
+}
+
+/** What this pub has (confirmed filled, unconfirmed dashed), and up to two quick questions per visit */
+function WhatsHere({ pub }: { pub: Pub }) {
+  const { session } = useAuth();
+  const { data: list = [] } = useFeatureList();
+  const states = useQuery({ queryKey: ["features-one", pub.id], queryFn: () => fetchFeatureStates([pub.id]) });
+  const answered = useQuery({ queryKey: ["my_answers", pub.id, session?.user.id], queryFn: () => fetchMyAnswers(pub.id), enabled: !!session });
+  const [asked, setAsked] = useState(0);
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const [message, setMessage] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const mineState = states.data?.[pub.id] ?? {};
+
+  const present = list.map((f) => [f, mineState[f.key]] as [FeatureInfo, FeatureState | undefined])
+    .filter((x): x is [FeatureInfo, FeatureState] => x[1]?.value === true)
+    .sort((a, b) => (isConfirmed(a[1]) ? 0 : 1) - (isConfirmed(b[1]) ? 0 : 1) || a[0].sort - b[0].sort);
+  const toilets = mineState["toilet_cleanliness"];
+
+  const question = useMemo(() => {
+    const done = answered.data ?? new Set<string>();
+    const open = list.filter((f) => f.ask && !done.has(f.key) && !skipped.includes(f.key)
+      && !(mineState[f.key] && isConfirmed(mineState[f.key])) && !(f.kind === "rating" && (mineState[f.key]?.ratings ?? 0) >= 5));
+    const priority = (f: FeatureInfo) => mineState[f.key]?.source === "OpenStreetMap" ? 0 : ASK_FIRST.includes(f.key) ? 1 + ASK_FIRST.indexOf(f.key) : 100 + f.sort;
+    return open.sort((a, b) => priority(a) - priority(b))[0];
+  }, [list, answered.data, skipped, mineState]);
+
+  async function send(q: FeatureInfo, a: { yes?: boolean; score?: number }) {
+    setSending(true);
+    try {
+      await answerFeature(pub.id, q.key, a);
+      setMessage("Thanks! That helps other drinkers.");
+      setAsked((n) => n + 1);
+      setSkipped((s) => [...s, q.key]);
+      await Promise.all([states.refetch(), answered.refetch()]);
+    } catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); } finally { setSending(false); }
+  }
+
+  return (
+    <>
+      <Card title="What's here">
+        {present.length === 0 ? <p className="muted">Nothing known yet. Help other drinkers below.</p> : (
+          <div className="chips wrap">
+            {present.map(([f, s]) => <Chip key={f.key} label={f.label} icon={featureIcon(f.key)} confirmed={isConfirmed(s)} />)}
+          </div>
+        )}
+        {toilets?.rating != null && <p className="small">✨ Toilets: {toilets.rating.toFixed(1)} / 10 from {toilets.ratings} drinkers</p>}
+        <p className="muted tiny">Dashed = unconfirmed (from OpenStreetMap or only a few drinkers). Pub data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors.</p>
+      </Card>
+      {asked < 2 && question && (
+        <Card title="Help other drinkers">
+          <p className="strong">{featureIcon(question.key)} {question.question}</p>
+          {!session ? <p className="muted small">Sign in on the Account tab to help other drinkers.</p>
+            : question.kind === "rating" ? (
+              <>
+                <div className="score-buttons">
+                  {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                    <button key={n} className="secondary" disabled={sending} aria-label={`${n} out of 10`} onClick={() => send(question, { score: n })}>{n}</button>
+                  ))}
+                </div>
+                <div className="row-between small"><span className="muted">1 = awful, 10 = spotless</span>
+                  <button className="link muted-link" onClick={() => { setSkipped((s) => [...s, question.key]); setAsked((n) => n + 1); }}>Not sure</button></div>
+              </>
+            ) : (
+              <div className="actions">
+                <button className="primary inline" disabled={sending} onClick={() => send(question, { yes: true })}>Yes</button>
+                <button className="secondary" disabled={sending} onClick={() => send(question, { yes: false })}>No</button>
+                <button className="link muted-link grow-right" onClick={() => { setSkipped((s) => [...s, question.key]); setAsked((n) => n + 1); }}>Not sure</button>
+              </div>
+            )}
+          {message && <p className="muted small" role="status">{message}</p>}
+        </Card>
+      )}
+      {asked >= 2 && message && <p className="muted small" role="status">{message}</p>}
+    </>
+  );
+}

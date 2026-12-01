@@ -108,7 +108,7 @@ test("the live site: right keys, no secrets, security policy on", async ({ reque
   expect((await request.get(`${SITE}assets/index.js.map`)).status()).not.toBe(200); // no source maps published
 });
 
-const PAGES = ["#/prices", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/account"];
+const PAGES = ["#/prices", "#/prices/pub/2", "#/market", "#/market/drink/Guinness", "#/market/news", "#/map", "#/wallet", "#/account"];
 for (const path of PAGES) {
   test(`live ${path} opens for a visitor with no errors and fits the screen`, async ({ page }) => {
     const errors: string[] = [];
@@ -124,3 +124,15 @@ for (const path of PAGES) {
     expect(errors.filter((e) => !known.test(e))).toEqual([]);
   });
 }
+
+test("live map: tiles draw and pubs show (the map's worker and tiles get past the security policy)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  await page.goto(SITE + "#/map");
+  const map = page.getByRole("region", { name: /^Map of .+ pubs$/ });
+  await expect(map.locator("canvas")).toBeVisible();
+  await expect(map.locator(".map-bubble, .map-dot, .map-pin").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText(/OpenStreetMap/);
+  expect(errors).toEqual([]);
+});

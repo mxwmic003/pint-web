@@ -36,5 +36,6 @@ export const dbPassword = () => need("TEST_SUPABASE_DB_PASSWORD");
 export const accounts = {
   A: { email: need("TEST_USER_A_EMAIL"), password: need("TEST_USER_A_PASSWORD") },
   B: { email: need("TEST_USER_B_EMAIL"), password: need("TEST_USER_B_PASSWORD") },
+  OWNER: { email: need("TEST_USER_OWNER_EMAIL"), password: need("TEST_USER_OWNER_PASSWORD") },   // owns The Lamplighter (test)
 };
 export const scraperDir = join(ENV_FILE, "..");

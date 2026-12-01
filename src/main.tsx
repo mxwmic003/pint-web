@@ -11,7 +11,9 @@ import { MarketPage } from "./pages/MarketPage";
 import { NewsPage, StoryPage } from "./pages/NewsPage";
 import { AccountPage } from "./pages/AccountPage";
 import { WalletPage } from "./pages/WalletPage";
-import { ComingSoonPage } from "./pages/ComingSoonPage";
+import { PricesPage } from "./pages/PricesPage";
+import { PubPage } from "./pages/PubPage";
+import { OwnerPage } from "./pages/OwnerPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import "./styles.css";
 
@@ -25,8 +27,10 @@ const router = createHashRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Navigate to="/market" replace /> },
-      { path: "prices", element: <ComingSoonPage tab="prices" /> },
-      { path: "map", element: <ComingSoonPage tab="map" /> },
+      { path: "prices", element: <PricesPage /> },
+      { path: "prices/pub/:id", element: <PubPage /> },
+      // The map library is big, so the Map loads on demand
+      { path: "map", lazy: () => import("./pages/MapPage").then((m) => ({ Component: m.MapPage })) },
       { path: "market", element: <MarketPage /> },
       // Pages with charts load on demand, so the market list opens quickly
       { path: "market/drink/:name", lazy: () => import("./pages/DrinkPage").then((m) => ({ Component: m.DrinkPage })) },
@@ -35,6 +39,7 @@ const router = createHashRouter([
       { path: "market/news/:id", element: <StoryPage /> },
       { path: "wallet", element: <WalletPage /> },
       { path: "account", element: <AccountPage /> },
+      { path: "account/pubs/:id", element: <OwnerPage /> },
       { path: "sign-in", element: <Navigate to="/account" replace /> },
       { path: "*", element: <NotFoundPage /> },
     ],

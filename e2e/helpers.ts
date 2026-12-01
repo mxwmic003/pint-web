@@ -12,7 +12,7 @@ export async function signIn(page: Page, who: Who) {
   await page.getByLabel(/^Password/).fill(accounts[who].password);
   const button = page.getByRole("button", { name: "Sign in", exact: true });
   await expect(button).toBeEnabled();
-  await button.click();
+  await button.tap(); // a tap, like on an iPhone (WebKit's phone mode sometimes refuses a mouse click on this button)
   await expect(page.getByRole("heading", { name: "Signed in as" })).toBeVisible();
 }
 
@@ -33,3 +33,8 @@ export function testValue(sql: string, vars: Record<string, string> = {}): strin
 }
 
 export { accounts };
+
+/** Flip an on/off switch by tapping its label, like a person (the real checkbox is hidden behind the drawn switch) */
+export async function flip(scope: Page | import("@playwright/test").Locator, name: string | RegExp) {
+  await scope.locator("label.toggle", { hasText: name }).click();
+}

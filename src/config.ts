@@ -36,3 +36,8 @@ export const SENTRY_DSN: string = IS_TEST_PROJECT ? "" : String(import.meta.env.
 
 // Where sign-up confirmation emails send people back to (also listed in Supabase > Authentication > URL Configuration)
 export const SITE_URL = "https://mxwmic003.github.io/pint-web/";
+
+// Cities (CAPE_TOWN_PLAN.md): true once the app chat's `cities` table (step A1) is live, so the web reads every city's
+// money, time zone, map area and price limits from it. Until then src/lib/city.ts uses its built-in row. (Off, because
+// asking for a table that doesn't exist yet shows an error in every visitor's browser console.)
+export const CITIES_TABLE = false;

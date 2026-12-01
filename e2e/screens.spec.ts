@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 // is wider than the screen, and there are no errors in the browser console.
 const PAGES = [
   { path: "#/prices", heading: "Prices" },
+  { path: "#/account/pubs/1", heading: "Your pub" },
   { path: "#/market", heading: "Market" },
   { path: "#/market/drink/Guinness", heading: "Guinness" },
   { path: "#/market/news", heading: "Market news" },

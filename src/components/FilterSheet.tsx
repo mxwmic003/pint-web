@@ -1,0 +1,119 @@
+import { useEffect, useMemo } from "react";
+import { FEATURE_GROUPS, type FeatureInfo, type RatingPin } from "../lib/pubs";
+import { featureIcon, filterLabel, OPEN_NOW, RATING_DRINK, RATING_PUB, RATING_WELL_KEPT, setFilters, SUN_OUT, toggleFilter, useFilters } from "../lib/filters";
+import { WEATHER_CREDIT } from "../lib/sun";
+import type { City } from "../lib/city";
+import { Toggle } from "./Toggle";
+
+/** One feature chip: filled when confirmed, dashed when unconfirmed, dark when selected */
+export function Chip({ label, icon, selected = false, confirmed = true, onClick }: {
+  label: string; icon: string; selected?: boolean; confirmed?: boolean; onClick?: () => void;
+}) {
+  const cls = `fchip${selected ? " on" : ""}${confirmed ? "" : " dashed"}`;
+  const body = <><span aria-hidden="true">{icon}</span>{label}</>;
+  return onClick
+    ? <button type="button" className={cls} aria-pressed={selected} onClick={onClick}>{body}</button>
+    : <span className={cls}>{body}</span>;
+}
+
+/** "Filters (2)" */
+export function FilterButton({ onOpen }: { onOpen: () => void }) {
+  const { selected } = useFilters();
+  return <button type="button" className="secondary filter-button" onClick={onOpen}>{selected.length ? `Filters (${selected.length})` : "Filters"}</button>;
+}
+
+/** The chosen filters as removable chips, with Clear all */
+export function ActiveFilterBar({ features }: { features: FeatureInfo[] }) {
+  const { selected, includeUnconfirmed } = useFilters();
+  const labels = useMemo(() => Object.fromEntries(features.map((f) => [f.key, f.label])), [features]);
+  if (!selected.length) return null;
+  return (
+    <div className="chips wrap" aria-label="Filters on">
+      {selected.map((k) => (
+        <button key={k} type="button" className="fchip on" onClick={() => toggleFilter(k)} aria-label={`Remove ${filterLabel(k, labels)} filter`}>
+          <span aria-hidden="true">{featureIcon(k)}</span>{filterLabel(k, labels)} ✕
+        </button>
+      ))}
+      <button type="button" className="link small" onClick={() => setFilters({ selected: [], includeUnconfirmed })}>Clear all</button>
+    </div>
+  );
+}
+
+/** The filter sheet (the app's FilterSheet): Sun's out and Open now, the feature groups, ratings, include unconfirmed */
+export function FilterSheet({ open, onClose, count, features, pins, sunReason, city }: {
+  open: boolean; onClose: () => void; count: number; features: FeatureInfo[]; pins: Record<number, RatingPin>;
+  sunReason: string | null; city: City;
+}) {
+  const filters = useFilters();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("sheet-open");
+    return () => { document.removeEventListener("keydown", onKey); document.body.classList.remove("sheet-open"); };
+  }, [open, onClose]);
+  // "8+ <drink>" for the drinks rated most on screen (Guinness always)
+  const ratedDrinks = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const p of Object.values(pins)) for (const d of Object.keys(p.drinks ?? {})) counts[d] = (counts[d] ?? 0) + 1;
+    const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    if (!names.includes("Guinness")) names.unshift("Guinness");
+    return names.slice(0, 6);
+  }, [pins]);
+  if (!open) return null;
+  const on = (k: string) => filters.selected.includes(k);
+  const ratingChips = [
+    { key: RATING_PUB, label: "Pub 8+" }, { key: RATING_WELL_KEPT, label: "Well-kept" },
+    ...ratedDrinks.map((d) => ({ key: RATING_DRINK + d, label: `8+ ${d}` })),
+  ];
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-bar">
+          <button type="button" className="link" disabled={!filters.selected.length} onClick={() => setFilters({ ...filters, selected: [] })}>Clear</button>
+          <strong>Filters</strong>
+          <button type="button" className="link strong" onClick={onClose}>
+            {filters.selected.length ? (count === 1 ? "Show 1 pub" : `Show ${count} pubs`) : "Done"}
+          </button>
+        </div>
+        <div className="sheet-body stack-s">
+          <section>
+            <div className="chips wrap">
+              <Chip label="Sun's out" icon={featureIcon(SUN_OUT)} selected={on(SUN_OUT)} onClick={() => toggleFilter(SUN_OUT)} />
+              <Chip label="Open now" icon={featureIcon(OPEN_NOW)} selected={on(OPEN_NOW)} onClick={() => toggleFilter(OPEN_NOW)} />
+            </div>
+            <p className="muted small">
+              {sunReason ? `${sunReason}. ` : "The sun's out now. "}
+              Beer gardens, roof terraces, outdoor seating and waterside pubs while the sun's out. Doesn't check shade from buildings yet.
+              {city.weather_source && WEATHER_CREDIT[city.weather_source] ? ` ${WEATHER_CREDIT[city.weather_source]}.` : ""}
+            </p>
+          </section>
+          {FEATURE_GROUPS.map((group) => {
+            const items = features.filter((f) => f.grp === group && f.kind === "yes_no");
+            if (!items.length) return null;
+            return (
+              <section key={group}>
+                <h3>{group}</h3>
+                <div className="chips wrap">
+                  {items.map((f) => <Chip key={f.key} label={f.label} icon={featureIcon(f.key)} selected={on(f.key)} onClick={() => toggleFilter(f.key)} />)}
+                </div>
+              </section>
+            );
+          })}
+          <section>
+            <h3>Ratings</h3>
+            <div className="chips wrap">
+              {ratingChips.map((c) => <Chip key={c.key} label={c.label} icon={featureIcon(c.key)} selected={on(c.key)} onClick={() => toggleFilter(c.key)} />)}
+            </div>
+            <p className="muted small">Pub 8+ needs 5 people's ratings; a pint's score needs 3. Well-kept = most people who rated a pint there ticked it.</p>
+          </section>
+          <section>
+            <Toggle label="Include unconfirmed" checked={filters.includeUnconfirmed} onChange={(v) => setFilters({ ...filters, includeUnconfirmed: v })} />
+            <p className="muted small">Unconfirmed = from OpenStreetMap or only one or two drinkers so far. Those pubs are shown with a dashed outline. Confirmed = set by the pub, or several drinkers agree.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

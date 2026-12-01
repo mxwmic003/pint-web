@@ -10,12 +10,15 @@ import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { Toggle } from "../components/Toggle";
 import { ReportBug } from "../components/ReportBug";
 import { AddToHomeScreen } from "../components/AddToHomeScreen";
+import { MyPubsCard } from "./OwnerPage";
+import { useCity } from "../lib/city";
 
 export function AccountPage() {
   const { session, ready } = useAuth();
   const queryClient = useQueryClient();
   const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
   const [proCharts, setProCharts] = useStored("proCharts", false);
+  const { city, cities, choose } = useCity();
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -24,6 +27,11 @@ export function AccountPage() {
 
   const settings = (
     <>
+      {cities.length > 1 && (
+        <Card title="City" subtitle="Prices, Map and pub pages follow it.">
+          <Segmented label="City" value={city.id} onChange={choose} options={cities.map((c) => ({ label: c.name, value: c.id }))} />
+        </Card>
+      )}
       <Card title="Appearance">
         <Segmented label="Appearance" value={appearance}
           options={[{ label: "System", value: "system" }, { label: "Light", value: "light" }, { label: "Dark", value: "dark" }]}
@@ -63,6 +71,7 @@ export function AccountPage() {
       <Card title="Leaderboard name">
         <LeaderboardNameControl />
       </Card>
+      <MyPubsCard />
       {settings}
       <Card title="Coming soon on the web">
         <ul className="ticks">
