@@ -1,0 +1,115 @@
+import { useState, type FormEvent } from "react";
+import { supabase } from "../lib/supabase";
+import { friendlyAuthError } from "../lib/auth";
+import { report } from "../lib/monitoring";
+import { CAPTCHA_REQUIRED, SITE_URL } from "../config";
+import { Turnstile, type CheckState } from "./Turnstile";
+
+// Sign in or create an account: the same accounts as the app.
+// The Turnstile token goes with every attempt when there is one. While Supabase's captcha switch is off
+// (CAPTCHA_REQUIRED = false), nobody ever waits for it.
+export function SignInForm() {
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState<string | null>(null);
+  const [check, setCheck] = useState<CheckState>("loading");
+  const [resetKey, setResetKey] = useState(0);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [checkEmail, setCheckEmail] = useState(false);
+
+  const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const passwordOK = password.length >= 6;
+  const checkOK = !CAPTCHA_REQUIRED || token !== null;
+  const ready = emailOK && passwordOK && checkOK && !working;
+
+  // Say why the button is grey, instead of leaving people guessing
+  let hint: string | null = null;
+  if (!working) {
+    if (email && !emailOK) hint = "Check the email address.";
+    else if (password && !passwordOK) hint = `The password needs at least 6 characters (${password.length} so far).`;
+    else if (emailOK && passwordOK && !checkOK) hint = check === "failed"
+      ? "The \"are you human?\" check didn't load. Reload the page to try again."
+      : "Waiting for the \"are you human?\" check to finish…";
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!ready) return;
+    setWorking(true);
+    setError(null);
+    const captcha = token ? { captchaToken: token } : {};
+    try {
+      if (creating) {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { ...captcha, emailRedirectTo: SITE_URL, data: { display_name: name.trim() } },
+        });
+        if (error) throw error;
+        if (!data.session) setCheckEmail(true);
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: captcha });
+        if (error) throw error;
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const friendly = friendlyAuthError(message);
+      setError(friendly);
+      if (friendly.startsWith("Something went wrong")) report(err, "sign-in");
+    } finally {
+      setWorking(false);
+      setResetKey((k) => k + 1); // each check token works once
+    }
+  }
+
+  if (checkEmail) {
+    return (
+      <section className="card">
+        <h2>Check your email</h2>
+        <p>
+          We've sent a link to <strong>{email.trim()}</strong>. Open it to confirm your account, then sign in here or in
+          the app. It can take a few minutes, and might land in spam.
+        </p>
+        <button className="secondary" onClick={() => { setCheckEmail(false); setCreating(false); }}>Back to sign in</button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card">
+      <div className="segmented" role="tablist">
+        <button role="tab" aria-selected={!creating} className={!creating ? "on" : ""} onClick={() => setCreating(false)}>Sign in</button>
+        <button role="tab" aria-selected={creating} className={creating ? "on" : ""} onClick={() => setCreating(true)}>Create account</button>
+      </div>
+      <form onSubmit={submit} className="form" noValidate>
+        {creating && (
+          <label>
+            Your name
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} />
+          </label>
+        )}
+        <label>
+          Email
+          <input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" />
+        </label>
+        <label>
+          Password (at least 6 characters)
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+            autoComplete={creating ? "new-password" : "current-password"} />
+        </label>
+        <Turnstile onToken={(t, state) => { setToken(t); setCheck(state); }} resetKey={resetKey} />
+        {error && <p className="error" role="alert">{error}</p>}
+        {hint && !error && <p className="muted small" aria-live="polite">{hint}</p>}
+        <button type="submit" className="primary" disabled={!ready}>
+          {working ? "One moment…" : creating ? "Create account" : "Sign in"}
+        </button>
+      </form>
+      <p className="muted small">
+        The same account works in the Pint Trader app. You show as "Anonymous trader" unless you choose a leaderboard name.
+      </p>
+    </section>
+  );
+}

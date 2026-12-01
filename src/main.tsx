@@ -1,0 +1,51 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { createHashRouter, Navigate, RouterProvider } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider } from "./lib/auth";
+import { startMonitoring } from "./lib/monitoring";
+import { applyAppearance, loadAppearance } from "./lib/theme";
+import { Layout } from "./components/Layout";
+import { MarketPage } from "./pages/MarketPage";
+import { NewsPage, StoryPage } from "./pages/NewsPage";
+import { AccountPage } from "./pages/AccountPage";
+import { ComingSoonPage } from "./pages/ComingSoonPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import "./styles.css";
+
+startMonitoring();
+applyAppearance(loadAppearance());
+
+// Hash addresses (#/market) because GitHub Pages can only serve real files
+const router = createHashRouter([
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      { index: true, element: <Navigate to="/market" replace /> },
+      { path: "prices", element: <ComingSoonPage tab="prices" /> },
+      { path: "map", element: <ComingSoonPage tab="map" /> },
+      { path: "market", element: <MarketPage /> },
+      // Pages with charts load on demand, so the market list opens quickly
+      { path: "market/drink/:name", lazy: () => import("./pages/DrinkPage").then((m) => ({ Component: m.DrinkPage })) },
+      { path: "market/portfolio", lazy: () => import("./pages/PortfolioPage").then((m) => ({ Component: m.PortfolioPage })) },
+      { path: "market/news", element: <NewsPage /> },
+      { path: "market/news/:id", element: <StoryPage /> },
+      { path: "account", element: <AccountPage /> },
+      { path: "sign-in", element: <Navigate to="/account" replace /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+]);
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } });
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
+  </StrictMode>,
+);

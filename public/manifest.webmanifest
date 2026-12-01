@@ -1,0 +1,15 @@
+{
+  "name": "Pint Trader",
+  "short_name": "Pint Trader",
+  "description": "London's pint stock market: practise trading pints with Pint Credits.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4EDE1",
+  "theme_color": "#1E4A37",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,47 @@
+import { Link } from "react-router";
+import { BackIcon } from "./Icons";
+
+/** A page title like the app's navigation bar, with an optional back link */
+export function PageHeader({ title, back, backLabel = "Back" }: { title: string; back?: string; backLabel?: string }) {
+  return (
+    <header className="pagehead">
+      {back && <Link to={back} className="back"><BackIcon />{backLabel}</Link>}
+      <h1>{title}</h1>
+    </header>
+  );
+}
+
+/** A titled card like the app's */
+export function Card({ title, subtitle, children, className = "" }: {
+  title?: string; subtitle?: string; children: React.ReactNode; className?: string;
+}) {
+  return (
+    <section className={`card ${className}`}>
+      {title && <h2>{title}</h2>}
+      {subtitle && <p className="muted small">{subtitle}</p>}
+      {children}
+    </section>
+  );
+}
+
+/** Segmented control (like the app's pickers) */
+export function Segmented<T extends string | number | boolean>({ options, value, onChange, label }: {
+  options: { label: string; value: T }[]; value: T; onChange: (v: T) => void; label: string;
+}) {
+  return (
+    <div className="segmented" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+      {options.map((o) => (
+        <button key={String(o.value)} type="button" className={o.value === value ? "on" : ""} aria-pressed={o.value === value}
+          onClick={() => onChange(o.value)}>{o.label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** "3 min ago" */
+export function Ago({ iso }: { iso: string }) {
+  const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  const text = seconds < 60 ? "just now" : seconds < 3600 ? `${Math.floor(seconds / 60)} min ago`
+    : seconds < 86400 ? `${Math.floor(seconds / 3600)} hr ago` : `${Math.floor(seconds / 86400)} days ago`;
+  return <time dateTime={iso} title={new Date(iso).toLocaleString("en-GB")}>{text}</time>;
+}
