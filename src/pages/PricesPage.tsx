@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
 import { fetchPubsIn, featured, isDeal, livePrice, metres, searchPubs, type Pub } from "../lib/pubs";
 import { money, servingLabel, useCity } from "../lib/city";
 import { applyFilters, matchPub, setFilters, useFilters } from "../lib/filters";
@@ -74,6 +75,7 @@ export function PricesPage() {
             <div className="toolbar-row">
               <button type="button" className="secondary" onClick={me.ask} disabled={me.asking}>{me.at ? "📍 Near me ✓" : me.asking ? "Finding you…" : "📍 Near me"}</button>
               <FilterButton onOpen={() => setSheet(true)} />
+              <Link className="secondary" to="/prices/best">⭐ Best rated</Link>
             </div>
             {me.problem && <p className="muted small">{me.problem}</p>}
             {!me.at && <p className="muted tiny">Showing central {city.name}. "Near me" uses your location in this browser only; it's never sent.</p>}

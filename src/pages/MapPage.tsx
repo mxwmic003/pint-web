@@ -12,6 +12,9 @@ import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { WEATHER_CREDIT } from "../lib/sun";
 import { useResolvedTheme } from "../lib/theme";
 import { FilterButton, FilterSheet } from "../components/FilterSheet";
+import { useAuth } from "../lib/auth";
+import { useStored } from "../lib/stored";
+import { fetchFriendsHereMap } from "../lib/friends";
 
 // The Map tab (the app's PubMapView and MapClusters): OpenFreeMap tiles (OpenStreetMap data) with MapLibre.
 // What shows at each zoom, like the app: the whole city = numbered bubbles for every pub; an area = bubbles where pubs
@@ -55,6 +58,9 @@ export function MapPage() {
   const [failed, setFailed] = useState(false);
   const filters = useFilters();
   const me = useMyLocation();
+  const { session } = useAuth();
+  const [showFriends] = useStored("friendsMapLayer", false);
+  const friendsHere = useQuery({ queryKey: ["friends_here_map", session?.user.id], queryFn: fetchFriendsHereMap, enabled: !!session && showFriends, refetchInterval: 60_000 });
 
   const latDelta = view ? view.maxLat - view.minLat : 1;
   const zoom = zoomFor(latDelta);
@@ -137,9 +143,17 @@ export function MapPage() {
         });
       }
     }
+    // Friends here now (Friends > Privacy > Show friends on the Map): one marker per pub, usernames only
+    for (const f of friendsHere.data ?? []) {
+      out.push({
+        key: `f:${f.pub_id}:${f.usernames.join(",")}`, lat: f.latitude, lng: f.longitude,
+        el: () => button("map-friends", `👥 ${f.usernames.length > 2 ? `${f.usernames.slice(0, 2).join(", ")} +${f.usernames.length - 2}` : f.usernames.join(", ")}`, `Friends at ${f.pub}: ${f.usernames.join(", ")}`),
+        onClick: () => { const p = (pubs.data ?? []).find((x) => x.id === f.pub_id); if (p) setSelected(p); else window.location.hash = `#/prices/pub/${f.pub_id}`; },
+      });
+    }
     if (me.at) out.push({ key: "me", lat: me.at.lat, lng: me.at.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
     return out;
-  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at]);
+  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data]);
 
   // Keep the markers in step with the shapes (add new ones, remove old ones)
   useEffect(() => {

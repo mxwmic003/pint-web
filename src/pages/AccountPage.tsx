@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { applyAppearance, loadAppearance, type Appearance } from "../lib/theme";
 import { useStored } from "../lib/stored";
+import { useFriendsMe } from "./FriendsPage";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { SignInForm } from "../components/SignInForm";
 import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
@@ -74,6 +75,7 @@ export function AccountPage() {
       <Card title="Leaderboard name">
         <LeaderboardNameControl />
       </Card>
+      <FriendsCard />
       <MyPubsCard />
       {LIVE_SQL.rewards && (
         <Card>
@@ -84,16 +86,30 @@ export function AccountPage() {
       {settings}
       <Card title="Coming soon on the web">
         <ul className="ticks">
-          <li>Friends and check-ins, with "I'm here" (your location stays in your browser)</li>
           <li>Pint Stats with share cards</li>
-          <li>Ratings, and your privacy settings</li>
         </ul>
-        <p className="muted small">Buying and redeeming real pints stay in the iPhone app. Your Wallet tab shows what you hold.</p>
+        <p className="muted small">Buying pints stays in the iPhone app. Your Wallet tab shows what you hold, with each pint's QR code for the bar.</p>
       </Card>
       <ReportBug />
       <button className="secondary danger" onClick={signOut}>Sign out</button>
       {LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
     </div>
+  );
+}
+
+/** Account > Friends, with a badge for requests waiting and new cheers (the app's FriendsBadge) */
+function FriendsCard() {
+  const me = useFriendsMe();
+  const badge = (me.data?.requests_in ?? 0) + (me.data?.new_cheers ?? 0);
+  return (
+    <Card>
+      <Link className="link-row row-between" to="/friends">
+        <span className="strong">👥 Friends{me.data?.username ? <span className="muted small"> · {me.data.username}</span> : null}</span>
+        <span>{badge > 0 && <span className="badge" aria-label={`${badge} new`}>{badge > 9 ? "9+" : badge}</span>} <span className="muted">›</span></span>
+      </Link>
+      <p className="muted small">Check in at pubs, see which friends are out, and choose who sees what.</p>
+      <Link className="link-row row-between" to="/account/ratings"><span className="strong">⭐ My ratings</span><span className="muted">›</span></Link>
+    </Card>
   );
 }
 

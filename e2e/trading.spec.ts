@@ -47,11 +47,49 @@ test("a waiting order at my price, then cancel it", async ({ page }) => {
 test("portfolio: total value, allocation ring and trades", async ({ page }) => {
   await page.goto("#/market/portfolio");
   await expect(page.getByText("TOTAL VALUE")).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Allocation: .*Guinness \d+%/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Allocation: .*Stout \d+%/ })).toBeVisible(); // types first, like the app
   await expect(page.getByRole("img", { name: /Cash \d+%/ })).toBeVisible();
   const trades = page.locator("section", { has: page.getByRole("heading", { name: "Your trades" }) });
   await expect(trades).toContainText("Bought 2 Guinness");
   await expect(trades).toContainText("Sold 1 Guinness");
+});
+
+test("portfolio analysis drill-down: types first, then the drinks inside, and back (like the app)", async ({ page }) => {
+  // A second type to hold: one Camden Hells (lager)
+  await page.goto("#/market/drink/Camden%20Hells");
+  await page.getByRole("button", { name: "Buy 1 at best price" }).click();
+  await expect(page.getByRole("status")).toHaveText("Bought Camden Hells at the best price ✓");
+
+  await page.goto("#/market/portfolio");
+  const allocation = page.getByRole("region", { name: "Allocation" });
+  await expect(allocation.getByRole("img", { name: /^Allocation: .*Stout \d+%.*Lager \d+%|^Allocation: .*Lager \d+%.*Stout \d+%/ })).toBeVisible();
+  await expect(allocation.getByRole("img", { name: /Cash \d+%/ })).toBeVisible();
+  await expect(allocation.getByText("types", { exact: true })).toBeVisible();
+  await expect(allocation.getByText("Tap a type to see the drinks inside it.")).toBeVisible();
+
+  // Tap the Stout slice's row: the ring redraws with the drinks inside, each with value and profit or loss
+  await allocation.getByRole("button", { name: /^Stout \d+%: show its drinks$/ }).click();
+  await expect(allocation.getByRole("heading", { name: "Allocation: Stout" })).toBeVisible();
+  await expect(allocation.getByRole("img", { name: "Allocation: Guinness 100%" })).toBeVisible();
+  const guinness = allocation.getByRole("listitem", { name: "Guinness" });
+  await expect(guinness.getByTestId("allocation-drink")).toContainText(/£\d+\.\d\d.*[+−]£\d+\.\d\d/);
+  await expect(allocation.getByText("Shares are of your stout holdings.")).toBeVisible();
+  await allocation.getByRole("button", { name: "‹ All types" }).click();
+  await expect(allocation.getByRole("heading", { name: "Allocation", exact: true })).toBeVisible();
+
+  // Tapping a slice of the ring itself opens it too
+  await allocation.locator(".ring-slice-open").first().click();
+  await expect(allocation.getByRole("heading", { name: /^Allocation: (Stout|Lager)$/ })).toBeVisible();
+  await allocation.getByRole("button", { name: "‹ All types" }).click();
+
+  // What made you money: types, then the drinks inside with what they're worth now
+  const profit = page.getByRole("region", { name: "What made you money" });
+  await expect(profit.getByRole("heading", { name: "What made (or lost) you money" })).toBeVisible();
+  await profit.getByRole("button", { name: /^Stout [+−]£\d+\.\d\d: show its drinks$/ }).click();
+  await expect(profit.getByRole("heading", { name: "What made you money: Stout" })).toBeVisible();
+  await expect(profit.getByLabel("Guinness")).toContainText(/Worth £\d+\.\d\d now/);
+  await profit.getByRole("button", { name: "‹ All types" }).click();
+  await expect(profit.getByRole("button", { name: /^Lager [+−]£\d+\.\d\d: show its drinks$/ })).toBeVisible();
 });
 
 test("live trades show your own trade as You", async ({ page }) => {

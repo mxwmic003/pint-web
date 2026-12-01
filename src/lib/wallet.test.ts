@@ -28,8 +28,10 @@ describe("Wallet: the code only for one pint you show at the bar", () => {
     const codeReaders = files.filter((f) => /select\(\s*["'`][^"'`]*\bcode\b/.test(readFileSync(f, "utf8")));
     expect(codeReaders.map(rel)).toEqual(["src/lib/wallet.ts"]);
     expect(readFileSync(join(__dirname, "wallet.ts"), "utf8").match(/\bcode\b[^"'`]*["'`]\)/g)?.length ?? 0).toBeLessThanOrEqual(1);
-    const qrUsers = files.filter((f) => /qrText\(|<QrCode/.test(readFileSync(f, "utf8"))).map(rel);
-    expect(qrUsers).toEqual(["src/pages/VoucherPage.tsx"]);
+    // a pint's QR only on its own page; the only other QR is your friend code (its own prefix, never a voucher)
+    expect(files.filter((f) => /qrText\(/.test(readFileSync(f, "utf8"))).map(rel)).toEqual(["src/pages/VoucherPage.tsx"]);
+    expect(files.filter((f) => /<QrCode/.test(readFileSync(f, "utf8"))).map(rel).sort()).toEqual(["src/pages/FriendsPage.tsx", "src/pages/VoucherPage.tsx"]);
+    expect(readFileSync(join(__dirname, "../pages/FriendsPage.tsx"), "utf8")).toMatch(/<QrCode text=\{FRIEND_CODE_QR_PREFIX \+/);
     for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/redeem_voucher|redeem-pint/i);
   });
 });

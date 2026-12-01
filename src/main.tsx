@@ -15,6 +15,8 @@ import { PricesPage } from "./pages/PricesPage";
 import { PubPage } from "./pages/PubPage";
 import { OwnerPage } from "./pages/OwnerPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { BestRatedPage, MyRatingsPage } from "./pages/RatingsPages";
+import { AddFriendPage, CheckInPage, CheckInPickerPage, FriendCodePage, FriendsPage, FriendsPrivacyPage, MyCheckInsPage } from "./pages/FriendsPage";
 import { LIVE_SQL } from "./config";
 import "./styles.css";
 
@@ -45,6 +47,15 @@ const router = createHashRouter([
       // Only once their SQL is run on live (config.ts LIVE_SQL)
       ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),
       ...(LIVE_SQL.rewards ? [{ path: "account/price-scout", lazy: () => import("./pages/PriceScoutPage").then((m) => ({ Component: m.PriceScoutPage })) }] : []),
+      { path: "account/ratings", element: <MyRatingsPage /> },
+      { path: "prices/best", element: <BestRatedPage /> },
+      { path: "friends", element: <FriendsPage /> },
+      { path: "friends/add", element: <AddFriendPage /> },
+      { path: "friends/code", element: <FriendCodePage /> },
+      { path: "friends/privacy", element: <FriendsPrivacyPage /> },
+      { path: "friends/check-ins", element: <MyCheckInsPage /> },
+      { path: "friends/check-in", element: <CheckInPickerPage /> },
+      { path: "friends/check-in/:id", element: <CheckInPage /> },
       { path: "sign-in", element: <Navigate to="/account" replace /> },
       { path: "*", element: <NotFoundPage /> },
     ],

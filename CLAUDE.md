@@ -49,6 +49,12 @@ demand; its worker file is handed over with `setWorkerUrl`).
   anything else draws the QR, or if anything redeems.
 - `src/lib/rewards.ts` + `PriceScoutPage.tsx`: Price Scout (points, levels, "Still £5.50?"), the same functions as
   the app's Rewards.swift. `DeleteAccountPage.tsx`: Delete my account (`account_deletion_check`, `delete_my_account`).
+- `src/lib/friends.ts` + `FriendsPage.tsx` (Friends, add a friend, friend code, privacy, my check-ins, checking in)
+  and `src/lib/ratings.ts` + `components/PubRatings.tsx` + `RatingsPages.tsx` (I'm here, rate a pint or the pub, My
+  ratings, Best rated): the same functions as the app's FriendsData.swift and RatingsData.swift. Usernames only, never
+  account ids. **Location stays in the browser:** "Near me", the check-in list and "I'm here" (within 150 m) work it
+  out on the device; only the chosen pub is sent (`ratings.spec.ts` checks no request carries the coordinates).
+- `src/lib/portfolio.ts`: the Portfolio drill-down (types first, then the drinks inside; like the app's PortfolioView).
 - `LIVE_SQL` in `config.ts`: features whose SQL is on the test project but not yet live show only in the browser
   tests; set each to `true` once Michael has run its file on live.
 - `src/lib/city.ts`: **the one city source.** Money (`money()`), time zone (`cityClock()`), centre and box, price limits,
@@ -63,7 +69,8 @@ demand; its worker file is handed over with `setWorkerUrl`).
   `src/components/charts/`: Lightweight Charts (price, Pro charts, performance) and an SVG depth chart.
 - `src/pages/`: Market (practice market, leaderboard, weekend cup, live trades), Drink (charts, order book, trade
   ticket), Portfolio (allocation ring like the app's), News and Story (cheers, comments), Wallet (pints held; a pint's
-  QR code to show at the bar), Account (sign in, leaderboard name, settings, Add to Home Screen, Your pubs), Prices (list, search, filter
+  QR code to show at the bar), Account (sign in, leaderboard name, Friends, My ratings, Price Scout, settings, Add to Home Screen, Your pubs, Delete
+  my account), Prices (list, search, filter
   sheet), Pub (menu, deals, ratings shown, report a price, What's here, quick questions), Owner (tonight, features,
   prices, deals; no Stripe, offers or market pricing), Map (bubbles, dots and price pins by zoom, like the app).
   Pages with charts load on demand (`lazy` in `main.tsx`) to keep the first download small.

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { personOnIPhone } from "./helpers";
+import { personOnIPhone, testValue } from "./helpers";
 
 // Price Scout (21a): points for reporting a price, "Still £5.50?" on old prices, and Account > Price Scout.
 test("A reports a price and sees the points on Price Scout", async ({ browser }) => {
@@ -27,7 +27,10 @@ test("A reports a price and sees the points on Price Scout", async ({ browser })
 });
 
 test("Still £5.50? needs you at the pub first", async ({ browser }) => {
-  const { context, page } = await personOnIPhone(browser, "B");
+  // 20 days old again (the ratings test confirms it at the pub, which makes it up to date)
+  testValue("update drinks set price = 5.50, price_checked_at = now() - interval '20 days' where pub_id = (select id from pubs where name = 'The Scout''s Rest (test)')");
+  // OWNER: hasn't checked in or tapped "I'm here" anywhere in this run (B checks in there in the friends test)
+  const { context, page } = await personOnIPhone(browser, "OWNER");
   await page.goto("#/prices");
   await page.getByRole("searchbox", { name: "Search pubs by name" }).fill("Scout");
   await page.getByRole("link", { name: /^The Scout's Rest \(test\)/ }).click();

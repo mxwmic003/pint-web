@@ -38,6 +38,7 @@ test("closed tonight and out of stock show on the pub page", async ({ page }) =>
 test("prices: limits, then save", async ({ page }) => {
   await openManage(page);
   const guinness = page.getByLabel("Guinness price");
+  await expect(guinness).toHaveValue(/^\d+(\.\d+)?$/); // loaded (reading it too early gave "")
   const before = await guinness.inputValue();
   await guinness.fill("25");
   await page.getByRole("button", { name: "Save prices" }).click();

@@ -32,28 +32,48 @@ export function sliceAngles(values: number[]): [number, number][] {
   });
 }
 
-export function RingChart({ slices, centre, centreLabel }: { slices: Slice[]; centre: string; centreLabel: string }) {
+export function RingChart<S extends Slice>({ slices, centre, centreLabel, onPick, detail }: {
+  slices: S[]; centre: string; centreLabel: string;
+  /** Tap a slice (or its legend row) to open it; Cash never opens */
+  onPick?: (name: string) => void;
+  /** A second line under a legend row (a drink's value and profit or loss) */
+  detail?: (slice: S) => React.ReactNode;
+}) {
   const angles = sliceAngles(slices.map((s) => s.value));
   const sum = slices.reduce((s, v) => s + v.value, 0);
+  const pct = (s: Slice) => (sum > 0 ? Math.round((s.value / sum) * 100) : 0);
+  const opens = (s: Slice) => !!onPick && s.name !== "Cash";
   return (
     <div className="ring-wrap">
       <svg className="ring" viewBox={`0 0 ${SIZE} ${SIZE}`} role="img"
-        aria-label={`Allocation: ${slices.map((s) => `${s.name} ${Math.round((s.value / sum) * 100)}%`).join(", ")}`}>
+        aria-label={`Allocation: ${slices.map((s) => `${s.name} ${pct(s)}%`).join(", ")}`}>
         {slices.map((s, i) => (
           <path key={s.name} d={segmentPath(angles[i][0], angles[i][1])} fill={sliceColour(i)}
-            stroke={slices.length > 1 ? "var(--card)" : "none"} strokeWidth={3} strokeLinejoin="round" />
+            stroke={slices.length > 1 ? "var(--card)" : "none"} strokeWidth={3} strokeLinejoin="round"
+            className={opens(s) ? "ring-slice-open" : undefined} onClick={opens(s) ? () => onPick!(s.name) : undefined} />
         ))}
         <text x={R} y={R - 2} textAnchor="middle" className="ring-number">{centre}</text>
         <text x={R} y={R + 16} textAnchor="middle" className="ring-label">{centreLabel}</text>
       </svg>
       <ul className="ring-legend">
-        {slices.map((s, i) => (
-          <li key={s.name}>
-            <span className="dot" style={{ background: sliceColour(i) }} />
-            <span className="grow one-line">{s.name}</span>
-            <span className="mono strong">{sum > 0 ? Math.round((s.value / sum) * 100) : 0}%</span>
-          </li>
-        ))}
+        {slices.map((s, i) => {
+          const line = (
+            <>
+              <span className="dot" style={{ background: sliceColour(i) }} />
+              <span className="grow one-line">{s.name}</span>
+              <span className="mono strong">{pct(s)}%</span>
+              {opens(s) && <span className="muted small" aria-hidden>›</span>}
+            </>
+          );
+          return (
+            <li key={s.name} aria-label={detail ? s.name : undefined}>
+              {opens(s)
+                ? <button type="button" className="ring-row" aria-label={`${s.name} ${pct(s)}%: show its drinks`} onClick={() => onPick!(s.name)}>{line}</button>
+                : <span className="ring-row">{line}</span>}
+              {detail && <div className="ring-detail">{detail(s)}</div>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

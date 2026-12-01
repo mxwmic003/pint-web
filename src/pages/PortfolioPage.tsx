@@ -7,13 +7,26 @@ import { useAuth } from "../lib/auth";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { PerformanceChart } from "../components/charts/PerformanceChart";
 import { RingChart } from "../components/charts/RingChart";
+import { profitSlices, ringSlices } from "../lib/portfolio";
 
 const RANGES = [{ label: "1D", value: 1 }, { label: "1W", value: 7 }, { label: "1M", value: 30 }, { label: "All", value: 3650 }];
 const money = (v: number) => `${v >= 0 ? "+" : "−"}${gbp(Math.abs(v))}`;
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 // Your practice portfolio, analysed like a real fund (the app's PortfolioView)
+/** A section title, with "All types" to go back up when a type is open */
+function DrillHeader({ title, open, onBack }: { title: string; open: boolean; onBack: () => void }) {
+  return (
+    <div className="row-between">
+      <h2 className="one-line">{title}</h2>
+      {open && <button type="button" className="link" onClick={onBack}>‹ All types</button>}
+    </div>
+  );
+}
+
 export function PortfolioPage() {
+  const [ringType, setRingType] = useState<string | null>(null);
+  const [profitType, setProfitType] = useState<string | null>(null);
   const { session } = useAuth();
   const [days, setDays] = useState(7);
   const uid = session?.user.id;
@@ -42,13 +55,11 @@ export function PortfolioPage() {
   const marketReturn = first?.market && last?.market ? (last.market / first.market - 1) * 100 : null;
   const label = RANGES.find((r) => r.value === days)!.label;
 
-  const slices = [...rows.filter((r) => r.value > 0).map((r) => ({ name: r.drink_name, value: r.value })), { name: "Cash", value: cash }]
-    .filter((s) => s.value > 0).sort((a, b) => b.value - a.value);
-  const drinkCount = slices.filter((x) => x.name !== "Cash").length;
-  const contribution = (r: { unrealised: number; realised: number }) => r.unrealised + r.realised;
-  const byDrink = [...rows].sort((a, b) => Math.abs(contribution(b)) - Math.abs(contribution(a)));
-  const byType = Object.entries(rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r.drink_type]: (m[r.drink_type] ?? 0) + contribution(r) }), {}))
-    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  // Drill-down, like the app: both sections open on drink types; a type opens its drinks; "All types" goes back
+  const slices = ringSlices(rows, cash, ringType);
+  const count = slices.filter((x) => x.name !== "Cash").length;
+  const bars = profitSlices(rows, profitType);
+  const biggest = Math.max(...bars.map((b) => Math.abs(b.contribution)), 0.01);
   const metric = (title: string, v: number) => (
     <div><div className="hero-muted small">{title}</div><div className={`mono strong ${v >= 0 ? "hero-good" : "hero-bad"}`}>{percentText(v)}</div></div>
   );
@@ -81,25 +92,44 @@ export function PortfolioPage() {
       </Card>
 
       {slices.length > 0 && (
-        <Card title="Allocation">
-          <RingChart slices={slices} centre={String(drinkCount)} centreLabel={drinkCount === 1 ? "drink" : "drinks"} />
-        </Card>
+        <section className="card" aria-label="Allocation">
+          <DrillHeader title={ringType ? `Allocation: ${ringType}` : "Allocation"} open={!!ringType} onBack={() => setRingType(null)} />
+          <RingChart slices={slices} centre={String(count)}
+            centreLabel={ringType ? (count === 1 ? "drink" : "drinks") : (count === 1 ? "type" : "types")}
+            onPick={ringType ? undefined : setRingType}
+            detail={ringType ? (d) => (
+              <span className="row-between small" data-testid="allocation-drink">
+                <span className="mono muted">{gbp(d.value)}</span>
+                <span className={`mono strong ${d.contribution >= 0 ? "down" : "up"}`}>{money(d.contribution)}</span>
+              </span>
+            ) : undefined} />
+          <p className="muted small">{ringType ? `Shares are of your ${ringType.toLowerCase()} holdings. Profit or loss includes pints already sold.` : "Tap a type to see the drinks inside it."}</p>
+        </section>
       )}
 
-      {byDrink.length > 0 && (
-        <Card title="What made (or lost) you money">
-          {byDrink.map((r) => (
-            <div key={r.drink_name} className="row compact">
-              <span className="grow">{r.drink_name}{r.quantity > 0 && <span className="muted small"> · {r.quantity} held</span>}</span>
-              <span className={`mono strong ${contribution(r) >= 0 ? "down" : "up"}`}>{money(contribution(r))}</span>
-            </div>
-          ))}
-          <h3>By type of drink</h3>
-          {byType.map(([type, v]) => (
-            <div key={type} className="row compact"><span className="grow">{type}</span><span className={`mono strong ${v >= 0 ? "down" : "up"}`}>{money(v)}</span></div>
-          ))}
-          <p className="muted small">Includes profit already taken (sold) and profit on paper (still held).</p>
-        </Card>
+      {bars.length > 0 && (
+        <section className="card" aria-label="What made you money">
+          <DrillHeader title={profitType ? `What made you money: ${profitType}` : "What made (or lost) you money"} open={!!profitType} onBack={() => setProfitType(null)} />
+          <div className="bars">
+            {bars.map((b) => {
+              const bar = (
+                <>
+                  <span className="row-between">
+                    <span><strong>{b.name}</strong>{!profitType && <span className="muted small"> {b.drinks} {b.drinks === 1 ? "drink" : "drinks"}</span>}</span>
+                    <span><span className={`mono strong ${b.contribution >= 0 ? "down" : "up"}`}>{money(b.contribution)}</span>{!profitType && <span className="muted small"> ›</span>}</span>
+                  </span>
+                  {profitType && <span className="muted small block">Worth {gbp(b.value)} now</span>}
+                  <span className="bar-track"><span className={`bar-fill ${b.contribution >= 0 ? "down-bg" : "up-bg"}`} style={{ width: `max(6px, ${(Math.abs(b.contribution) / biggest) * 100}%)` }} /></span>
+                </>
+              );
+              return profitType
+                ? <div key={b.name} className="bar-row" data-testid="profit-drink" aria-label={b.name}>{bar}</div>
+                : <button key={b.name} type="button" className="bar-row" aria-label={`${b.name} ${money(b.contribution)}: show its drinks`} onClick={() => setProfitType(b.name)}>{bar}</button>;
+            })}
+          </div>
+          <p className="muted small">{profitType ? "Includes profit already taken (sold) and profit on paper (still held)."
+            : "By type of drink: tap one to see its drinks. Includes profit already taken (sold) and profit on paper (still held)."}</p>
+        </section>
       )}
 
       {(trades.data?.length ?? 0) > 0 && (
