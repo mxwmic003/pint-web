@@ -1,8 +1,10 @@
 import { supabase } from "./supabase";
 
-// The Wallet on the web: the pints you hold, READ-ONLY. Redeeming, swapping, refunds and selling on stay in the iPhone app.
-// Never ask for the voucher's `code`: it's what the bar scans, so it must never reach a web page. The list below is
-// every column the web may read; wallet.test.ts fails if `code` (or `*`) is ever added.
+// The Wallet on the web: the pints you hold. Swapping, refunds and selling on stay in the iPhone app.
+// The voucher's `code` is what the bar scans, so it's treated like a ticket: the list never asks for it (WALLET_COLUMNS
+// is every column the list may read; wallet.test.ts fails if `code` or `*` is added). Only fetchVoucherCode reads it,
+// for ONE pint you hold that's ready to use, when you open it to show at the bar (decided by Michael, 1 Dec, so friends
+// using the web can test redeeming). Redeeming itself is the pub scanning it in the app, never the web.
 export const WALLET_COLUMNS =
   "id, pub_id, drink_name, quantity, unit_price, normal_price, status, bought_at, redeem_by, redeemed_at, deal_label, payment_status, pubs(name, area)";
 
@@ -32,6 +34,23 @@ export async function fetchMyPints(): Promise<HeldPint[]> {
     .order("bought_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as unknown as HeldPint[];
+}
+
+/** The pub scans this (the same text as the app's Voucher.qrText) */
+export const qrText = (code: string) => `pinttrader:voucher:${code}`;
+
+export interface PintToShow { code: string | null; status: string; redeem_by: string }
+
+/**
+ * The code for one of your pints, to show at the bar. Signed-in owner only (the vouchers table's row level security),
+ * and only while it's ready to use: a used, expired or refunded pint gives no code.
+ */
+export async function fetchVoucherCode(id: string): Promise<PintToShow | null> {
+  const { data, error } = await supabase.from("vouchers").select("code, status, redeem_by").eq("id", id).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const usable = data.status === "active" && new Date(data.redeem_by).getTime() > Date.now();
+  return { code: usable ? data.code : null, status: data.status, redeem_by: data.redeem_by };
 }
 
 export async function fetchCreditBalance(): Promise<number> {

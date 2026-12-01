@@ -38,7 +38,7 @@ test("A reports a price and answers a quick question", async ({ browser }) => {
   await expect(form.getByRole("button", { name: "Send price" })).toBeDisabled();
   await form.getByLabel(/Price for a pint/).fill("6.50");
   await form.getByRole("button", { name: "Send price" }).click();
-  await expect(form.getByRole("status")).toHaveText("Thanks! 🍺 Your price is in.");
+  await expect(form.getByRole("status")).toHaveText(/^Thanks! (🍺 )?Your price is in\./); // with Price Scout points where 21a is run
 
   const help = page.locator("section", { has: page.getByRole("heading", { name: "Help other drinkers" }) });
   await expect(help).toBeVisible();

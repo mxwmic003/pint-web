@@ -11,8 +11,9 @@ and tests it in iPhone Safari (WebKit), plus Android and desktop sizes for the s
   same reset the app's UI tests use, so don't run both at once), then `seed-web.sql` adds two Wallet pints for A, a
   news story and the market bots' prices.
 - **What's covered:** sign-in (and a wrong password), trading at the best price and at my price (waiting, then
-  cancelled), portfolio with the allocation ring, live trades, Wallet (and that the redeemable code never reaches the
-  browser), news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
+  cancelled), portfolio with the allocation ring, live trades, Wallet (the list never downloads a code; Show QR
+  for a pint you hold, decoded and matched; B can't open A's; turns to Redeemed when scanned), Delete my account (as
+  the DELETE account, made again before every run), Price Scout, news cheers and comments between A and B (a link refused, delete my comment), leaderboard name and
   report, and every page at three screen sizes with no errors and no sideways scrolling.
 - **Needs:** `npx playwright install webkit` once, Google Chrome, and the Postgres tools (`brew install libpq`).
 - **macOS keeps the display awake while they run** (`caffeinate`): Safari's engine can't click anything while the

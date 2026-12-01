@@ -25,6 +25,11 @@ delete from public.sim_events where headline like 'Web test:%';
 insert into public.sim_events (drink_name, headline, effect, starts_at, ends_at, category)
 values ('Guinness', 'Web test: a quiet week for stout', 0, now(), now() + interval '1 day', 'demand');
 
+-- Price Scout: The Scout's Rest's price is 20 days old, so "Still £5.50?" shows (the rewards test confirms it, which
+-- makes it up to date; pint-scraper's reset does the same on its rewards branch)
+update public.drinks set price = 5.50, price_checked_at = now() - interval '20 days'
+ where pub_id = (select id from public.pubs where name = 'The Scout''s Rest (test)');
+
 -- The market's bots post buy and sell prices (live does this every few minutes; the test project has no scheduled
 -- jobs), so "best price" trades have someone to trade with. Their prices last an hour.
 select public.sim_refresh_bots();

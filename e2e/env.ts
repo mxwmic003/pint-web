@@ -37,5 +37,26 @@ export const accounts = {
   A: { email: need("TEST_USER_A_EMAIL"), password: need("TEST_USER_A_PASSWORD") },
   B: { email: need("TEST_USER_B_EMAIL"), password: need("TEST_USER_B_PASSWORD") },
   OWNER: { email: need("TEST_USER_OWNER_EMAIL"), password: need("TEST_USER_OWNER_PASSWORD") },   // owns The Lamplighter (test)
+  DELETE: { email: need("TEST_USER_DELETE_EMAIL"), password: need("TEST_USER_DELETE_PASSWORD") }, // deleted by delete.spec.ts
 };
+
+/**
+ * Make the DELETE test account again if a "Delete my account" test deleted it (the same as pint-scraper's setup.sh
+ * reset on its delete-account branch). Uses the test project's secret key from .env, only for this; never printed.
+ */
+export async function ensureDeleteAccount(): Promise<void> {
+  const key = need("TEST_SUPABASE_SECRET_KEY");
+  const call = (method: string, path: string, body?: unknown) => fetch(`${testUrl}/auth/v1${path}`, {
+    method, headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const listing = await call("GET", "/admin/users?per_page=200");
+  if (!listing.ok) throw new Error(`Couldn't list the test accounts (HTTP ${listing.status})`);
+  const users = ((await listing.json()).users ?? []) as { id: string; email: string }[];
+  const found = users.find((u) => u.email === accounts.DELETE.email);
+  const r = found
+    ? await call("PUT", `/admin/users/${found.id}`, { password: accounts.DELETE.password, email_confirm: true })
+    : await call("POST", "/admin/users", { email: accounts.DELETE.email, password: accounts.DELETE.password, email_confirm: true });
+  if (!r.ok) throw new Error(`Couldn't make the DELETE test account (HTTP ${r.status})`);
+}
 export const scraperDir = join(ENV_FILE, "..");

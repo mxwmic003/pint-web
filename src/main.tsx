@@ -15,6 +15,7 @@ import { PricesPage } from "./pages/PricesPage";
 import { PubPage } from "./pages/PubPage";
 import { OwnerPage } from "./pages/OwnerPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { LIVE_SQL } from "./config";
 import "./styles.css";
 
 startMonitoring();
@@ -38,8 +39,12 @@ const router = createHashRouter([
       { path: "market/news", element: <NewsPage /> },
       { path: "market/news/:id", element: <StoryPage /> },
       { path: "wallet", element: <WalletPage /> },
+      { path: "wallet/:id", lazy: () => import("./pages/VoucherPage").then((m) => ({ Component: m.VoucherPage })) },
       { path: "account", element: <AccountPage /> },
       { path: "account/pubs/:id", element: <OwnerPage /> },
+      // Only once their SQL is run on live (config.ts LIVE_SQL)
+      ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),
+      ...(LIVE_SQL.rewards ? [{ path: "account/price-scout", lazy: () => import("./pages/PriceScoutPage").then((m) => ({ Component: m.PriceScoutPage })) }] : []),
       { path: "sign-in", element: <Navigate to="/account" replace /> },
       { path: "*", element: <NotFoundPage /> },
     ],

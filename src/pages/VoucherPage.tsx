@@ -1,0 +1,88 @@
+import { Link, useParams } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "../lib/auth";
+import { gbp } from "../lib/format";
+import { fetchMyPints, fetchVoucherCode, pubName, qrText, saving, statusLabel, total } from "../lib/wallet";
+import { PageHeader } from "../components/PageHeader";
+import { QrCode } from "../components/QrCode";
+import { day } from "./WalletPage";
+
+const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+// The app's "Your pint" screen: the QR code to show at the bar. Staff scan it in the pub's app to pour.
+// The code is fetched only here, for this one pint, while it's ready to use, and isn't kept once you leave the page.
+// It checks every 5 seconds, so the page turns to "Redeemed" when the pub scans it.
+export function VoucherPage() {
+  const { id = "" } = useParams();
+  const { session, ready } = useAuth();
+  const uid = session?.user.id;
+  const pints = useQuery({ queryKey: ["wallet", uid], queryFn: fetchMyPints, enabled: !!session });
+  const shown = useQuery({
+    queryKey: ["voucher-code", id], queryFn: () => fetchVoucherCode(id), enabled: !!session,
+    gcTime: 0, staleTime: 0, refetchInterval: (q) => (q.state.data?.code ? 5_000 : false),
+  });
+  const pint = pints.data?.find((v) => v.id === id);
+
+  if (!ready) return <PageHeader title="Your pint" back="/wallet" />;
+  if (!session) {
+    return (
+      <div className="stack">
+        <PageHeader title="Your pint" back="/wallet" />
+        <section className="card empty"><h2>Sign in to see your Wallet</h2><Link className="button primary" to="/account">Sign in</Link></section>
+      </div>
+    );
+  }
+  if (pints.isFetched && !pint) {
+    return (
+      <div className="stack">
+        <PageHeader title="Your pint" back="/wallet" />
+        <section className="card empty"><h2>This pint isn't in your Wallet</h2><Link className="button" to="/wallet">Back to Wallet</Link></section>
+      </div>
+    );
+  }
+  if (!pint) return <PageHeader title="Your pint" back="/wallet" />;
+
+  const redeemed = shown.data?.status === "redeemed" || pint.status === "redeemed";
+  const code = shown.data?.code ?? null;
+
+  return (
+    <div className="stack">
+      <PageHeader title="Your pint" back="/wallet" />
+      <section className="hero voucher" aria-label={`${pint.quantity} ${pint.drink_name} at ${pubName(pint)}`}>
+        <div className="center">
+          <span className="label">{pint.quantity} {pint.quantity === 1 ? "PINT" : "PINTS"} · {pint.drink_name.toUpperCase()}</span>
+          <h2 className="hero-title">{pubName(pint)}</h2>
+        </div>
+
+        {redeemed ? (
+          <div className="voucher-done" role="status">
+            <span className="voucher-tick" aria-hidden>✓</span>
+            <strong>Redeemed. Enjoy your pint!</strong>
+          </div>
+        ) : code ? (
+          <>
+            <div className="qr-frame"><QrCode text={qrText(code)} label="QR code for this pint" /></div>
+            <p className="mono voucher-code" data-testid="voucher-code">{code}</p>
+            <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
+            <p className="hero-muted small center">Like a ticket: anyone with this code or a screenshot of it can use it, so don't share it.</p>
+          </>
+        ) : shown.isPending ? (
+          <p className="hero-muted center">Loading your QR code…</p>
+        ) : shown.isError ? (
+          <p className="error center">Couldn't load the QR code. <button className="link" onClick={() => shown.refetch()}>Try again</button></p>
+        ) : (
+          <p className="hero-muted center">This pint can't be used any more ({statusLabel(pint).toLowerCase()}), so there's no code to show.</p>
+        )}
+
+        <dl className="voucher-facts">
+          <div><dt>You paid</dt><dd>{gbp(total(pint))}</dd></div>
+          {saving(pint) > 0 && <div><dt>You saved</dt><dd>{gbp(saving(pint))}</dd></div>}
+          <div><dt>Bought</dt><dd>{when.format(new Date(pint.bought_at))}</dd></div>
+          <div><dt>Redeem by</dt><dd>{day.format(new Date(pint.redeem_by))}</dd></div>
+          <div><dt>Status</dt><dd>{redeemed ? "Redeemed" : statusLabel(pint)}</dd></div>
+        </dl>
+      </section>
+      <p className="muted small note">Can't be served, or want to sell it on? That's in the iPhone app.</p>
+    </div>
+  );
+}
