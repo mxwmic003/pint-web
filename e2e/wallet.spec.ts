@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { accounts, personOnIPhone, testValue } from "./helpers";
+import { testKey, testUrl } from "./env";
+import { totp } from "../src/lib/totp";
 
 const codeOf = (drink: string) => testValue(
   "select v.code from vouchers v join auth.users u on u.id = v.user_id where u.email = :'email' and v.drink_name = :'drink'",
@@ -48,9 +50,44 @@ test("A taps a pint: its QR code and code to show at the bar", async ({ browser 
   await page.getByRole("link", { name: "2 Guinness at The Lamplighter (test): show QR" }).click();
   await expect(page.getByRole("heading", { name: "Your pint" })).toBeVisible();
   await expect(page.getByRole("img", { name: "QR code for this pint" })).toBeVisible();
-  await expect(page.getByTestId("voucher-code")).toHaveText(code);
+  await expect(page.getByTestId("voucher-code")).toHaveText(new RegExp(`^${code} · \\d{6}$`)); // the live code (24c)
+  await expect(page.getByTestId("live-code")).toHaveText(/Live code: changes in \d{1,2}s/);
   await expect(page.getByText("Show this at the bar. Staff scan it to pour.")).toBeVisible();
   await expect(page.getByText("You saved")).toBeVisible();
+  await context.close();
+});
+
+test("the live code: the app's digits from the pint's secret, new ones every 30 seconds", async ({ browser }) => {
+  const id = idOf("Guinness"), code = codeOf("Guinness");
+  const { context, page } = await personOnIPhone(browser, "A");
+  const start = Math.floor(Date.now() / 1000 / 30) * 30 + 2; // just after a step starts
+  await page.clock.install({ time: start * 1000 });
+  await page.goto(`#/wallet/${id}`);
+  const shown = page.getByTestId("voucher-code");
+  await expect(shown).toHaveText(new RegExp(`^${code} · \\d{6}$`));
+  // the same digits as the TOTP worked out here from the secret A's browser fetched (in memory only)
+  const secret = await page.evaluate(async ([url, key, vid]) => {
+    const raw = Object.keys(localStorage).find((k) => k.includes("auth-token"));
+    const token = JSON.parse(localStorage.getItem(raw!)!).access_token;
+    const r = await fetch(`${url}/rest/v1/rpc/my_voucher_qr_secret`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_voucher_id: vid }) });
+    return r.json();
+  }, [testUrl, testKey, id]);
+  const key = Uint8Array.from(Buffer.from(secret as string, "base64"));
+  expect(await shown.textContent()).toBe(`${code} · ${await totp(key, start)}`);
+  await expect(page.getByTestId("live-code")).toHaveText("🔄 Live code: changes in 28s");
+  await page.clock.fastForward("00:30");
+  await expect(shown).toHaveText(`${code} · ${await totp(key, start + 30)}`);
+  // B never gets A's secret
+  const b = await personOnIPhone(browser, "B");
+  await b.page.goto("#/wallet");
+  const forB = await b.page.evaluate(async ([url, key, vid]) => {
+    const raw = Object.keys(localStorage).find((k) => k.includes("auth-token"));
+    const token = JSON.parse(localStorage.getItem(raw!)!).access_token;
+    const r = await fetch(`${url}/rest/v1/rpc/my_voucher_qr_secret`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_voucher_id: vid }) });
+    return r.json();
+  }, [testUrl, testKey, id]);
+  expect(forB).toBeNull();
+  await b.context.close();
   await context.close();
 });
 

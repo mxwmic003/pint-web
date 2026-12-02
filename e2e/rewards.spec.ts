@@ -23,6 +23,9 @@ test("A reports a price and sees the points on Price Scout", async ({ browser })
   await expect(page.getByTestId("scout-row").first()).toContainText("Camden Hells £6.20");
   await expect(page.getByTestId("scout-row").first()).toContainText("The Old Bell (test)");
   await expect(page.getByText("They have no cash value.")).toBeVisible();
+  // Reward credit (24a): until buying is on, it says what's coming
+  await expect(page.getByTestId("scout-credit")).toHaveText(/^(Coming with buying in the app: each verified point will also be worth \d+p of credit, up to £\d+\.\d\d a month|Credit earned this month)/);
+  await expect(page.getByText("Reward credit can't be cashed out, sold or sent")).toBeVisible();
   await context.close();
 });
 

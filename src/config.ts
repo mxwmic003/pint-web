@@ -47,6 +47,8 @@ export const CITIES_TABLE = false;
 export const LIVE_SQL = {
   deleteAccount: IS_TEST_PROJECT, // 20a-delete-account.sql
   rewards: IS_TEST_PROJECT,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
+  rewardCredit: IS_TEST_PROJECT,  // 24a (my_reward_credit, shown on Price Scout)
+  rotatingQr: IS_TEST_PROJECT,    // 24c-rotating-qr.sql (a pint's QR changes every 30 seconds)
 };
 
 // Where people write to for help (shown on Delete my account)
