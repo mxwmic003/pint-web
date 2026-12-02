@@ -178,11 +178,8 @@ test("features waiting for their SQL aren't on the live site yet", async ({ page
   }
 });
 
-// Session 16 finding: a visitor can call instrument_for_drink, which adds a row (closed by 23a-web-security.sql).
-// Marked as expected to fail until Michael runs 23a on live; Playwright then reports it "passed unexpectedly":
-// remove the test.fail line then.
+// Session 16 finding: a visitor could call instrument_for_drink, which adds a row (closed by 23a, run on live 2 Dec)
 test("a visitor can't call instrument_for_drink (23a)", async ({ request }) => {
-  test.fail(true, "until 23a-web-security.sql is run on live");
   const r = await rpc(request, "instrument_for_drink", { p_drink_id: -1 }); // no such drink: nothing can change
   expect(r.status).toBeGreaterThanOrEqual(400);
 });

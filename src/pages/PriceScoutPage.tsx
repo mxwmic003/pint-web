@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { money, useCity } from "../lib/city";
-import { fetchMyRewards, fetchRewardHistory, progress, statusText } from "../lib/rewards";
+import { fetchMyRewards, fetchRewardCredit, fetchRewardHistory, progress, statusText } from "../lib/rewards";
+import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -14,6 +15,7 @@ export function PriceScoutPage() {
   const uid = session?.user.id;
   const mine = useQuery({ queryKey: ["my_rewards", uid], queryFn: fetchMyRewards, enabled: !!session });
   const rows = useQuery({ queryKey: ["my_reward_history", uid], queryFn: () => fetchRewardHistory(), enabled: !!session });
+  const credit = useQuery({ queryKey: ["my_reward_credit", uid], queryFn: fetchRewardCredit, enabled: !!session && LIVE_SQL.rewardCredit });
 
   if (!ready) return <PageHeader title="Price Scout" back="/account" backLabel="Account" />;
   if (!session) {
@@ -49,6 +51,23 @@ export function PriceScoutPage() {
       ) : mine.isError ? (
         <p className="error">Couldn't load your points. <button className="link" onClick={() => mine.refetch()}>Try again</button></p>
       ) : <p className="muted">Loading your points…</p>}
+
+      {credit.data && (
+        <section className="card" aria-label="Credit">
+          <h2>Credit</h2>
+          {credit.data.on ? (
+            <>
+              <p className="row-between" data-testid="scout-credit"><span>Credit earned this month</span>
+                <span className="mono strong">{money(credit.data.earned_month, city)} of {money(credit.data.cap_month, city)}</span></p>
+              {credit.data.unspent > 0 && <p className="muted small">{money(credit.data.unspent, city)} to spend on any drink in the app, soft drinks included.</p>}
+            </>
+          ) : (
+            <p data-testid="scout-credit">Coming with buying in the app: each verified point will also be worth {Math.round(credit.data.pence_per_point)}p of credit,
+              up to {money(credit.data.cap_month, city)} a month, to spend on any drink, soft drinks included. Points you earn before then count for your level, not credit.</p>
+          )}
+          <p className="muted small">Reward credit can't be cashed out, sold or sent, and it's used before credit you paid for.</p>
+        </section>
+      )}
 
       <section className="card">
         <h2>How points work</h2>

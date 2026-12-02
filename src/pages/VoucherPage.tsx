@@ -1,8 +1,11 @@
 import { Link, useParams } from "react-router";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LIVE_SQL } from "../config";
+import { rotatingQrText, secondsLeft, totp } from "../lib/totp";
 import { useAuth } from "../lib/auth";
 import { gbp } from "../lib/format";
-import { fetchMyPints, fetchVoucherCode, pubName, qrText, saving, statusLabel, total } from "../lib/wallet";
+import { fetchMyPints, fetchQrSecret, fetchVoucherCode, pubName, qrText, saving, statusLabel, total } from "../lib/wallet";
 import { PageHeader } from "../components/PageHeader";
 import { QrCode } from "../components/QrCode";
 import { day } from "./WalletPage";
@@ -22,6 +25,12 @@ export function VoucherPage() {
     gcTime: 0, staleTime: 0, refetchInterval: (q) => (q.state.data?.code ? 5_000 : false),
   });
   const pint = pints.data?.find((v) => v.id === id);
+  const usable = !!shown.data?.code;
+  const secret = useQuery({
+    queryKey: ["voucher-secret", id], queryFn: () => fetchQrSecret(id), enabled: !!session && LIVE_SQL.rotatingQr && usable,
+    gcTime: 0, staleTime: Infinity,
+  });
+  const live = useLiveDigits(secret.data ?? null);
 
   if (!ready) return <PageHeader title="Your pint" back="/wallet" />;
   if (!session) {
@@ -59,13 +68,23 @@ export function VoucherPage() {
             <span className="voucher-tick" aria-hidden>✓</span>
             <strong>Redeemed. Enjoy your pint!</strong>
           </div>
-        ) : code ? (
+        ) : code && live ? (
+          <>
+            <div className="qr-frame"><QrCode text={rotatingQrText(code, live.digits)} label="QR code for this pint" /></div>
+            <p className="mono voucher-code" data-testid="voucher-code">{code} · {live.digits}</p>
+            <p className="hero-muted small center" data-testid="live-code">🔄 Live code: changes in {live.left}s</p>
+            <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
+            <p className="hero-muted small center">The code changes every 30 seconds, so a screenshot stops working.</p>
+          </>
+        ) : code && (!LIVE_SQL.rotatingQr || secret.isFetched) ? (
           <>
             <div className="qr-frame"><QrCode text={qrText(code)} label="QR code for this pint" /></div>
             <p className="mono voucher-code" data-testid="voucher-code">{code}</p>
             <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
             <p className="hero-muted small center">Like a ticket: anyone with this code or a screenshot of it can use it, so don't share it.</p>
           </>
+        ) : code ? (
+          <p className="hero-muted center">Loading your QR code…</p>
         ) : shown.isPending ? (
           <p className="hero-muted center">Loading your QR code…</p>
         ) : shown.isError ? (
@@ -85,4 +104,22 @@ export function VoucherPage() {
       <p className="muted small note">Can't be served, or want to sell it on? That's in the iPhone app.</p>
     </div>
   );
+}
+
+/** The 6 digits for now and the seconds until they change, redrawn every second (the app's TimelineView) */
+function useLiveDigits(secret: Uint8Array | null): { digits: string; left: number } | null {
+  const [state, setState] = useState<{ digits: string; left: number } | null>(null);
+  useEffect(() => {
+    if (!secret) { setState(null); return; }
+    let stopped = false;
+    const tick = async () => {
+      const now = Date.now() / 1000;
+      const digits = await totp(secret, now);
+      if (!stopped) setState({ digits, left: secondsLeft(now) });
+    };
+    void tick();
+    const timer = setInterval(tick, 1000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [secret]);
+  return state;
 }

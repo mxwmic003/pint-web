@@ -47,6 +47,8 @@ demand; its worker file is handed over with `setWorkerUrl`).
   Only `fetchVoucherCode` reads a code: one pint you hold, ready to use, for its "Show QR" page (`VoucherPage.tsx`,
   the app's QR text `pinttrader:voucher:<code>`). `wallet.test.ts` fails if another file reads vouchers or codes, if
   anything else draws the QR, or if anything redeems.
+- `src/lib/totp.ts`: rotating QR codes (24c): "PTQ1.<code>.<6 digits>", RFC 6238 HMAC-SHA-256, 30 s, worked out in the
+  browser from `my_voucher_qr_secret` (memory only, fetched each time the pint's page opens; never stored).
 - `src/lib/rewards.ts` + `PriceScoutPage.tsx`: Price Scout (points, levels, "Still £5.50?"), the same functions as
   the app's Rewards.swift. `DeleteAccountPage.tsx`: Delete my account (`account_deletion_check`, `delete_my_account`).
 - `src/lib/friends.ts` + `FriendsPage.tsx` (Friends, add a friend, friend code, privacy, my check-ins, checking in)

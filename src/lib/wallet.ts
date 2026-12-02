@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { fromBase64 } from "./totp";
 
 // The Wallet on the web: the pints you hold. Swapping, refunds and selling on stay in the iPhone app.
 // The voucher's `code` is what the bar scans, so it's treated like a ticket: the list never asks for it (WALLET_COLUMNS
@@ -51,6 +52,16 @@ export async function fetchVoucherCode(id: string): Promise<PintToShow | null> {
   if (!data) return null;
   const usable = data.status === "active" && new Date(data.redeem_by).getTime() > Date.now();
   return { code: usable ? data.code : null, status: data.status, redeem_by: data.redeem_by };
+}
+
+/**
+ * The pint's rotating-QR secret (24c): the holder only, active pints only (null for anyone else). Kept in memory for
+ * this page only: a pint that changes hands gets a new secret, so it's fetched again each time the page opens.
+ */
+export async function fetchQrSecret(id: string): Promise<Uint8Array | null> {
+  const { data, error } = await supabase.rpc("my_voucher_qr_secret", { p_voucher_id: id });
+  if (error) throw error;
+  return typeof data === "string" && data ? fromBase64(data) : null;
 }
 
 export async function fetchCreditBalance(): Promise<number> {

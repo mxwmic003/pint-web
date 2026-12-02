@@ -78,3 +78,11 @@ export function statusText(row: RewardRow): string {
 export function stillToCheck<T extends { price: number; price_checked_at: string | null }>(drinks: T[], now = Date.now()): T[] {
   return drinks.filter((d) => d.price > 0 && d.price_checked_at != null && Date.parse(d.price_checked_at) < now - 14 * 86_400_000).slice(0, 3);
 }
+
+/** Reward credit (24a): points also worth credit once buying is on (on=false until then). Amounts in pounds. */
+export interface RewardCredit { on: boolean; pence_per_point: number; cap_month: number; earned_month: number; earned_total: number; unspent: number }
+export async function fetchRewardCredit(): Promise<RewardCredit> {
+  const { data, error } = await supabase.rpc("my_reward_credit");
+  if (error) throw error;
+  return data as RewardCredit;
+}
