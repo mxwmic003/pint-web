@@ -37,18 +37,17 @@ export const SENTRY_DSN: string = IS_TEST_PROJECT ? "" : String(import.meta.env.
 // Where sign-up confirmation emails send people back to (also listed in Supabase > Authentication > URL Configuration)
 export const SITE_URL = "https://mxwmic003.github.io/pint-web/";
 
-// Cities (CAPE_TOWN_PLAN.md): true once the app chat's `cities` table (step A1) is live, so the web reads every city's
-// money, time zone, map area and price limits from it. Until then src/lib/city.ts uses its built-in row. (Off, because
-// asking for a table that doesn't exist yet shows an error in every visitor's browser console.)
-export const CITIES_TABLE = false;
+// Cities (CAPE_TOWN_PLAN.md, 22a, live 2 Dec): the web reads every live city's money, time zone, map area and price
+// limits from the server's cities() function. src/lib/city.ts keeps a built-in London row only for when it can't load.
+export const CITIES_TABLE = true;
 
-// Features whose server part (an SQL file) is on the test project but not yet on live. Until Michael runs the file on
-// live they show only in the browser tests (test project); then set it to true in the same change, and they're live.
+// Features whose server part (an SQL file) was on the test project before live. All run on live 2 Dec 2026 and switched
+// on; kept so a future feature can wait the same way (set false until its SQL is live).
 export const LIVE_SQL = {
-  deleteAccount: IS_TEST_PROJECT, // 20a-delete-account.sql
-  rewards: IS_TEST_PROJECT,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
-  rewardCredit: IS_TEST_PROJECT,  // 24a (my_reward_credit, shown on Price Scout)
-  rotatingQr: IS_TEST_PROJECT,    // 24c-rotating-qr.sql (a pint's QR changes every 30 seconds)
+  deleteAccount: true, // 20a-delete-account.sql
+  rewards: true,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
+  rewardCredit: true,  // 24a (my_reward_credit, shown on Price Scout)
+  rotatingQr: true,    // 24c-rotating-qr.sql (a pint's QR changes every 30 seconds)
 };
 
 // Where people write to for help (shown on Delete my account)
