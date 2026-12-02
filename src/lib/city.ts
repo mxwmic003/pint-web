@@ -38,11 +38,33 @@ export const BUILT_IN_CITIES: City[] = [{
   weather_source: "met_office", short_whole_amounts: false,
 }];
 
+/** One row of the server's cities() (22a): its own names for a few fields (`_lon`, `whole_amounts_short`) */
+export interface ServerCity {
+  id: string; name: string; country: string; currency: string; currency_symbol: string; whole_amounts_short: boolean;
+  locale: string; time_zone: string; centre_lat: number; centre_lon: number; min_lat: number; min_lon: number;
+  max_lat: number; max_lon: number; price_min: number | string; price_max: number | string; serving_ml: number;
+  buying_enabled: boolean; weather_source?: string | null;
+}
+// Where "Sun's out" gets its weather: not in cities() (yet), and only London has a source
+const WEATHER: Record<string, string> = { london: "met_office" };
+
+export function fromServer(r: ServerCity): City {
+  return {
+    id: r.id, name: r.name, country: r.country, currency: r.currency, currency_symbol: r.currency_symbol, locale: r.locale,
+    time_zone: r.time_zone, centre_lat: Number(r.centre_lat), centre_lng: Number(r.centre_lon),
+    min_lat: Number(r.min_lat), min_lng: Number(r.min_lon), max_lat: Number(r.max_lat), max_lng: Number(r.max_lon),
+    price_min: Number(r.price_min), price_max: Number(r.price_max), serving_ml: Number(r.serving_ml), live: true,
+    buying_enabled: !!r.buying_enabled, short_whole_amounts: !!r.whole_amounts_short,
+    weather_source: r.weather_source ?? WEATHER[r.id] ?? null,
+  };
+}
+
+/** The live cities (cities() returns only live ones), or the built-in London row if they can't load */
 export async function fetchCities(): Promise<City[]> {
   if (!CITIES_TABLE) return BUILT_IN_CITIES;
-  const { data, error } = await supabase.from("cities").select("*").eq("live", true).order("name");
-  if (error || !data?.length) return BUILT_IN_CITIES; // no cities table yet (or nothing live): the built-in row
-  return data as City[];
+  const { data, error } = await supabase.rpc("cities");
+  if (error || !Array.isArray(data) || !data.length) return BUILT_IN_CITIES;
+  return (data as ServerCity[]).map(fromServer);
 }
 
 const KEY = "city";

@@ -171,11 +171,19 @@ test("live weather: the site can ask the shared weather-now function (CORS) and 
   expect(typeof answer.body.fetched_at).toBe("string");
 });
 
-test("features waiting for their SQL aren't on the live site yet", async ({ page }) => {
-  for (const path of ["#/account/delete", "#/account/price-scout"]) {
-    await page.goto(SITE + path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
-  }
+test("Delete my account and Price Scout are on the live site (20a, 21a), asking a visitor to sign in", async ({ page }) => {
+  await page.goto(SITE + "#/account/delete");
+  await expect(page.getByRole("heading", { name: "Sign in first" })).toBeVisible();
+  await page.goto(SITE + "#/account/price-scout");
+  await expect(page.getByRole("heading", { name: "Sign in to see your points" })).toBeVisible();
+});
+
+test("the cities come from the server (22a): cities() works for visitors and lists only live cities", async ({ request }) => {
+  const r = await rpc(request, "cities");
+  expect(r.status).toBe(200);
+  const rows = JSON.parse(r.body) as { id: string; currency_symbol: string }[];
+  expect(rows.map((c) => c.id)).toContain("london");
+  expect(UUID.test(r.body)).toBe(false);
 });
 
 // Session 16 finding: a visitor could call instrument_for_drink, which adds a row (closed by 23a, run on live 2 Dec)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILT_IN_CITIES, cityClock, inCity, money, servingLabel, type City } from "./city";
+import { BUILT_IN_CITIES, cityClock, fromServer, inCity, money, servingLabel, type City } from "./city";
 import { confidenceLevel, isOpen, trustLine, type DrinkRow, type Pub } from "./pubs";
 import { matchPub, OPEN_NOW, SUN_OUT } from "./filters";
 import { sunAltitude, sunReason } from "./sun";
@@ -14,6 +14,16 @@ const capeTown: City = {
 };
 
 describe("one city source", () => {
+  it("reads the server's cities() row (its _lon and whole_amounts_short names)", () => {
+    const row = { id: "london", name: "London", country: "GB", currency: "GBP", currency_symbol: "£", whole_amounts_short: false,
+      locale: "en_GB", time_zone: "Europe/London", centre_lat: 51.5072, centre_lon: -0.1276, min_lat: 51.28, min_lon: -0.52,
+      max_lat: 51.7, max_lon: 0.34, price_min: "1.00", price_max: "20.00", serving_ml: 568, buying_enabled: true };
+    const c = fromServer(row);
+    expect(c).toMatchObject({ centre_lng: -0.1276, min_lng: -0.52, max_lng: 0.34, price_min: 1, price_max: 20, short_whole_amounts: false, weather_source: "met_office" });
+    const cape = fromServer({ ...row, id: "cape-town", whole_amounts_short: true });
+    expect(cape.weather_source).toBeNull();
+    expect(cape.short_whole_amounts).toBe(true);
+  });
   it("money follows the city: £5.90, R45, R45.50", () => {
     expect(money(5.9, london)).toBe("£5.90");
     expect(money(6, london)).toBe("£6.00");

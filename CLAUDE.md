@@ -63,11 +63,11 @@ demand; its worker file is handed over with `setWorkerUrl`).
   never a box centred on you, so a request can't give away where you are. Error reports carry no ids (`withoutIds`).
 - `e2e/security.spec.ts` (session 16): signed in, A sees only A's own account id in every table that holds one and
   can't change or delete B's rows; nobody else gets A's pint codes; no request carries your coordinates.
-- `LIVE_SQL` in `config.ts`: features whose SQL is on the test project but not yet live show only in the browser
-  tests; set each to `true` once Michael has run its file on live.
+- `LIVE_SQL` in `config.ts`: a feature whose SQL is on the test project but not yet live is set to `false` (it then shows
+  only in the browser tests) and to `true` once Michael has run its file on live. All on since 2 Dec (20a, 21a, 24a, 24c).
 - `src/lib/city.ts`: **the one city source.** Money (`money()`), time zone (`cityClock()`), centre and box, price limits,
-  what a pint means, weather source. Reads the server's `cities` once `CITIES_TABLE` (config.ts) is true; until then
-  its built-in London row. Never write "London", "£", a centre point or a price limit anywhere else (city-ready for
+  what a pint means, weather source. Reads the server's `cities()` (22a, live 2 Dec; `fromServer` maps its `_lon` and
+  `whole_amounts_short` names); the built-in London row is only a fallback. Never write "London", "£", a centre point or a price limit anywhere else (city-ready for
   Cape Town, CAPE_TOWN_PLAN.md in pint-scraper; the app chat owns the city SQL).
 - `src/lib/pubs.ts` (pubs, drinks, features, ratings, deals, price reports, owner tools), `filters.ts` (the app's
   PubFilter, shared by Prices and Map), `sun.ts` ("Sun's out"), `pubHooks.ts` (loading, and "Near me": the browser's
