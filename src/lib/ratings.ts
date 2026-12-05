@@ -15,10 +15,12 @@ export interface RatingStatus {
   signed_in: boolean;
   can_rate: boolean;
   own_pub?: boolean | null;
-  visit?: "pint" | "photo" | "check_in_nearby" | "nearby" | "check_in" | null;
+  visit?: "pint" | "photo" | "check_in_nearby" | "nearby" | "check_in" | "unverified" | null;
   until?: string | null;
   pints_left?: number | null;
   rated_drinks?: RatedDrink[] | null;
+  /** 26a: false when there's no visit, so a rating counts much less */
+  verified?: boolean | null;
   pub_rating?: MyPubRating | null;
 }
 export interface MyRating {
@@ -37,6 +39,7 @@ export function visitText(visit: RatingStatus["visit"]): string {
     case "photo": return "You scanned the menu or a receipt here";
     case "check_in_nearby": return "You checked in here, and your phone was at the pub";
     case "nearby": return "Your phone was at the pub";
+    case "unverified": return "";
     case "check_in": return 'You checked in here. Tap "I\'m here" while you\'re at the pub to make your rating count more.';
     default: return "";
   }

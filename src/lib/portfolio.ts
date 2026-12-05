@@ -40,12 +40,20 @@ export function drinkSlices(rows: AttributionRow[], type: string, by: "value" | 
   return shaded(list, type);
 }
 
+const TYPE_ORDER = ["Lager", "Pale Ale", "Ale", "Stout", "Cider", "Alcohol-free"];
+/** Lager, Pale Ale, Ale, Stout, Cider, Alcohol-free, then any other type A to Z */
+export function byTypeOrder(a: { name: string }, b: { name: string }): number {
+  const ia = TYPE_ORDER.indexOf(a.name), ib = TYPE_ORDER.indexOf(b.name);
+  if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  return a.name.localeCompare(b.name);
+}
+
 /** The ring: types and cash, or the drinks held inside one type (biggest first) */
 export function ringSlices(rows: AttributionRow[], cash: number, type: string | null): Slice[] {
   const held = rows.filter((r) => r.value > 0);
   if (type) return drinkSlices(held, type, "value");
-  // types biggest first, then Cash last
-  return [...typeSlices(held, "value").sort((a, b) => b.value - a.value), ...own([{ name: "Cash", value: cash, contribution: 0, drinks: 0 }])]
+  // types in a fixed order (so slices don't swap places when prices move; the app chat's rule, 5 Dec), then Cash last
+  return [...typeSlices(held, "value").sort(byTypeOrder), ...own([{ name: "Cash", value: cash, contribution: 0, drinks: 0 }])]
     .filter((s) => s.value > 0);
 }
 

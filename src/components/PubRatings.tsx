@@ -85,11 +85,13 @@ export function PubRatings({ pub }: { pub: Pub }) {
           : st.own_pub ? <p className="muted small">You can't rate your own pub.</p>
           : st.can_rate ? (
             <>
-              <p className="muted small">{visitText(st.visit)}{st.until ? ` You can rate here until ${new Date(st.until).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}</p>
+              {st.verified === false || !st.visit || st.visit === "unverified"
+                ? <p className="notice small" data-testid="unverified">Unverified: we can't see a visit, so this rating counts much less. At the pub? Tap "I'm here" first.</p>
+                : <p className="muted small">{visitText(st.visit)}{st.until ? ` You can rate here until ${new Date(st.until).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.` : ""}</p>}
               <div className="button-row start">
                 <button className="button small" onClick={() => setForm("pint")}>{(st.pints_left ?? 0) > 0 ? "⭐ Rate a pint" : "Change a pint rating"}</button>
                 <button className="button small" disabled={st.pub_rating?.editable === false} onClick={() => setForm("pub")}>{st.pub_rating ? "Change your pub rating" : "🏠 Rate this pub"}</button>
-                {st.visit === "check_in" && hereButton}
+                {!["pint", "photo", "check_in_nearby", "nearby"].includes(st.visit ?? "") && hereButton}
               </div>
             </>
           ) : (

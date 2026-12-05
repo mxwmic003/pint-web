@@ -35,7 +35,7 @@ export default async function globalSetup() {
   const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
   execFileSync(psql, [
     `host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`,
-    "-q", "-X", "-v", "ON_ERROR_STOP=1", "-v", `a_email=${accounts.A.email}`, "-f", join(dirname(fileURLToPath(import.meta.url)), "seed-web.sql"),
+    "-q", "-X", "-v", "ON_ERROR_STOP=1", "-v", `a_email=${accounts.A.email}`, "-v", `o_email=${accounts.OWNER.email}`, "-f", join(dirname(fileURLToPath(import.meta.url)), "seed-web.sql"),
   ], { stdio: "pipe", env: { ...process.env, PGPASSWORD: dbPassword() } });
 
   // Playwright runs this when everything has finished: free the test project

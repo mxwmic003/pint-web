@@ -47,6 +47,14 @@ demand; its worker file is handed over with `setWorkerUrl`).
   Only `fetchVoucherCode` reads a code: one pint you hold, ready to use, for its "Show QR" page (`VoucherPage.tsx`,
   the app's QR text `pinttrader:voucher:<code>`). `wallet.test.ts` fails if another file reads vouchers or codes, if
   anything else draws the QR, or if anything redeems.
+- `src/lib/qc.ts` + `AdminPage.tsx` (#/admin): the data QC hub (25a), admins only. The page asks `is_admin()`, but the
+  server is what keeps it private: every `qc_*` function refuses anyone not in `admins` (added by SQL only, never from
+  the app or web). Drinkers feed it with "Report a problem with this pub" (`report_pub`).
+- `src/lib/stats.ts` + `PintStatsPage.tsx` (#/market/stats) + `components/ShareCard.tsx`: Pint Stats like the app, each
+  card shareable as a 1080 × 1350 picture drawn in the browser (nothing uploaded).
+- Forgot password: `sendPasswordReset` and the recovery handling in `lib/supabase.ts` (the reset link's sign-in arrives
+  in the address fragment, which the PKCE client refuses, so it's read and removed before the client starts),
+  `ResetPasswordPage.tsx` (#/reset-password).
 - `src/lib/totp.ts`: rotating QR codes (24c): "PTQ1.<code>.<6 digits>", RFC 6238 HMAC-SHA-256, 30 s, worked out in the
   browser from `my_voucher_qr_secret` (memory only, fetched each time the pint's page opens; never stored).
 - `src/lib/rewards.ts` + `PriceScoutPage.tsx`: Price Scout (points, levels, "Still £5.50?"), the same functions as

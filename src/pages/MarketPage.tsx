@@ -116,6 +116,12 @@ export function MarketPage() {
         </ul>
       </Card>
 
+      <Link to="/market/stats" className="banner">
+        <span aria-hidden="true">📈</span>
+        <span className="grow"><strong>Pint Stats</strong><span className="muted small one-line">Prices, indices, areas and the practice market, to share</span></span>
+        <span className="muted" aria-hidden="true">›</span>
+      </Link>
+
       <Link to="/market/news" className="banner">
         <span aria-hidden="true">📰</span>
         <span className="grow">

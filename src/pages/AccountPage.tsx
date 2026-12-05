@@ -1,4 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchIsAdmin } from "../lib/qc";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
@@ -76,6 +77,7 @@ export function AccountPage() {
         <LeaderboardNameControl />
       </Card>
       <FriendsCard />
+      <AdminLink />
       <MyPubsCard />
       {LIVE_SQL.rewards && (
         <Card>
@@ -95,6 +97,14 @@ export function AccountPage() {
       {LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
     </div>
   );
+}
+
+/** Only for admins (the server says who is one) */
+function AdminLink() {
+  const { session } = useAuth();
+  const admin = useQuery({ queryKey: ["is_admin", session?.user.id], queryFn: fetchIsAdmin, enabled: !!session, staleTime: 10 * 60_000 });
+  if (!admin.data) return null;
+  return <Card><Link className="link-row row-between" to="/admin"><span className="strong">🛠 Data QC</span><span className="muted">›</span></Link></Card>;
 }
 
 /** Account > Friends, with a badge for requests waiting and new cheers (the app's FriendsBadge) */

@@ -26,7 +26,8 @@ test("A at the pub: I'm here, Still £5.50?, rate a pint and the pub, My ratings
   page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
   await openScoutsRest(page);
 
-  await expect(page.getByText("You can rate after you've been here")).toBeVisible();
+  // before a visit: no rating yet (18a), or an unverified one (26a)
+  await expect(page.getByText("You can rate after you've been here").or(page.getByTestId("unverified"))).toBeVisible();
   await page.getByRole("button", { name: "📍 I'm here" }).click();
   await expect(page.getByText("Your phone was at the pub")).toBeVisible();
 
