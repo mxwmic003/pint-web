@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { fetchPubScores, metres, type Pub } from "../lib/pubs";
 import { serverMessage } from "../lib/sim";
 import {
-  CONDITION, fetchRatingStatus, HERE_METRES, noteTitle, ratePint, ratePub, ratingsHere, reportRating, TASTE, visitText, type RatingStatus,
+  CONDITION, distanceWords, fetchHereRadius, fetchRatingStatus, noteTitle, ratePint, ratePub, ratingsHere, reportRating, TASTE, visitText, type RatingStatus,
 } from "../lib/ratings";
 import { Card } from "./PageHeader";
 
@@ -44,8 +44,9 @@ export function PubRatings({ pub }: { pub: Pub }) {
     setMessage(null);
     try {
       const at = await whereAmI();
-      if (metres(at.lat, at.lng, pub.latitude, pub.longitude) > HERE_METRES) {
-        setMessage(`You need to be at the pub (within about ${HERE_METRES} m) to use "I'm here".`);
+      const radius = await qc.fetchQuery({ queryKey: ["im_here_radius_m"], queryFn: fetchHereRadius, staleTime: 10 * 60_000 });
+      if (metres(at.lat, at.lng, pub.latitude, pub.longitude) > radius) {
+        setMessage(`You need to be at the pub (within about ${distanceWords(radius)}) to use "I'm here".`);
         return;
       }
       qc.setQueryData(["ratings_status", pub.id, session?.user.id], await ratingsHere(pub.id));

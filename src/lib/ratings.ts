@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 
 // Ratings (the app's RatingsData.swift; server rules in 18a-ratings.sql): only after a real visit in the last 48
 // hours, one rating per drink per visit, scores are totals only (nobody sees who rated what, or when).
-// "I'm here": the BROWSER checks you're within about 150 m of the pub; only "I'm here at this pub" is sent, never
+// "I'm here": the BROWSER checks you're within the "I'm here" distance of the pub (150 m, a server setting, 25b); only "I'm here at this pub" is sent, never
 // your location.
 
 export const TASTE = ["crisp", "malty", "hoppy", "bitter", "sweet", "smooth", "creamy", "fruity", "sour"] as const;
@@ -30,8 +30,18 @@ export interface MyRating {
 export interface BestRatedRow { place: number; pub_id: number; pub: string; area: string | null; score: number; raters: number }
 export interface RatedDrinkCount { drink: string; pubs: number }
 
-/** How close "I'm here" needs you to be (the app's 150 m) */
+/** How close "I'm here" needs you to be, if the server's setting can't be read (the app's 150 m) */
 export const HERE_METRES = 150;
+
+/** The server's "I'm here" distance (25b: app_settings im_here_radius_m; set high for testing), else 150 m */
+export async function fetchHereRadius(): Promise<number> {
+  const { data, error } = await supabase.rpc("im_here_radius_m");
+  const n = Number(data);
+  return !error && Number.isFinite(n) && n > 0 ? n : HERE_METRES;
+}
+
+/** "150 m" / "50 km" */
+export const distanceWords = (m: number) => (m >= 1000 ? `${Math.round(m / 100) / 10} km`.replace(".0 km", " km") : `${m} m`);
 
 export function visitText(visit: RatingStatus["visit"]): string {
   switch (visit) {
@@ -52,7 +62,7 @@ async function call<T>(name: string, params?: Record<string, unknown>): Promise<
 }
 
 export const fetchRatingStatus = (pubId: number) => call<RatingStatus>("ratings_status", { p_pub_id: pubId });
-/** Only call after the browser has checked you're within HERE_METRES of the pub */
+/** Only call after the browser has checked you're within the "I'm here" distance of the pub */
 export const ratingsHere = (pubId: number) => call<RatingStatus>("ratings_here", { p_pub_id: pubId });
 export const ratePint = (pubId: number, drink: string, score: number, tags: string[]) =>
   call<RatingStatus>("rate_pint", { p_pub_id: pubId, p_drink_name: drink, p_score: score, p_tags: [...tags].sort() });

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { personOnIPhone } from "./helpers";
+import { personOnIPhone, testValue } from "./helpers";
 
 // "I'm here" and ratings (session 12 and ratings): the browser checks you're at the pub; the location is never sent.
 const AT_SCOUTS_REST = { latitude: 51.50735, longitude: -0.1279 };
@@ -18,6 +18,19 @@ test("too far from the pub: I'm here says so", async ({ browser }) => {
   await page.getByRole("button", { name: "📍 I'm here" }).click();
   await expect(page.getByRole("status")).toHaveText('You need to be at the pub (within about 150 m) to use "I\'m here".');
   await context.close();
+});
+
+test("the I'm here distance is the server's setting (25b): 50 km lets you test from further away", async ({ browser }) => {
+  try {
+    testValue("update app_settings set value = 50000 where key = 'im_here_radius_m'");
+    const { context, page } = await personOnIPhone(browser, "B", { geolocation: FAR_AWAY, permissions: ["geolocation"] });
+    await openScoutsRest(page);
+    await page.getByRole("button", { name: "📍 I'm here" }).click();
+    await expect(page.getByRole("status")).toHaveText("You're here: you can rate this pub and its pints, and confirm prices.");
+    await context.close();
+  } finally {
+    testValue("update app_settings set value = 150 where key = 'im_here_radius_m'");
+  }
 });
 
 test("A at the pub: I'm here, Still £5.50?, rate a pint and the pub, My ratings", async ({ browser }) => {
