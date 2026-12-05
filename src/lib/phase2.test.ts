@@ -150,6 +150,9 @@ describe("Pint Stats helpers (the app's)", async () => {
     expect(valueText(0.2)).toBe("Right on");
     expect(pubsText(1)).toBe("1 pub");
     expect(pubsText(3020)).toBe("3,020 pubs");
+  });
+});
+
 describe("the I'm here distance", async () => {
   const { distanceWords } = await import("./ratings");
   it("in words", () => {
