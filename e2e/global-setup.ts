@@ -11,7 +11,7 @@ import { testPsql } from "./helpers";
 // The pretend pubs are NOT re-seeded here (that would break an app UI test run): the owner tests undo their changes.
 // E2E_READ_ONLY=1 skips the lock, the reset and the rows, for visitor-only runs that change nothing.
 const LOCK = join(scraperDir, ".test-project.lock");
-const STALE_MS = 30 * 60_000;
+const STALE_MS = 60 * 60_000; // the app's full UI suite takes about 35 minutes
 
 function sleep(ms: number) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 
