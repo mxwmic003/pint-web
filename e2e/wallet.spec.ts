@@ -136,10 +136,10 @@ test("when the pub scans it, the page turns to Redeemed", async ({ browser }) =>
   }
 });
 
-test("B has no pints yet", async ({ browser }) => {
+test("B's Wallet opens (empty, or a pint the app's rounds test sent B)", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "B");
   await page.goto("#/wallet");
-  await expect(page.getByRole("heading", { name: "No pints yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No pints yet" }).or(page.getByTestId("wallet-summary"))).toBeVisible();
   await context.close();
 });
 

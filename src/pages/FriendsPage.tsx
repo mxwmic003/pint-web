@@ -1,3 +1,5 @@
+import { fetchFriendsSpots, spotWords } from "../lib/rounds";
+import { LIVE_SQL } from "../config";
 import { FriendQrScanner } from "../components/FriendQrScanner";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -41,7 +43,7 @@ function useRefreshFriends() {
 }
 
 /** Sign-in and set-up gates shared by every Friends page */
-function Gate({ title, back = "/friends", children }: { title: string; back?: string; children: (me: FriendsMe) => React.ReactNode }) {
+export function Gate({ title, back = "/friends", children }: { title: string; back?: string; children: (me: FriendsMe) => React.ReactNode }) {
   const { session, ready } = useAuth();
   const me = useFriendsMe();
   if (!ready) return <PageHeader title={title} back={back} />;
@@ -126,6 +128,8 @@ function FriendsHome({ me }: { me: FriendsMe }) {
         <Link to="/friends/check-ins">{(me.new_cheers ?? 0) > 0 ? `My check-ins (${me.new_cheers} new cheers)` : "My check-ins"}</Link>
         <Link to="/friends/code">My friend code</Link>
         <Link to="/friends/privacy">Privacy</Link>
+        {LIVE_SQL.rounds && <Link to="/friends/ious" data-testid="friends-ious">Pint IOUs</Link>}
+        {LIVE_SQL.rounds && <Link to="/friends/seat" data-testid="friends-save-seat">Save my seat</Link>}
       </nav>
       <Link className="button primary" to="/friends/check-in">📍 Check in at a pub</Link>
       {me.sharing_paused && <p className="notice small">⏸ Sharing is paused: friends can't see your check-ins.</p>}
@@ -203,6 +207,7 @@ function FeedList({ items, loading, empty, act, onBlock }: {
   items: FeedItem[]; loading: boolean; empty: string; act: (w: () => Promise<unknown>) => void; onBlock: (u: string) => void;
 }) {
   const [open, setOpen] = useState<number | null>(null);
+  const spots = useQuery({ queryKey: ["friends_spots"], queryFn: fetchFriendsSpots, enabled: LIVE_SQL.rounds, refetchInterval: 60_000 });
   if (loading) return <p className="muted">Loading…</p>;
   if (items.length === 0) return <p className="muted">{empty}</p>;
   return (
@@ -215,6 +220,7 @@ function FeedList({ items, loading, empty, act, onBlock }: {
               {i.here_now && <span className="here-now">HERE NOW</span>}
             </div>
             {i.note && <p className="small">{i.note}</p>}
+            {i.here_now && (() => { const s = spots.data?.find((x) => x.check_in_id === i.check_in_id); const w = s ? spotWords(s) : ""; return w ? <p className="small accent" data-testid="friend-spot">🪑 {w}</p> : null; })()}
             <div className="row-between small muted">
               <span><Ago iso={i.checked_in_at} />{i.area ? ` · ${i.area}` : ""}</span>
               <span className="button-row">

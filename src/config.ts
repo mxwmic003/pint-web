@@ -52,6 +52,7 @@ export const LIVE_SQL = {
   // only in the browser tests (the test project has it). Set to true once Michael has run 27a on live.
   rewardsPhotos: IS_TEST_PROJECT,
   passport: IS_TEST_PROJECT,
+  rounds: IS_TEST_PROJECT,   // 32a-rounds.sql (pint IOUs, Save my seat): not live yet; true once Michael has run it on live
   crawls: IS_TEST_PROJECT,   // 31a-crawls.sql (pub crawl planner): not live yet; true once Michael has run it on live
   matchDay: IS_TEST_PROJECT, // 30a-match-day.sql (Match on now): not live yet; true once Michael has run it on live // 28a-passport.sql (Pint passport): not live yet; true once Michael has run it on live
 };

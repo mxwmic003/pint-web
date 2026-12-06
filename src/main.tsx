@@ -67,6 +67,10 @@ const router = createHashRouter([
       { path: "prices/best", element: <BestRatedPage /> },
       { path: "friends", element: <FriendsPage /> },
       { path: "friends/add", element: <AddFriendPage /> },
+      ...(LIVE_SQL.rounds ? [
+        { path: "friends/ious", lazy: () => import("./pages/RoundsPages").then((m) => ({ Component: m.IousPage })) },
+        { path: "friends/seat", lazy: () => import("./pages/RoundsPages").then((m) => ({ Component: m.SaveSeatPage })) },
+      ] : []),
       { path: "friends/code", element: <FriendCodePage /> },
       { path: "friends/privacy", element: <FriendsPrivacyPage /> },
       { path: "friends/check-ins", element: <MyCheckInsPage /> },
