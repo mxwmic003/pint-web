@@ -43,20 +43,22 @@ test("A at the pub: I'm here, Still £5.50?, rate a pint and the pub, My ratings
   await expect(page.getByText("You can rate after you've been here").or(page.getByTestId("unverified"))).toBeVisible();
   await page.getByRole("button", { name: "📍 I'm here" }).click();
   await expect(page.getByText("Your phone was at the pub")).toBeVisible();
+  // two taps (2 Dec): I'm here opens the pub's drinks straight away
+  await expect(page.getByRole("region", { name: "Rate a pint" })).toBeVisible();
 
   // Price Scout: now at the pub, "Still £5.50?" Yes earns pending points
   const ask = page.getByRole("group", { name: "Still £5.50 for London Pride?" });
   await ask.getByRole("button", { name: "Yes" }).click();
   await expect(ask.getByTestId("still-answer")).toHaveText(/^Thanks! (\+3 points, pending until 3 other visitors \(or the pub\) confirm the same price\.|No points this time: .+)$/);
 
-  // Rate a pint
-  await page.getByRole("button", { name: "⭐ Rate a pint" }).click();
+  // Rate a pint: a drink, then a score, and it's saved; tasting notes are optional
   const pint = page.getByRole("region", { name: "Rate a pint" });
   await pint.getByRole("button", { name: "London Pride" }).click();
   await pint.getByRole("button", { name: "Pint score: 8 out of 10" }).click();
+  await expect(pint.getByTestId("rate-saved")).toHaveText("✓ Saved: London Pride 8/10");
   await pint.getByRole("button", { name: "Crisp" }).click();
   await pint.getByRole("button", { name: "Well-kept" }).click();
-  await pint.getByRole("button", { name: "Save rating" }).click();
+  await pint.getByRole("button", { name: "Save with tasting notes" }).click();
   await expect(pint).toHaveCount(0);
 
   // Rate the pub
@@ -103,7 +105,15 @@ test("Home: the pub you're at, with I'm here and Rate one tap away (navigation, 
   await expect(page.getByRole("heading", { name: "You're at" })).toBeVisible();
   await expect(card.getByRole("link", { name: "⭐ Rate" })).toBeVisible();
   await card.getByTestId("home-im-here").click();
-  await expect(card.getByRole("status")).toHaveText("Done: you can rate pints here for the next 48 hours.");
+  // two taps: I'm here opens the pub with its drinks ready to rate, and it's listed under Rate where you've been
+  await expect(page.getByRole("region", { name: "Rate a pint" })).toBeVisible();
+  await page.goto("#/home");
+  const been = page.getByRole("region", { name: "Rate where you've been" });
+  await expect(been.or(page.getByRole("link", { name: /Best rated/ })).first()).toBeVisible(); // (the list needs 26a)
+  if (await been.isVisible()) {
+    await been.getByRole("link").first().click();
+    await expect(page.getByRole("region", { name: "Rate a pint" })).toBeVisible();
+  }
   await context.close();
 });
 

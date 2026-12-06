@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { money, servingLabel, useCity, type City } from "../lib/city";
@@ -24,6 +24,7 @@ const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_to
 // A pub's page (the app's PubDetailView), minus buying: pubs on Pint Trader say "buy in the iPhone app"
 export function PubPage() {
   const id = Number(useParams().id);
+  const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { city } = useCity();
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
@@ -50,8 +51,9 @@ export function PubPage() {
       </section>
       {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
 
+      {/* Rating comes first on the pub page (the ratings redesign, 2 Dec) */}
+      <PubRatings pub={p} openRating={params.get("rate") === "1"} />
       <CheckInHere pubId={p.id} />
-      <PubRatings pub={p} />
 
       {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
       {p.on_pint_trader

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
 import { fetchPubsIn, metres, type Pub } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
-import { fetchHereRadius, HERE_METRES, ratingsHere } from "../lib/ratings";
+import { fetchHereRadius, fetchRecentVisits, HERE_METRES, ratingsHere } from "../lib/ratings";
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { CityChip } from "../components/CityChip";
@@ -58,6 +58,8 @@ export function HomePage() {
         </Card>
       )}
 
+      <RateWhereYouveBeen />
+
       <Card>
         <Link className="link-row row-between" to="/prices/best"><span className="strong">⭐ Best rated</span><span className="muted">›</span></Link>
         <p className="muted small">The best pints and pubs near you, rated by people who've been.</p>
@@ -76,6 +78,7 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
   const { session } = useAuth();
   const friends = useFriendsMe();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const isHere = m <= radius;
@@ -87,7 +90,8 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
     setMessage(null);
     try {
       qc.setQueryData(["ratings_status", pub.id, session.user.id], await ratingsHere(pub.id));
-      setMessage("Done: you can rate pints here for the next 48 hours.");
+      qc.invalidateQueries({ queryKey: ["my_recent_visits"] });
+      navigate(`/prices/pub/${pub.id}?rate=1`); // two taps (2 Dec): I'm here, then the pub's drinks pop up to rate
     } catch (e) {
       setMessage(serverMessage(e));
     } finally { setChecking(false); }
@@ -103,10 +107,39 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
         <div className="near-actions">
           <button type="button" className="secondary small" data-testid="home-im-here" onClick={imHere} disabled={checking}>{checking ? "Checking…" : "📍 I'm here"}</button>
           {session && friends.data?.set_up && <Link className="button secondary-button small" data-testid="home-check-in" to={`/friends/check-in/${pub.id}`}>Check in</Link>}
-          <Link className="button secondary-button small" data-testid="home-rate" to={`/prices/pub/${pub.id}`}>⭐ Rate</Link>
+          <Link className="button secondary-button small" data-testid="home-rate" to={`/prices/pub/${pub.id}?rate=1`}>⭐ Rate</Link>
         </div>
       )}
       {message && <p className="muted small" role="status">{message}</p>}
+    </section>
+  );
+}
+
+/** "Rate where you've been" (26a): pubs you've been to in the last 7 days, from the server (your own only). Tap to rate.
+ *  (The app also lists pubs the phone noticed, with visit reminders; a browser can't notice visits, so that's app only.) */
+function RateWhereYouveBeen() {
+  const { session } = useAuth();
+  const visits = useQuery({ queryKey: ["my_recent_visits", session?.user.id], queryFn: fetchRecentVisits, enabled: !!session });
+  if (!session || !visits.data?.length) return null;
+  const when = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+  const ago = (iso: string) => {
+    const hours = (Date.parse(iso) - Date.now()) / 3_600_000;
+    return Math.abs(hours) < 24 ? when.format(Math.round(hours), "hour") : when.format(Math.round(hours / 24), "day");
+  };
+  return (
+    <section className="card" aria-label="Rate where you've been">
+      <h2>Rate where you've been</h2>
+      <ul className="rows">
+        {visits.data.map((v) => (
+          <li key={v.pub_id}>
+            <Link className="link-row row-between" to={`/prices/pub/${v.pub_id}?rate=1`} data-testid={`rate-been-${v.pub}`}>
+              <span><strong className="block">{v.pub}</strong><span className="muted small">{ago(v.last_at)}{v.rated_pints > 0 ? ` · ${v.rated_pints} rated` : ""}</span></span>
+              <span className="strong accent">⭐ Rate</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="muted tiny">Pubs from the last 7 days. Only you can see this list; ratings are anonymous and never rewarded.</p>
     </section>
   );
 }

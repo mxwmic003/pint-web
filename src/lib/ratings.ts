@@ -26,6 +26,15 @@ export interface RatingStatus {
 export interface MyRating {
   kind: "pint" | "pub"; rating_id: number; pub_id: number; pub: string; drink: string | null; score: number; tags: string[];
   service: number | null; atmosphere: number | null; value: number | null; rated_at: string; editable: boolean;
+  verified?: boolean;   // false = rated with no proof of a visit (26a)
+}
+
+/** "Rate where you've been" (26a): pubs with a proof of a visit in the last 7 days, newest first; your own only */
+export interface RecentVisit { pub_id: number; pub: string; area: string | null; last_at: string; proof: string | null; rated_pints: number; rated_pub: boolean }
+export async function fetchRecentVisits(): Promise<RecentVisit[]> {
+  const { data, error } = await supabase.rpc("my_recent_visits");
+  if (error) return []; // before 26a is run there's no such list: show nothing
+  return (data ?? []) as RecentVisit[];
 }
 export interface BestRatedRow { place: number; pub_id: number; pub: string; area: string | null; score: number; raters: number }
 export interface RatedDrinkCount { drink: string; pubs: number }

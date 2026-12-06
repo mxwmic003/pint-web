@@ -33,7 +33,7 @@ export function MyRatingsPage() {
                   {r.kind === "pub" ? [r.service != null && `Service ${r.service}`, r.atmosphere != null && `Atmosphere ${r.atmosphere}`, r.value != null && `Value ${r.value}`].filter(Boolean).join(" · ")
                     : r.tags.map(noteTitle).join(" · ")}
                 </span>
-                <span className="muted tiny block">{when(r.rated_at)}{r.editable ? " · you can change it on the pub page for 24 hours" : ""}</span>
+                <span className="muted tiny block">{when(r.rated_at)}{r.verified === false ? " · unverified" : ""}{r.editable ? " · you can change it on the pub page for 24 hours" : ""}</span>
               </span>
               <span className="row-right">
                 <span className="mono strong">{r.score}/10</span>

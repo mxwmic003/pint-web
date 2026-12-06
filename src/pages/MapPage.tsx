@@ -203,7 +203,10 @@ export function MapPage() {
               <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : "No price yet"}</span></span>
             <button className="link" aria-label="Close" onClick={() => setSelected(null)}>✕</button>
           </div>
-          <Link className="button primary" to={`/prices/pub/${selected.id}`}>Open pub page</Link>
+          <div className="button-row start">
+            <Link className="button primary" to={`/prices/pub/${selected.id}`}>Open pub page</Link>
+            <Link className="button secondary-button" to={`/prices/pub/${selected.id}?rate=1`}>⭐ Rate</Link>
+          </div>
         </div>
       )}
 

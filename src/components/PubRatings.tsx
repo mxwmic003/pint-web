@@ -1,5 +1,5 @@
 import { SignUpNudge } from "./SignUpNudge";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
@@ -27,7 +27,8 @@ function whereAmI(): Promise<{ lat: number; lng: number }> {
   });
 }
 
-export function PubRatings({ pub }: { pub: Pub }) {
+/** openRating: "Rate" from Home, Rate where you've been or a map pin opens the drink list straight away (2 Dec) */
+export function PubRatings({ pub, openRating = false }: { pub: Pub; openRating?: boolean }) {
   const { session } = useAuth();
   const qc = useQueryClient();
   const scores = useQuery({ queryKey: ["pub_scores", pub.id], queryFn: () => fetchPubScores(pub.id) });
@@ -39,6 +40,10 @@ export function PubRatings({ pub }: { pub: Pub }) {
   const [how, setHow] = useState(false);
   const s = scores.data;
   const st = status.data;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (openRating && !opened.current && st?.can_rate && !st.own_pub) { opened.current = true; setForm("pint"); }
+  }, [openRating, st]);
 
   async function imHere() {
     setChecking(true);
@@ -52,12 +57,14 @@ export function PubRatings({ pub }: { pub: Pub }) {
       }
       qc.setQueryData(["ratings_status", pub.id, session?.user.id], await ratingsHere(pub.id));
       setMessage("You're here: you can rate this pub and its pints, and confirm prices.");
+      setForm("pint"); // two taps (2 Dec): I'm here, then the pub's drinks pop up to rate
     } catch (e) {
       setMessage(e instanceof Error && !("code" in e) ? e.message : serverMessage(e));
     } finally { setChecking(false); }
   }
   const hereButton = <button className="secondary" onClick={imHere} disabled={checking}>{checking ? "Checking…" : "📍 I'm here"}</button>;
-  const done = () => { setForm(null); qc.invalidateQueries({ queryKey: ["ratings_status", pub.id] }); qc.invalidateQueries({ queryKey: ["pub_scores", pub.id] }); };
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["ratings_status", pub.id] }); qc.invalidateQueries({ queryKey: ["pub_scores", pub.id] }); qc.invalidateQueries({ queryKey: ["my_recent_visits"] }); };
+  const done = () => { setForm(null); refresh(); };
 
   return (
     <Card title="Ratings" subtitle="From people who've been here">
@@ -105,7 +112,7 @@ export function PubRatings({ pub }: { pub: Pub }) {
         {message && <p className="small strong" role="status">{message}</p>}
       </div>
 
-      {form === "pint" && st && <RatePint pub={pub} status={st} onDone={done} />}
+      {form === "pint" && st && <RatePint pub={pub} status={st} onDone={done} onSaved={refresh} />}
       {form === "pub" && <RatePub pub={pub} status={st} onDone={done} />}
 
       <button className="link small" aria-expanded={how} onClick={() => setHow(!how)}>ⓘ How ratings work</button>
@@ -125,7 +132,8 @@ function Scores({ label, value, onChange, from = 0 }: { label: string; value: nu
   );
 }
 
-function RatePint({ pub, status, onDone }: { pub: Pub; status: RatingStatus; onDone: () => void }) {
+// Two taps (2 Dec): a drink, then a score, and it's saved; tasting notes below are optional
+function RatePint({ pub, status, onDone, onSaved }: { pub: Pub; status: RatingStatus; onDone: () => void; onSaved: () => void }) {
   const names = [...new Set([...pub.drinks.map((d) => d.name), ...(status.rated_drinks ?? []).map((d) => d.drink)])];
   const rated = (n: string) => status.rated_drinks?.find((d) => d.drink.toLowerCase() === n.toLowerCase());
   const [drink, setDrink] = useState<string | null>(null);
@@ -133,12 +141,20 @@ function RatePint({ pub, status, onDone }: { pub: Pub; status: RatingStatus; onD
   const [notes, setNotes] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const toggle = (n: string) => setNotes((x) => (x.includes(n) ? x.filter((y) => y !== n) : [...x, n]));
-  async function save() {
-    if (!drink || score == null) return;
+  async function save(close: boolean, d = drink, sc = score) {
+    if (!d || sc == null) return;
     setSaving(true);
-    try { await ratePint(pub.id, drink, score, notes); onDone(); } catch (e) { setMessage(serverMessage(e)); setSaving(false); }
+    try {
+      await ratePint(pub.id, d, sc, notes);
+      setSaved(`Saved: ${d} ${sc}/10${status.verified === false ? " (unverified)" : ""}`);
+      setMessage(null);
+      if (close) onDone(); else onSaved();
+    } catch (e) { setMessage(serverMessage(e)); } finally { setSaving(false); }
   }
+  // Tapping a score saves it (when a drink is chosen)
+  const pickScore = (v: number | null) => { setScore(v); if (v != null && drink) save(false, drink, v); };
   return (
     <section className="form rate-form" aria-label="Rate a pint">
       <h3>Which pint?</h3>
@@ -156,16 +172,17 @@ function RatePint({ pub, status, onDone }: { pub: Pub; status: RatingStatus; onD
         })}
       </div>
       <h3>Out of 10</h3>
-      <Scores label="Pint score" value={score} onChange={setScore} />
-      <p className="muted tiny">0 = undrinkable, 10 = perfect</p>
+      <Scores label="Pint score" value={score} onChange={pickScore} />
+      <p className="muted tiny">0 = undrinkable, 10 = perfect. Tapping a score saves it.</p>
+      {saved && <p className="good small strong" role="status" data-testid="rate-saved">✓ {saved}</p>}
       <h3>Taste (optional)</h3>
       <div className="chips wrap">{TASTE.map((n) => <button key={n} type="button" className={`chip ${notes.includes(n) ? "on" : ""}`} aria-pressed={notes.includes(n)} onClick={() => toggle(n)}>{noteTitle(n)}</button>)}</div>
       <h3>How it was kept (optional)</h3>
       <div className="chips wrap">{CONDITION.map((n) => <button key={n} type="button" className={`chip ${notes.includes(n) ? "on" : ""}`} aria-pressed={notes.includes(n)} onClick={() => toggle(n)}>{noteTitle(n)}</button>)}</div>
       {message && <p className="error" role="alert">{message}</p>}
       <div className="button-row start">
-        <button className="primary" disabled={saving || !drink || score == null} onClick={save}>{saving ? "Saving…" : "Save rating"}</button>
-        <button className="link" onClick={onDone}>Cancel</button>
+        <button className="primary" disabled={saving || !drink || score == null} onClick={() => save(true)}>{saving ? "Saving…" : saved ? "Save with tasting notes" : "Save rating"}</button>
+        <button className="link" onClick={onDone}>{saved ? "Done" : "Cancel"}</button>
       </div>
       <p className="muted tiny">You can change it for 24 hours. Ratings are anonymous: only totals are shown, never who rated.</p>
     </section>
