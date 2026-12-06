@@ -10,7 +10,7 @@ const TABS = [
   { to: "/explore", label: "Explore", Icon: MapIcon, also: ["/prices", "/map"] },
   { to: "/market", label: "Market", Icon: MarketIcon, also: [] },
   { to: "/wallet", label: "Wallet", Icon: WalletIcon, also: [] },
-  { to: "/account", label: "Me", Icon: AccountIcon, also: ["/friends", "/admin"] },
+  { to: "/account", label: "Me", Icon: AccountIcon, also: ["/friends", "/admin", "/crawl"] },
 ];
 
 export function Layout() {

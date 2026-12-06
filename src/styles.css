@@ -367,3 +367,9 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 /* Match on now (30a): a small ball on the pub's map pin */
 .map-pin.match-on, .map-dot.match-on { position: relative; }
 .map-pin.match-on::after, .map-dot.match-on::after { content: "⚽"; position: absolute; top: -10px; right: -10px; font-size: 13px; line-height: 1; }
+
+/* Pub crawls (31a) */
+.crawl-map { height: 220px; border-radius: 16px; overflow: hidden; }
+.crawl-pin, .stop-number { width: 26px; height: 26px; border-radius: 50%; background: var(--button); color: var(--button-text);
+  display: inline-grid; place-items: center; font: 700 13px var(--sans); flex: none; }
+.crawl-pin { box-shadow: 0 1px 4px rgba(0,0,0,.3); }
