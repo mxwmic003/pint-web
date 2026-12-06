@@ -72,7 +72,7 @@ test("portfolio analysis drill-down: types first, then the drinks inside, and ba
   await expect(allocation.getByRole("heading", { name: "Allocation: Stout" })).toBeVisible();
   await expect(allocation.getByRole("img", { name: "Allocation: Guinness 100%" })).toBeVisible();
   const guinness = allocation.getByRole("listitem", { name: "Guinness" });
-  await expect(guinness.getByTestId("allocation-drink")).toContainText(/£\d+\.\d\d.*[+−]£\d+\.\d\d/);
+  await expect(guinness.getByTestId("allocation-drink")).toContainText(/PC \d+\.\d\d.*[+−]PC \d+\.\d\d/);
   await expect(allocation.getByText("Shares are of your stout holdings.")).toBeVisible();
   await allocation.getByRole("button", { name: "‹ All types" }).click();
   await expect(allocation.getByRole("heading", { name: "Allocation", exact: true })).toBeVisible();
@@ -85,11 +85,11 @@ test("portfolio analysis drill-down: types first, then the drinks inside, and ba
   // What made you money: types, then the drinks inside with what they're worth now
   const profit = page.getByRole("region", { name: "What made you money" });
   await expect(profit.getByRole("heading", { name: "What made (or lost) you money" })).toBeVisible();
-  await profit.getByRole("button", { name: /^Stout [+−]£\d+\.\d\d: show its drinks$/ }).click();
+  await profit.getByRole("button", { name: /^Stout [+−]PC \d+\.\d\d: show its drinks$/ }).click();
   await expect(profit.getByRole("heading", { name: "What made you money: Stout" })).toBeVisible();
-  await expect(profit.getByLabel("Guinness")).toContainText(/Worth £\d+\.\d\d now/);
+  await expect(profit.getByLabel("Guinness")).toContainText(/Worth PC \d+\.\d\d now/);
   await profit.getByRole("button", { name: "‹ All types" }).click();
-  await expect(profit.getByRole("button", { name: /^Lager [+−]£\d+\.\d\d: show its drinks$/ })).toBeVisible();
+  await expect(profit.getByRole("button", { name: /^Lager [+−]PC \d+\.\d\d: show its drinks$/ })).toBeVisible();
 });
 
 test("live trades show your own trade as You", async ({ page }) => {
