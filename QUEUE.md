@@ -19,6 +19,22 @@ app exactly; the app chat sends the details as it finishes each one. Day mode (6
 11. "For you" (personalised Home).
 12. Auctions (practice market first).
 
+## Added 6 Dec (after the current items)
+
+A. Automated data QC framework (checklist row 140), pint-scraper: entry checks; nightly sweeps (stale prices, jumps and
+   outliers against the area median, disagreements, duplicate pubs, closed pubs from OSM changes / no activity /
+   reports, opening-hours sanity, feature conflicts, drink-name drift, rating fraud); weekly jobs (AI re-reads a menu
+   sample and compares, picks the 20-pub spot-check, scorecard trend); Sentry alerts when thresholds break. pg_cron +
+   GitHub Actions; anything undecided goes to the QC hub queue (25a). SQL on Michael's list.
+B. Plan only: RECOMMENDATIONS_PLAN.md (checklist rows 141-142), from the credibility system in
+   github.com/mxwmic003/lost_traveller: one credibility score per user (price trust + rating reputation + Price Scout),
+   the taste profile, every use case (For you pubs, group crawls from invited friends' profiles with consent, new drinks,
+   events, relevant deals only, pubs like this one, cold start), the AI assistant set-up (the recommender ranks; the
+   assistant calls it as tools and never invents pubs or prices; on-device / Haiku / bigger model by job), and the
+   background assistant (opt-in alerts ranked by the recommender, AI only writes the words, ~3 a day max, quiet hours,
+   "Why am I seeing this?", never urgency to drink; in-app inbox + local notifications now, real push after the Apple
+   Developer membership, web push for the home-screen web app). Sessions per part.
+
 ## Later
 
 - Friend QR scanning (camera) on the web.
