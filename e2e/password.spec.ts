@@ -41,6 +41,9 @@ test("the reset link sets a new password that then signs in", async ({ page, bas
     expect(page.url()).toMatch(/#\/reset-password$/); // the sign-in from the link is off the address
     await page.getByLabel("New password (at least 6 characters)").fill(fresh);
     await page.getByLabel("New password again").fill(fresh);
+    await expect(page.getByRole("button", { name: "Show password" })).toHaveCount(2); // the eye on both new-password boxes
+    await page.getByRole("button", { name: "Show password" }).first().click();
+    await expect(page.getByLabel("New password (at least 6 characters)")).toHaveAttribute("type", "text");
     await page.getByRole("button", { name: "Save new password" }).click();
     await expect(page.getByText("Password changed. You can sign in on the app or here.")).toBeVisible();
 
@@ -61,4 +64,19 @@ test("an expired link says so", async ({ page, baseURL }) => {
   await page.goto(`${baseURL}#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired`);
   await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
   await expect(page.getByText("That reset link has expired or was already used.")).toBeVisible();
+});
+
+test("every password box has a show/hide eye: sign in, create account", async ({ page }) => {
+  await page.goto("#/account");
+  const box = page.getByLabel(/^Password/);
+  await box.fill("secret-123");
+  await expect(box).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(box).toHaveAttribute("type", "text");
+  await expect(box).toHaveValue("secret-123");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(box).toHaveAttribute("type", "password");
+  await page.getByRole("tab", { name: "Create account" }).click();
+  await expect(page.getByRole("button", { name: "Show password" })).toBeVisible();
+  await page.screenshot({ path: "e2e/results/password-eye.png" });
 });

@@ -1,3 +1,4 @@
+import { PasswordInput } from "./PasswordInput";
 import { useState, type FormEvent } from "react";
 import { sendPasswordReset, supabase } from "../lib/supabase";
 import { friendlyAuthError } from "../lib/auth";
@@ -132,11 +133,8 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
           Email
           <input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" />
         </label>
-        <label>
-          Password (at least 6 characters)
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            autoComplete={creating ? "new-password" : "current-password"} />
-        </label>
+        <PasswordInput label="Password (at least 6 characters)" value={password} onChange={setPassword}
+          autoComplete={creating ? "new-password" : "current-password"} />
         <Turnstile onToken={(t, state) => { setToken(t); setCheck(state); }} resetKey={resetKey} />
         {error && <p className="error" role="alert">{error}</p>}
         {hint && !error && <p className="muted small" aria-live="polite">{hint}</p>}

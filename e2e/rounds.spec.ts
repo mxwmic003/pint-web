@@ -9,8 +9,9 @@ const tag = String(Date.now() % 100000);
 function makeFriends(): { a: string; b: string } {
   const out = testValue(
     `with u as (select id, email from auth.users where email in (:'a', :'b'))
-     insert into friend_profiles (user_id, username, adult_confirmed_at)
-     select id, case when email = :'a' then 'web_ra' else 'web_rb' end || :'tag', now() from u
+     insert into friend_profiles (user_id, username, adult_confirmed_at, friend_code, friend_code_expires_at)
+     select id, case when email = :'a' then 'web_ra' else 'web_rb' end || :'tag', now(),
+            upper(substr(md5(random()::text), 1, 10)), now() + interval '30 days' from u
      on conflict (user_id) do nothing;
      insert into friendships (user_id, friend_id)
      select x.id, y.id from auth.users x, auth.users y where x.email in (:'a', :'b') and y.email in (:'a', :'b') and x.id <> y.id
