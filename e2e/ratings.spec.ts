@@ -95,6 +95,15 @@ test("Best rated: the best pubs in the city, or a drink", async ({ page }) => {
   await page.getByLabel("Search any drink").fill("Guin");
   await page.getByRole("button", { name: "Guinness" }).first().click();
   await expect(page.getByRole("heading", { name: "Best Guinness in London" })).toBeVisible();
+
+  // Where: find any neighbourhood or postcode district by part of its name, with its pub count
+  await page.getByLabel("Area or postcode").fill("wc2");
+  const areas = page.getByRole("list", { name: "Areas" });
+  await expect(areas.getByRole("button", { name: /^WC2N \d+ pubs?$/ })).toBeVisible();
+  await areas.getByRole("button", { name: /^WC2N/ }).click();
+  await expect(page.getByRole("heading", { name: "Best Guinness in WC2N" })).toBeVisible();
+  await page.getByLabel("Area or postcode").fill("zzzz");
+  await expect(page.getByText("No neighbourhood or postcode district called that")).toBeVisible();
 });
 
 test("Home: the pub you're at, with I'm here and Rate one tap away (navigation, 2 Dec)", async ({ browser }) => {

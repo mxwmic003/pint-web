@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
-import { fetchPubsIn, metres } from "../lib/pubs";
+import { areasMatching, fetchAreaPoints, fetchPubsIn, metres } from "../lib/pubs";
 import { serverMessage } from "../lib/sim";
 import { deleteMyRating, fetchBestRated, fetchMyRatings, fetchRatedDrinks, noteTitle, searchDrinkNames } from "../lib/ratings";
 import { Card, PageHeader } from "../components/PageHeader";
@@ -58,6 +58,8 @@ export function BestRatedPage() {
   const [drink, setDrink] = useState<string | null>(null);
   const [area, setArea] = useState<string | null>(null);
   const [areaInput, setAreaInput] = useState("");
+  const areaPoints = useQuery({ queryKey: ["area_points", city.id], queryFn: () => fetchAreaPoints(city), enabled: areaInput.trim().length > 0, staleTime: 60 * 60_000 });
+  const areaMatches = useMemo(() => areasMatching(areaPoints.data ?? [], areaInput), [areaPoints.data, areaInput]);
   const [drinkSearch, setDrinkSearch] = useState("");
   const [finding, setFinding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -106,10 +108,19 @@ export function BestRatedPage() {
           <button className={`chip ${area == null ? "on" : ""}`} aria-pressed={area == null} onClick={() => setArea(null)}>All {city.name}</button>
           {area && <span className="chip on">{area}</span>}
         </div>
-        <form className="inline-form" onSubmit={(e) => { e.preventDefault(); if (areaInput.trim()) { setArea(areaInput.trim()); setAreaInput(""); } }}>
-          <input aria-label="Neighbourhood or postcode district" placeholder="A neighbourhood or postcode district" value={areaInput} onChange={(e) => setAreaInput(e.target.value)} />
-          <button className="secondary">Show</button>
-        </form>
+        <input type="search" aria-label="Area or postcode" placeholder="Area or postcode, e.g. Clapham, SW4" value={areaInput} onChange={(e) => setAreaInput(e.target.value)} />
+        {areaInput.trim() && (
+          <ul className="rows" aria-label="Areas">
+            {areaMatches.map((m) => (
+              <li key={m.name}><button type="button" className="link-row row-between plain-button" onClick={() => { setArea(m.name); setAreaInput(""); }}>
+                <span>{m.name}</span><span className="muted small">{m.pubs} {m.pubs === 1 ? "pub" : "pubs"}</span></button></li>
+            ))}
+            {areaPoints.isError && <li className="muted small">Couldn't load the list of areas. Check your connection and try again.</li>}
+            {areaPoints.isPending && <li className="muted small">Loading areas…</li>}
+            {areaPoints.isSuccess && areaMatches.length === 0 && <li className="muted small">No neighbourhood or postcode district called that</li>}
+          </ul>
+        )}
+        <p className="muted tiny">Search for any neighbourhood or postcode district, like Clapham or SW4. Worked out in this browser: your location isn't sent.</p>
         {problem && <p className="muted small">{problem}</p>}
       </Card>
       <section className="card">

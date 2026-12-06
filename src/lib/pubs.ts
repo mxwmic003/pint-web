@@ -88,6 +88,36 @@ export async function fetchPubPoints(city: City): Promise<PubPoint[]> {
   }
 }
 
+/** Every pub's neighbourhood and postcode district in the city, for finding an area by name (the app's PubPoints) */
+export interface AreaPoint { neighbourhood: string | null; postcode_district: string | null }
+export async function fetchAreaPoints(city: City): Promise<AreaPoint[]> {
+  const all: AreaPoint[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("pubs").select("neighbourhood, postcode_district")
+      .gte("latitude", city.min_lat).lte("latitude", city.max_lat).gte("longitude", city.min_lng).lte("longitude", city.max_lng)
+      .order("id").range(all.length, all.length + 999);
+    if (error) throw error;
+    all.push(...(data as AreaPoint[]));
+    if (data.length < 1000 || all.length >= 20_000) return all;
+  }
+}
+
+/** Neighbourhoods and postcode districts whose name contains the text ("clap" finds Clapham, "sw4" finds SW4), with how
+ *  many pubs each has; names starting with the text first, then most pubs (the app's areas(matching:)). */
+export function areasMatching(points: AreaPoint[], text: string, limit = 12): { name: string; pubs: number }[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const counts = new Map<string, number>();
+  for (const p of points) {
+    for (const name of [p.neighbourhood, p.postcode_district]) {
+      if (name && name.toLowerCase().includes(q)) counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  const starts = (n: string) => n.toLowerCase().split(/[\s-]+/).some((w) => w.startsWith(q)) || n.toLowerCase().startsWith(q);
+  return [...counts].map(([name, pubs]) => ({ name, pubs }))
+    .sort((a, b) => Number(starts(b.name)) - Number(starts(a.name)) || b.pubs - a.pubs || a.name.localeCompare(b.name)).slice(0, limit);
+}
+
 // MARK: drinks (the app's Drink rules)
 export const livePrice = (d: DrinkRow) => d.live_price ?? d.price;
 export const isDeal = (d: DrinkRow) => livePrice(d) < d.price - 0.001;
