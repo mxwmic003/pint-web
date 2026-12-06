@@ -1,3 +1,4 @@
+import { PasswordInput } from "../components/PasswordInput";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { recovery, recoveryProblem, supabase } from "../lib/supabase";
@@ -46,12 +47,8 @@ export function ResetPasswordPage() {
           </section>
         ) : (
           <form className="card form" onSubmit={save} noValidate>
-            <label>New password (at least 6 characters)
-              <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </label>
-            <label>New password again
-              <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
-            </label>
+            <PasswordInput label="New password (at least 6 characters)" value={password} onChange={setPassword} autoComplete="new-password" />
+            <PasswordInput label="New password again" value={again} onChange={setAgain} autoComplete="new-password" />
             {password.length > 0 && password.length < 6 && <p className="muted small">At least 6 characters ({password.length} so far).</p>}
             {again.length > 0 && again !== password && <p className="muted small">The two passwords don't match yet.</p>}
             {error && <p className="error" role="alert">{error}</p>}

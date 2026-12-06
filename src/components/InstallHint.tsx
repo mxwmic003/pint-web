@@ -23,7 +23,7 @@ export function InstallHint() {
     <aside className="install" aria-label="Add to home screen">
       <span>
         {ios
-          ? <>Add Pint Trader to your home screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The steps are also in Account.</>
+          ? <>Add Pint Trader to your home screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. The steps are also in Me, Settings.</>
           : <>Add Pint Trader to your home screen to open it like an app.</>}
       </span>
       {prompt && <button className="secondary" onClick={() => prompt.prompt().then(dismiss)}>Add</button>}
