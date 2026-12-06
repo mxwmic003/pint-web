@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { PracticeTag } from "../components/PracticeTag";
 import { Link, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   cancelOrder, fetchHoldings, fetchInstrument, fetchMarketStats, fetchMyOrders, fetchOrderBook, fetchRecentTrades,
   fetchSimAccount, fetchSimHistory, fetchSimMarket, joinSimMarket, placeOrder, serverMessage, tradeAtBest,
 } from "../lib/sim";
-import { changePercent, gbp, percentText } from "../lib/format";
+import { changePercent, gbp, percentText, pc } from "../lib/format";
 import { bestPrice, sellerFee } from "../lib/ticket";
 import { useAuth } from "../lib/auth";
 import { useStored } from "../lib/stored";
@@ -57,14 +58,15 @@ export function DrinkPage() {
   return (
     <div className="stack">
       <PageHeader title={name} back="/market" backLabel="Market" />
+      <PracticeTag />
       <section>
         <div className="label-accent">PRACTICE MARKET</div>
         {drink && (
           <>
             <div className="big-price">
-              <span className="mono">{gbp(drink.price)}</span>
+              <span className="mono">{pc(drink.price)}</span>
               <span className={`mono strong ${change > 0.05 ? "up" : change < -0.05 ? "down" : "muted"}`}>
-                {drink.price - drink.open_price >= 0 ? "+" : "−"}{gbp(Math.abs(drink.price - drink.open_price))} ({percentText(change)})
+                {drink.price - drink.open_price >= 0 ? "+" : "−"}{pc(Math.abs(drink.price - drink.open_price))} ({percentText(change)})
               </span>
             </div>
             <p className="muted small">Today · real London price {gbp(drink.real_price)}</p>
@@ -104,7 +106,7 @@ export function DrinkPage() {
             <div key={o.id} className="row">
               <div>
                 <div className={`mono strong ${o.side === "bid" ? "down" : "up"}`}>
-                  {o.side === "bid" ? "Buy" : "Sell"} {o.quantity - o.filled} at {gbp(o.price ?? 0)}
+                  {o.side === "bid" ? "Buy" : "Sell"} {o.quantity - o.filled} at {pc(o.price ?? 0)}
                 </div>
                 {o.filled > 0 && <div className="muted small">{o.filled} of {o.quantity} already filled</div>}
               </div>
@@ -119,7 +121,7 @@ export function DrinkPage() {
           {trades.data!.map((t, i) => (
             <div key={i} className="row compact">
               <span className={`strong ${t.side === "buy" ? "up" : "down"}`}>{t.side === "buy" ? "▲ Bought" : "▼ Sold"}</span>
-              <span className="mono">{t.quantity} at {gbp(t.price)}</span>
+              <span className="mono">{t.quantity} at {pc(t.price)}</span>
               <span className="muted small grow-right"><Ago iso={t.traded_at} /></span>
             </div>
           ))}
@@ -165,8 +167,8 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
         const order = await placeOrder(instrument, buying, Math.round(price * 100) / 100, qty);
         const verb = buying ? "Bought" : "Sold";
         setMessage({ error: false, text: order.filled === order.quantity ? `${verb} ${qty} ${name} ✓`
-          : order.filled > 0 ? `${verb} ${order.filled} of ${qty}. The rest waits in the book at ${gbp(price)}.`
-          : `Your order is waiting in the book at ${gbp(price)}.` });
+          : order.filled > 0 ? `${verb} ${order.filled} of ${qty}. The rest waits in the book at ${pc(price)}.`
+          : `Your order is waiting in the book at ${pc(price)}.` });
       } else {
         await tradeAtBest(name, buying, qty);
         setMessage({ error: false, text: `${buying ? "Bought" : "Sold"} ${name} at the best price ✓` });
@@ -187,7 +189,7 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
       <Segmented label="Price" value={myPrice} onChange={chooseMyPrice}
         options={[{ label: "Best price now", value: false }, { label: "My price", value: true }]} />
       {myPrice && (
-        <label>{buying ? "Buy at up to (£)" : "Sell at least (£)"}
+        <label>{buying ? "Buy at up to (PC)" : "Sell at least (PC)"}
           <input type="number" inputMode="decimal" step="0.01" min="0.01" value={limit} onChange={(e) => setLimit(e.target.value)} />
         </label>
       )}
@@ -199,22 +201,22 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
         </div>
       </label>
       <div className="row-between"><span className="muted">{buying ? (myPrice ? "Holds back" : "Cost about") : "You get about"}</span>
-        <span className="mono strong">{qty} × {gbp(price)} = {gbp(price * qty)}</span></div>
-      {!buying && <div className="row-between"><span className="muted">Seller's fee (2%, min 5p)</span><span className="mono">−{gbp(sellerFee(price, qty))}</span></div>}
+        <span className="mono strong">{qty} × {pc(price)} = {pc(price * qty)}</span></div>
+      {!buying && <div className="row-between"><span className="muted">Seller's fee (2%, min 5p)</span><span className="mono">−{pc(sellerFee(price, qty))}</span></div>}
       {hasAccount && (
         <>
           <div className="row-between"><span className="muted">You hold</span>
-            <span className="mono">{holding?.quantity ?? 0}{holding ? ` at avg ${gbp(holding.avg)}` : ""}</span></div>
-          {cash != null && <div className="row-between"><span className="muted">Cash</span><span className="mono">{gbp(cash)}</span></div>}
+            <span className="mono">{holding?.quantity ?? 0}{holding ? ` at avg ${pc(holding.avg)}` : ""}</span></div>
+          {cash != null && <div className="row-between"><span className="muted">Cash</span><span className="mono">{pc(cash)}</span></div>}
         </>
       )}
       {!signedIn ? (
         <Link to="/account" className="button primary">Sign in to trade</Link>
       ) : !hasAccount ? (
-        <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start with £100 of Pint Credits"}</button>
+        <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start with 100 Pint Credits (PC)"}</button>
       ) : (
         <button className="primary" disabled={working || price <= 0} onClick={trade}>
-          {working ? "Sending…" : myPrice ? `Place order: ${buying ? "buy" : "sell"} ${qty} at ${gbp(price)}` : `${buying ? "Buy" : "Sell"} ${qty} at best price`}
+          {working ? "Sending…" : myPrice ? `Place order: ${buying ? "buy" : "sell"} ${qty} at ${pc(price)}` : `${buying ? "Buy" : "Sell"} ${qty} at best price`}
         </button>
       )}
       {message && <p className={message.error ? "error" : "good strong small"} role="status">{message.text}</p>}

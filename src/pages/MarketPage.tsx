@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
+import { PracticeTag } from "../components/PracticeTag";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { fetchHoldings, fetchNewsFeed, fetchSimAccount, fetchSimMarket, joinSimMarket, serverMessage, STARTING_CREDITS } from "../lib/sim";
-import { changePercent, gbp } from "../lib/format";
+import { changePercent, gbp, pc } from "../lib/format";
 import { loadTypeFilter, matchesType, saveTypeFilter } from "../lib/drinkTypes";
 import { useAuth } from "../lib/auth";
 import { ChangePill } from "../components/ChangePill";
@@ -14,7 +15,7 @@ import { LeaderboardCard } from "../components/LeaderboardCard";
 import { WeekendCupCard } from "../components/WeekendCupCard";
 import { TradeFeed } from "../components/TradeFeed";
 
-// The practice market: trade drinks with £100 of Pint Credits (the app's Practice screen)
+// The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
   const { session } = useAuth();
   const queryClient = useQueryClient();
@@ -55,14 +56,15 @@ export function MarketPage() {
   return (
     <div className="stack">
       <PageHeader title="Market" />
+      <PracticeTag />
       {session && account.data ? (
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
           <div className="hero-number">
-            <span>{gbp(total)}</span>
-            <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{gbp(Math.abs(gain))}</small>
+            <span>{pc(total)}</span>
+            <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
-          <p className="hero-muted small">Cash {gbp(account.data.cash)} · Drinks {gbp(holdingsValue)}</p>
+          <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>
         </section>
       ) : session && account.isPending ? (
         <section className="hero" aria-busy="true">
@@ -72,11 +74,11 @@ export function MarketPage() {
       ) : (
         <section className="hero">
           <div className="label">PRACTICE TRADING</div>
-          <h2 className="hero-title">Trade drinks like stocks with £100 of Pint Credits</h2>
+          <h2 className="hero-title">Trade drinks like stocks with 100 Pint Credits (PC)</h2>
           <p className="hero-muted">No real money. Prices move all day with demand, news and other traders. See if you can top the leaderboard.</p>
           {session ? (
             <button className="button primary-on-hero" disabled={joining} onClick={join}>
-              {joining ? "Opening…" : "Start with £100 of Pint Credits"}
+              {joining ? "Opening…" : "Start with 100 Pint Credits (PC)"}
             </button>
           ) : (
             <Link to="/account" className="button primary-on-hero">Sign in or create an account</Link>
@@ -107,7 +109,7 @@ export function MarketPage() {
                   <div className="muted small">{d.trades_today} trades today · real price {gbp(d.real_price)}</div>
                 </div>
                 <div className="row-right">
-                  <div className="number">{gbp(d.price)}</div>
+                  <div className="number">{pc(d.price)}</div>
                   <ChangePill percent={d.change} />
                 </div>
               </Link>
@@ -145,9 +147,9 @@ export function MarketPage() {
             const g = (h.price - h.avg_cost) * h.quantity;
             return (
               <Link key={h.drink_name} to={`/market/drink/${encodeURIComponent(h.drink_name)}`} className="row link-row">
-                <div><div className="strong">{h.drink_name}</div><div className="muted small">{h.quantity} at avg {gbp(h.avg_cost)}</div></div>
-                <div className="row-right"><span className="number">{gbp(h.price * h.quantity)}</span>
-                  <span className={`mono strong small ${g >= 0 ? "down" : "up"}`}>{g >= 0 ? "+" : "−"}{gbp(Math.abs(g))}</span></div>
+                <div><div className="strong">{h.drink_name}</div><div className="muted small">{h.quantity} at avg {pc(h.avg_cost)}</div></div>
+                <div className="row-right"><span className="number">{pc(h.price * h.quantity)}</span>
+                  <span className={`mono strong small ${g >= 0 ? "down" : "up"}`}>{g >= 0 ? "+" : "−"}{pc(Math.abs(g))}</span></div>
               </Link>
             );
           })}

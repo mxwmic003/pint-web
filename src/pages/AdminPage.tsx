@@ -11,11 +11,11 @@ import { PageHeader } from "../components/PageHeader";
 export function AdminPage() {
   const { session, ready } = useAuth();
   const admin = useQuery({ queryKey: ["is_admin", session?.user.id], queryFn: fetchIsAdmin, enabled: !!session });
-  if (!ready || (session && admin.isPending)) return <PageHeader title="Data QC" back="/account" backLabel="Account" />;
+  if (!ready || (session && admin.isPending)) return <PageHeader title="Data QC" back="/account" backLabel="Me" />;
   if (!session || !admin.data) {
     return (
       <div className="stack">
-        <PageHeader title="Data QC" back="/account" backLabel="Account" />
+        <PageHeader title="Data QC" back="/account" backLabel="Me" />
         <section className="card empty"><h2>Admins only</h2><p className="muted">This page is for the Pint Trader team.</p></section>
       </div>
     );
@@ -33,7 +33,7 @@ function Hub() {
 
   return (
     <div className="stack">
-      <PageHeader title="Data QC" back="/account" backLabel="Account" />
+      <PageHeader title="Data QC" back="/account" backLabel="Me" />
       <Scorecard />
       <section className="card" aria-label="Review queue">
         <h2>Review queue · {total} waiting</h2>

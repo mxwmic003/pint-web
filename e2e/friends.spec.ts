@@ -143,7 +143,7 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
   await b.page.goto("#/friends/privacy");
   await b.page.getByRole("button", { name: "Leave Friends" }).click();
   await b.page.getByRole("alertdialog", { name: "Leave Friends?" }).getByRole("button", { name: "Leave and delete everything" }).click();
-  await expect(b.page.getByRole("heading", { name: "Account" })).toBeVisible();
+  await expect(b.page.getByRole("heading", { name: "Me", exact: true })).toBeVisible();
   await b.page.goto("#/friends");
   await expect(b.page.getByRole("heading", { name: "See which friends are at the pub" })).toBeVisible();
 

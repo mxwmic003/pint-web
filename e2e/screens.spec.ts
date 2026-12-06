@@ -3,15 +3,17 @@ import { test, expect } from "@playwright/test";
 // Every page as a visitor (not signed in), at iPhone, Android and desktop sizes: it loads, the tab bar is there, nothing
 // is wider than the screen, and there are no errors in the browser console.
 const PAGES = [
-  { path: "#/prices", heading: "Prices" },
+  { path: "#/home", heading: "Pint Trader" },
+  { path: "#/prices", heading: "Explore" },
   { path: "#/account/pubs/1", heading: "Your pub" },
   { path: "#/market", heading: "Market" },
   { path: "#/market/drink/Guinness", heading: "Guinness" },
   { path: "#/market/news", heading: "Market news" },
   { path: "#/market/portfolio", heading: "Portfolio" },
-  { path: "#/map", heading: "Map" },
+  { path: "#/map", heading: "Explore: map" },
   { path: "#/wallet", heading: "Wallet" },
-  { path: "#/account", heading: "Account" },
+  { path: "#/account", heading: "Me" },
+  { path: "#/account/settings", heading: "Settings" },
 ];
 
 for (const { path, heading } of PAGES) {
@@ -31,13 +33,42 @@ for (const { path, heading } of PAGES) {
   });
 }
 
-test("the tab bar matches the app: Prices, Market, Map, Wallet, Account", async ({ page }) => {
-  await page.goto("#/market");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Prices", "Market", "Map", "Wallet", "Account"]);
+test("the tab bar matches the app: Home, Explore, Market, Wallet, Me", async ({ page }) => {
+  await page.goto("#/");
+  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible(); // Home is the start
+  const tabs = page.getByRole("navigation", { name: "Main" });
+  await expect(tabs.getByRole("link")).toHaveText(["Home", "Explore", "Market", "Wallet", "Me"]);
+  await expect(page.getByRole("link", { name: "Pint Stats" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Best rated/ })).toBeVisible();
 });
 
-test("Account always has the Add to Home Screen steps", async ({ page }) => {
+test("Explore switches between the list and the map, and remembers", async ({ page }) => {
+  await page.goto("#/explore");
+  await expect(page.getByRole("heading", { level: 1, name: "Explore" })).toBeVisible();
+  await page.getByTestId("explore-toggle").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore: map" })).toBeAttached();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }).click();
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" })).toHaveClass(/on/);
+  await page.getByTestId("explore-toggle").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore" })).toBeVisible();
+});
+
+test("practice money is PC with the practice tag; real prices stay £", async ({ page }) => {
+  await page.goto("#/market");
+  await expect(page.getByTestId("practice-tag")).toHaveText("PRACTICE · Pint Credits, not real money");
+  await expect(page.locator("main")).not.toContainText("£100"); // "100 Pint Credits (PC)", never pounds
+  await page.goto("#/market/drink/Guinness");
+  await expect(page.getByTestId("practice-tag")).toBeVisible();
+  await expect(page.getByText(/^PC \d+\.\d\d$/).first()).toBeVisible();
+  await expect(page.getByText(/real London price £\d+\.\d\d/)).toBeVisible();
+});
+
+test("Me has Settings behind the gear, with the Add to Home Screen steps", async ({ page }) => {
   await page.goto("#/account");
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
   const card = page.locator("section", { has: page.getByRole("heading", { name: "Add to Home Screen" }) });
   await expect(card).toBeVisible();
   await card.getByText("On iPhone or iPad").click();

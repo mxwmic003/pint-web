@@ -48,9 +48,9 @@ export function OwnerPage() {
     if (pub.data) setPrices(Object.fromEntries(pub.data.drinks.map((d) => [d.id, d.price.toFixed(2)])));
   }, [pub.data]);
 
-  if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Account" /><p><Link to="/account">Sign in</Link> first.</p></>;
-  if (ids.isPending || pub.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Account" /><p className="muted">Loading…</p></>;
-  if (!ids.data?.includes(id) || !pub.data) return <><PageHeader title="Your pub" back="/account" backLabel="Account" /><p className="muted">This account doesn't manage that pub.</p></>;
+  if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
+  if (ids.isPending || pub.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">Loading…</p></>;
+  if (!ids.data?.includes(id) || !pub.data) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };
   const act = async (f: () => Promise<unknown>, done?: string) => {
@@ -71,7 +71,7 @@ export function OwnerPage() {
 
   return (
     <div className="stack">
-      <PageHeader title={p.name} back="/account" backLabel="Account" />
+      <PageHeader title={p.name} back="/account" backLabel="Me" />
       {message && <p className="notice small" role="status">{message}</p>}
 
       <Card title="Tonight" subtitle="Switch off a pint that's run out, or mark yourself closed. App sales stop straight away, and drinkers holding those pints can swap, take credit or refund themselves in the app. Closing also gives everyone's pints an extra day.">

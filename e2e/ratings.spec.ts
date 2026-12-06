@@ -94,3 +94,24 @@ test("Best rated: the best pubs in the city, or a drink", async ({ page }) => {
   await page.getByRole("button", { name: "Guinness" }).first().click();
   await expect(page.getByRole("heading", { name: "Best Guinness in London" })).toBeVisible();
 });
+
+test("Home: the pub you're at, with I'm here and Rate one tap away (navigation, 2 Dec)", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "B", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  await page.goto("#/home");
+  await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
+  const card = page.getByTestId("home-near-pub");
+  await expect(page.getByRole("heading", { name: "You're at" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "⭐ Rate" })).toBeVisible();
+  await card.getByTestId("home-im-here").click();
+  await expect(card.getByRole("status")).toHaveText("Done: you can rate pints here for the next 48 hours.");
+  await context.close();
+});
+
+test("Home far from any pub: the nearest one, without I'm here", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "B", { geolocation: { latitude: 51.75, longitude: -0.5 }, permissions: ["geolocation"] });
+  await page.goto("#/home");
+  await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
+  await expect(page.getByRole("heading", { name: "Nearest pub" }).or(page.getByRole("button", { name: "📍 Find the pub I'm at" }))).toBeVisible();
+  await expect(page.getByTestId("home-im-here")).toHaveCount(0);
+  await context.close();
+});

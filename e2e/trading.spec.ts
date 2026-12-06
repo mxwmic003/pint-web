@@ -8,8 +8,8 @@ test.describe.configure({ mode: "serial" });
 
 test("open a practice account, buy and sell Guinness at the best price", async ({ page }) => {
   await page.goto("#/market");
-  const join = page.getByRole("button", { name: "Start with £100 of Pint Credits" });
-  await expect(join.or(page.getByText(/Cash £/))).toBeVisible();
+  const join = page.getByRole("button", { name: "Start with 100 Pint Credits (PC)" });
+  await expect(join.or(page.getByText(/Cash PC /))).toBeVisible();
   if (await join.isVisible()) await join.click();
   await expect(page.getByText("YOUR PRACTICE ACCOUNT")).toBeVisible();
 
@@ -20,7 +20,7 @@ test("open a practice account, buy and sell Guinness at the best price", async (
   await page.getByRole("button", { name: "One more" }).click();
   await page.getByRole("button", { name: "Buy 2 at best price" }).click();
   await expect(page.getByRole("status")).toHaveText("Bought Guinness at the best price ✓");
-  await expect(holds).toContainText(/2 at avg £\d+\.\d\d/);
+  await expect(holds).toContainText(/2 at avg PC \d+\.\d\d/);
 
   await page.getByRole("group", { name: "Buy or sell" }).getByRole("button", { name: "Sell", exact: true }).click();
   await page.getByRole("button", { name: "One fewer" }).click();
@@ -34,12 +34,12 @@ test("a waiting order at my price, then cancel it", async ({ page }) => {
   await page.goto("#/market/drink/Guinness");
   await page.getByRole("group", { name: "Buy or sell" }).getByRole("button", { name: "Sell", exact: true }).click();
   await page.getByRole("group", { name: "Price" }).getByRole("button", { name: "My price" }).click();
-  await page.getByLabel("Sell at least (£)").fill("19.00");
-  await page.getByRole("button", { name: "Place order: sell 1 at £19.00" }).click();
-  await expect(page.getByRole("status")).toHaveText("Your order is waiting in the book at £19.00.");
+  await page.getByLabel("Sell at least (PC)").fill("19.00");
+  await page.getByRole("button", { name: "Place order: sell 1 at PC 19.00" }).click();
+  await expect(page.getByRole("status")).toHaveText("Your order is waiting in the book at PC 19.00.");
 
   const waiting = page.locator("section", { has: page.getByRole("heading", { name: "Your waiting orders" }) });
-  await expect(waiting).toContainText("£19.00");
+  await expect(waiting).toContainText("PC 19.00");
   await waiting.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("heading", { name: "Your waiting orders" })).toHaveCount(0);
 });

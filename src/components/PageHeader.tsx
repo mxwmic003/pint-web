@@ -2,11 +2,11 @@ import { Link } from "react-router";
 import { BackIcon } from "./Icons";
 
 /** A page title like the app's navigation bar, with an optional back link */
-export function PageHeader({ title, back, backLabel = "Back" }: { title: string; back?: string; backLabel?: string }) {
+export function PageHeader({ title, back, backLabel = "Back", action }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode }) {
   return (
     <header className="pagehead">
       {back && <Link to={back} className="back"><BackIcon />{backLabel}</Link>}
-      <h1>{title}</h1>
+      {action ? <div className="row-between"><h1>{title}</h1>{action}</div> : <h1>{title}</h1>}
     </header>
   );
 }

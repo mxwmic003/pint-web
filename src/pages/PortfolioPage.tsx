@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { PracticeTag } from "../components/PracticeTag";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAttribution, fetchMyTrades, fetchPerformance, fetchSimAccount, STARTING_CREDITS } from "../lib/sim";
-import { gbp, percentText } from "../lib/format";
+import { percentText, pc } from "../lib/format";
 import { useAuth } from "../lib/auth";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { PerformanceChart } from "../components/charts/PerformanceChart";
@@ -10,7 +11,7 @@ import { RingChart } from "../components/charts/RingChart";
 import { profitSlices, ringSlices } from "../lib/portfolio";
 
 const RANGES = [{ label: "1D", value: 1 }, { label: "1W", value: 7 }, { label: "1M", value: 30 }, { label: "All", value: 3650 }];
-const money = (v: number) => `${v >= 0 ? "+" : "−"}${gbp(Math.abs(v))}`;
+const money = (v: number) => `${v >= 0 ? "+" : "−"}${pc(Math.abs(v))}`;
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 // Your practice portfolio, analysed like a real fund (the app's PortfolioView)
@@ -67,9 +68,10 @@ export function PortfolioPage() {
   return (
     <div className="stack">
       <PageHeader title="Portfolio" back="/market" backLabel="Market" />
+      <PracticeTag />
       <section className="hero">
         <div className="label">TOTAL VALUE</div>
-        <div className="hero-number"><span>{gbp(total)}</span></div>
+        <div className="hero-number"><span>{pc(total)}</span></div>
         <div className="metrics">
           {metric("All time", allTime)}
           {rangeReturn != null && metric(`This ${label}`, rangeReturn)}
@@ -99,7 +101,7 @@ export function PortfolioPage() {
             onPick={ringType ? undefined : setRingType}
             detail={ringType ? (d) => (
               <span className="row-between small" data-testid="allocation-drink">
-                <span className="mono muted">{gbp(d.value)}</span>
+                <span className="mono muted">{pc(d.value)}</span>
                 <span className={`mono strong ${d.contribution >= 0 ? "down" : "up"}`}>{money(d.contribution)}</span>
               </span>
             ) : undefined} />
@@ -118,7 +120,7 @@ export function PortfolioPage() {
                     <span><span className="dot9" style={{ background: b.colour, opacity: b.opacity }} /><strong>{b.name}</strong>{!profitType && <span className="muted small"> {b.drinks} {b.drinks === 1 ? "drink" : "drinks"}</span>}</span>
                     <span><span className={`mono strong ${b.contribution >= 0 ? "down" : "up"}`}>{money(b.contribution)}</span>{!profitType && <span className="muted small"> ›</span>}</span>
                   </span>
-                  {profitType && <span className="muted small block">Worth {gbp(b.value)} now</span>}
+                  {profitType && <span className="muted small block">Worth {pc(b.value)} now</span>}
                   <span className="bar-track"><span className={`bar-fill ${b.contribution >= 0 ? "down-bg" : "up-bg"}`} style={{ width: `max(6px, ${(Math.abs(b.contribution) / biggest) * 100}%)` }} /></span>
                 </>
               );
@@ -138,7 +140,7 @@ export function PortfolioPage() {
             <div key={i} className="row compact">
               <span className="grow">
                 <span className="strong">{t.side === "buy" ? "Bought" : "Sold"} {t.quantity} {t.drink_name}</span>
-                <span className="muted small block">{gbp(t.price)} each · {when.format(new Date(t.traded_at))}</span>
+                <span className="muted small block">{pc(t.price)} each · {when.format(new Date(t.traded_at))}</span>
               </span>
               {t.realised != null && <span className={`mono strong ${t.realised >= 0 ? "down" : "up"}`}>{money(t.realised)}</span>}
             </div>

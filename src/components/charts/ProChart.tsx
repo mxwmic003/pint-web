@@ -5,7 +5,7 @@ import {
 } from "lightweight-charts";
 import { CANDLE_INTERVALS, fetchCandles, type Candle } from "../../lib/sim";
 import { bollinger, rsi, sma } from "../../lib/indicators";
-import { gbp } from "../../lib/format";
+import { pc } from "../../lib/format";
 import { useStored } from "../../lib/stored";
 import { Segmented } from "../PageHeader";
 import { POUNDS, timeLabel, toTime, useChart } from "./useChart";
@@ -97,10 +97,10 @@ export function ProChart({ drinkName }: { drinkName: string }) {
   const i = hover != null && hover >= 0 && hover < candles.length ? hover : candles.length - 1;
   const c = candles[i];
   const detail = c ? [
-    timeLabel(toTime(c.at)), `O ${gbp(c.open)}`, `H ${gbp(c.high)}`, `L ${gbp(c.low)}`, `C ${gbp(c.close)}`,
+    timeLabel(toTime(c.at)), `O ${pc(c.open)}`, `H ${pc(c.high)}`, `L ${pc(c.low)}`, `C ${pc(c.close)}`,
     `Vol ${c.volume}${c.people_volume > 0 ? ` (people ${c.people_volume})` : ""}`,
-    ...(showMA && maths.ma20[i] != null ? [`MA20 ${gbp(maths.ma20[i]!)}`] : []),
-    ...(showMA && maths.ma50[i] != null ? [`MA50 ${gbp(maths.ma50[i]!)}`] : []),
+    ...(showMA && maths.ma20[i] != null ? [`MA20 ${pc(maths.ma20[i]!)}`] : []),
+    ...(showMA && maths.ma50[i] != null ? [`MA50 ${pc(maths.ma50[i]!)}`] : []),
     ...(maths.rsi[i] != null ? [`RSI ${Math.round(maths.rsi[i]!)}`] : []),
   ].join(" · ") : "";
 

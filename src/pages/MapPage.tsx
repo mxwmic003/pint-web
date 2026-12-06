@@ -1,3 +1,4 @@
+import { ExplorePill } from "../components/ExplorePill";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -179,7 +180,8 @@ export function MapPage() {
   const credit = city.weather_source ? WEATHER_CREDIT[city.weather_source] : undefined;
   return (
     <div className="map-page">
-      <h1 className="visually-hidden">Map</h1>
+      <h1 className="visually-hidden">Explore: map</h1>
+      <ExplorePill showing="map" />
       <div ref={box} className="map" role="region" aria-label={`Map of ${city.name} pubs`} />
       {failed && <p className="notice map-note">This browser can't draw the map (WebGL is off). The Prices tab has every pub.</p>}
       <div className="map-controls">

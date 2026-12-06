@@ -16,12 +16,12 @@ export function MyRatingsPage() {
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ["my_ratings", session?.user.id], queryFn: fetchMyRatings, enabled: !!session });
   const [message, setMessage] = useState<string | null>(null);
-  if (!ready) return <PageHeader title="My ratings" back="/account" backLabel="Account" />;
-  if (!session) return <div className="stack"><PageHeader title="My ratings" back="/account" backLabel="Account" /><section className="card empty"><h2>Sign in to see your ratings</h2><Link className="button primary" to="/account">Sign in</Link></section></div>;
+  if (!ready) return <PageHeader title="My ratings" back="/account" backLabel="Me" />;
+  if (!session) return <div className="stack"><PageHeader title="My ratings" back="/account" backLabel="Me" /><section className="card empty"><h2>Sign in to see your ratings</h2><Link className="button primary" to="/account">Sign in</Link></section></div>;
   const rows = list.data ?? [];
   return (
     <div className="stack">
-      <PageHeader title="My ratings" back="/account" backLabel="Account" />
+      <PageHeader title="My ratings" back="/account" backLabel="Me" />
       {list.isFetched && rows.length === 0 && <p className="muted">You haven't rated anything yet. Open a pub you've been to and tap Rate.</p>}
       <section className="card">
         <ul className="rows">
@@ -84,7 +84,7 @@ export function BestRatedPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Best rated" back="/prices" backLabel="Prices" />
+      <PageHeader title="Best rated" back="/explore" backLabel="Explore" />
       <Card title="What">
         <div className="chips wrap">
           <button className={`chip ${drink == null ? "on" : ""}`} aria-pressed={drink == null} onClick={() => setDrink(null)}>Pubs</button>

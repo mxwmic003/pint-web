@@ -62,11 +62,11 @@ export function DeleteAccountPage() {
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (!ready) return <PageHeader title="Delete my account" back="/account" backLabel="Account" />;
+  if (!ready) return <PageHeader title="Delete my account" back="/account/settings" backLabel="Settings" />;
   if (!session) {
     return (
       <div className="stack">
-        <PageHeader title="Delete my account" back="/account" backLabel="Account" />
+        <PageHeader title="Delete my account" back="/account/settings" backLabel="Settings" />
         <section className="card empty"><h2>Sign in first</h2><Link className="button primary" to="/account">Sign in</Link></section>
       </div>
     );
@@ -97,7 +97,7 @@ export function DeleteAccountPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Delete my account" back="/account" backLabel="Account" />
+      <PageHeader title="Delete my account" back="/account/settings" backLabel="Settings" />
       <section className="card">
         <h2>What's deleted</h2>
         <ul className="ticks small">

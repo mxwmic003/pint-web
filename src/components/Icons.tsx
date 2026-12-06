@@ -5,6 +5,9 @@ const common = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stro
 export const PricesIcon = () => (
   <svg {...common}><circle cx="12" cy="12" r="9.2" /><path d="M14.6 8.4a2.6 2.6 0 0 0-4.6 1.7v5.6M8.6 12.6h4.6M8.4 15.8h7.2" /></svg>
 );
+export const HomeIcon = () => (
+  <svg {...common}><path d="M3.5 11 12 4l8.5 7" /><path d="M5.8 9.4V20h4.4v-5.6h3.6V20h4.4V9.4" /></svg>
+);
 export const MarketIcon = () => (
   <svg {...common}><path d="M3.5 3.5v17h17" /><path d="M6.5 16l4-4.5 3 2.5 5.5-6.5" /><path d="M15.5 7.5h3.5V11" /></svg>
 );

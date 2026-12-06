@@ -31,8 +31,8 @@ export function PubPage() {
   const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
 
-  if (pub.isPending) return <><PageHeader title="Pub" back="/prices" backLabel="Prices" /><p className="muted">Loading…</p></>;
-  if (!pub.data) return <><PageHeader title="Pub not found" back="/prices" backLabel="Prices" /><p className="muted">That pub isn't on Pint Trader.</p></>;
+  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><p className="muted">Loading…</p></>;
+  if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
   const p = pub.data;
   const pint = featured(p);
   const activeDeals = (deals.data ?? []).filter((d) => d.active);
@@ -43,7 +43,7 @@ export function PubPage() {
 
   return (
     <div className="stack">
-      <PageHeader title={p.name} back="/prices" backLabel="Prices" />
+      <PageHeader title={p.name} back="/explore" backLabel="Explore" />
       <section className="card row-between">
         <span className="muted small">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}</span>
         <a className="strong small" href={directions} target="_blank" rel="noreferrer">Directions</a>
@@ -285,7 +285,7 @@ function WhatsHere({ pub }: { pub: Pub }) {
       {asked < 2 && question && (
         <Card title="Help other drinkers">
           <p className="strong">{featureIcon(question.key)} {question.question}</p>
-          {!session ? <p className="muted small">Sign in on the Account tab to help other drinkers.</p>
+          {!session ? <p className="muted small">Sign in on the Me tab to help other drinkers.</p>
             : question.kind === "rating" ? (
               <>
                 <div className="score-buttons">

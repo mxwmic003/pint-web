@@ -2,7 +2,7 @@
 :root {
   color-scheme: light;
   --background: #F4EDE1; --card: #FFFDF8; --line: #E2D7C4; --text: #14261E; --muted: #5E665F;
-  --down: #1E7A4A; --up: #B3372F; --accent: #8A6A1F;
+  --down: #1E7A4A; --up: #B3372F; --accent: #8A6A1F; --practice: #5B4BB7;
   --hero: #1E4A37; --hero-text: #F4EDE1; --hero-muted: #CFE0D6; --hero-accent: #C9A54A; --hero-good: #8EE0B1;
   --button: #1E4A37; --button-text: #F4EDE1; --tabbar: rgb(255 253 248 / .92); --seg-on: #FFFFFF;
   --serif: ui-serif, "New York", Georgia, "Times New Roman", serif;
@@ -17,7 +17,7 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --background: #0A0B0D; --card: #14161A; --line: #23262C; --text: #F4F5F6; --muted: #9AA1AB;
-    --down: #2FD07A; --up: #FF6166; --accent: #C9A54A;
+    --down: #2FD07A; --up: #FF6166; --accent: #C9A54A; --practice: #A597FF;
     --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
     --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
     --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
@@ -27,7 +27,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --background: #0A0B0D; --card: #14161A; --line: #23262C; --text: #F4F5F6; --muted: #9AA1AB;
-  --down: #2FD07A; --up: #FF6166; --accent: #C9A54A;
+  --down: #2FD07A; --up: #FF6166; --accent: #C9A54A; --practice: #A597FF;
   --hero: #102A1C; --hero-text: #F4F5F6; --hero-muted: #B5C2BA; --hero-accent: #C9A54A; --hero-good: #2FD07A;
   --button: #2FD07A; --button-text: #0A0B0D; --tabbar: rgb(20 22 26 / .92); --seg-on: #3A3F47;
   --c1: #0A84FF; --c2: #30D158; --c3: #FF9F0A; --c4: #BF5AF2; --c5: #FF453A; --c6: #40C8E0; --c7: #FFD60A; --c8: #AC8E68;
@@ -310,3 +310,17 @@ body.sheet-open { overflow: hidden; }
 .faded { opacity: .55; }
 .map-me { width: 16px; height: 16px; border-radius: 50%; background: #007AFF; border: 3px solid #fff; box-shadow: 0 0 0 6px rgb(0 122 255 / .25); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* Practice money: its own colour and tag, so Pint Credits never look like real money (the app's PracticeTag, 2 Dec) */
+.practice-tag { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  color: var(--practice); border: 1.2px solid var(--practice); border-radius: 999px; padding: 3px 8px; }
+
+/* Explore: the List / Map switch floating above the tab bar (remembered on this device) */
+.explore-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 30; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 15px;
+  background: var(--button, var(--accent)); color: var(--button-text, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+
+/* Me: the Settings gear in the header */
+.gear { font-size: 22px; text-decoration: none; padding: 4px 8px; }
+.near-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.near-actions > * { flex: 1; text-align: center; }

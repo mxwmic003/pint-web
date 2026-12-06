@@ -5,11 +5,16 @@ export function gbp(value: number): string {
   return `£${value.toFixed(2)}`;
 }
 
-/** "+2.4%", "−1.0%", "0.0%" (a real minus sign, like the app) */
+/** Practice money: "PC 6.40" (Pint Credits, never real money; the app's pc(), 2 Dec). Real pub prices stay gbp(). */
+export function pc(value: number): string {
+  return `PC ${value.toFixed(2)}`;
+}
+
+/** "▲ 2.4%", "▼ 1.0%", "0.0%": the arrow says which way, so it reads without colour (colour-blind safe, like the app) */
 export function percentText(value: number, digits = 1): string {
   const rounded = Number(value.toFixed(digits));
   if (rounded === 0) return `${(0).toFixed(digits)}%`;
-  return `${rounded > 0 ? "+" : "−"}${Math.abs(rounded).toFixed(digits)}%`;
+  return `${rounded > 0 ? "▲" : "▼"} ${Math.abs(rounded).toFixed(digits)}%`;
 }
 
 /** Price change since the open, as a percentage (0 when there's no opening price) */

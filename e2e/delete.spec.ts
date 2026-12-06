@@ -18,6 +18,7 @@ test("Delete my account: blocked by a paid pint, then confirmed twice and gone",
         where u.email = :'email' and p.name = 'The Lamplighter (test)' returning id`, { email: accounts.DELETE.email },
     ).split("\n")[0];
 
+    await page.getByRole("link", { name: "Settings" }).click(); // Me > Settings (the gear)
     await page.getByRole("link", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "What's deleted" })).toBeVisible();
     await expect(page.getByText("What's kept, anonymously")).toBeVisible();

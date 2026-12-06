@@ -1,0 +1,111 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../lib/auth";
+import { useCity } from "../lib/city";
+import { fetchPubsIn, metres, type Pub } from "../lib/pubs";
+import { useMyLocation } from "../lib/pubHooks";
+import { fetchHereRadius, HERE_METRES, ratingsHere } from "../lib/ratings";
+import { serverMessage } from "../lib/sim";
+import { Card, PageHeader } from "../components/PageHeader";
+import { IndexCard } from "./PricesPage";
+import { useFriendsMe } from "./FriendsPage";
+
+// Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
+// "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
+export function HomePage() {
+  const { city } = useCity();
+  const me = useMyLocation();
+  const centre = me.at ?? { lat: city.centre_lat, lng: city.centre_lng };
+  const box = { minLat: centre.lat - 0.02, maxLat: centre.lat + 0.02, minLng: centre.lng - 0.03, maxLng: centre.lng + 0.03 };
+  const loaded = useQuery({ queryKey: ["pubs-in", box], queryFn: () => fetchPubsIn(box), refetchInterval: 60_000 });
+  const radius = useQuery({ queryKey: ["im_here_radius_m"], queryFn: fetchHereRadius, staleTime: 10 * 60_000 });
+
+  const nearby = useMemo(() => {
+    const pubs = loaded.data ?? [];
+    return me.at ? pubs.filter((p) => metres(me.at!.lat, me.at!.lng, p.latitude, p.longitude) < 2000) : pubs;
+  }, [loaded.data, me.at]);
+
+  // The closest pub we know about (worked out here; the location is never sent)
+  const nearest = useMemo(() => {
+    if (!me.at) return null;
+    let best: { pub: Pub; metres: number } | null = null;
+    for (const p of loaded.data ?? []) {
+      const m = metres(me.at.lat, me.at.lng, p.latitude, p.longitude);
+      if (!best || m < best.metres) best = { pub: p, metres: m };
+    }
+    return best;
+  }, [loaded.data, me.at]);
+  const r = radius.data ?? HERE_METRES;
+
+  return (
+    <div className="stack">
+      <PageHeader title="Pint Trader" />
+      <IndexCard pubs={nearby} nearMe={!!me.at} />
+
+      {nearest ? (
+        <section aria-label={nearest.metres <= r ? "You're at" : "Nearest pub"}>
+          <h2 className="label-accent">{nearest.metres <= r ? "You're at" : "Nearest pub"}</h2>
+          <NearYouCard pub={nearest.pub} metres={nearest.metres} radius={r} />
+        </section>
+      ) : (
+        <Card>
+          <button type="button" className="secondary" onClick={me.ask} disabled={me.asking}>
+            {me.asking ? "Finding you…" : "📍 Find the pub I'm at"}
+          </button>
+          <p className="muted small">{me.problem ?? (me.at && loaded.isSuccess ? "No pubs near you on Pint Trader yet." : "Your location stays in this browser: it's only used to find the nearest pub.")}</p>
+        </Card>
+      )}
+
+      <Card>
+        <Link className="link-row row-between" to="/prices/best"><span className="strong">⭐ Best rated</span><span className="muted">›</span></Link>
+        <p className="muted small">The best pints and pubs near you, rated by people who've been.</p>
+      </Card>
+      <Link to="/market/stats" className="banner">
+        <span aria-hidden="true">📈</span>
+        <span className="grow"><strong>Pint Stats</strong><span className="muted small one-line">Prices, indices, areas and the practice market, to share</span></span>
+        <span className="muted" aria-hidden="true">›</span>
+      </Link>
+    </div>
+  );
+}
+
+/** The pub you're at (or the nearest one): "I'm here", "Check in" and "Rate" one tap away (the app's NearYouCard) */
+function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; radius: number }) {
+  const { session } = useAuth();
+  const friends = useFriendsMe();
+  const qc = useQueryClient();
+  const [message, setMessage] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const isHere = m <= radius;
+
+  // The same as the pub page's "I'm here": the browser checked the distance; only "I'm at this pub" is sent
+  async function imHere() {
+    if (!session) { setMessage('Sign in (Me) to use "I\'m here".'); return; }
+    setChecking(true);
+    setMessage(null);
+    try {
+      qc.setQueryData(["ratings_status", pub.id, session.user.id], await ratingsHere(pub.id));
+      setMessage("Done: you can rate pints here for the next 48 hours.");
+    } catch (e) {
+      setMessage(serverMessage(e));
+    } finally { setChecking(false); }
+  }
+
+  return (
+    <section className="card" data-testid="home-near-pub">
+      <Link to={`/prices/pub/${pub.id}`} className="link-row">
+        <strong className="block">{pub.name}</strong>
+        <span className="muted small block">{isHere ? pub.address ?? pub.area ?? "" : `${Math.round(m)} m away${pub.address ? ` · ${pub.address}` : ""}`}</span>
+      </Link>
+      {isHere && (
+        <div className="near-actions">
+          <button type="button" className="secondary small" data-testid="home-im-here" onClick={imHere} disabled={checking}>{checking ? "Checking…" : "📍 I'm here"}</button>
+          {session && friends.data?.set_up && <Link className="button secondary-button small" data-testid="home-check-in" to={`/friends/check-in/${pub.id}`}>Check in</Link>}
+          <Link className="button secondary-button small" data-testid="home-rate" to={`/prices/pub/${pub.id}`}>⭐ Rate</Link>
+        </div>
+      )}
+      {message && <p className="muted small" role="status">{message}</p>}
+    </section>
+  );
+}

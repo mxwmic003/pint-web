@@ -7,12 +7,13 @@ import { applyFilters, matchPub, setFilters, useFilters } from "../lib/filters";
 import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { PubRow } from "../components/PubRow";
+import { ExplorePill } from "../components/ExplorePill";
 import { ActiveFilterBar, FilterButton, FilterSheet } from "../components/FilterSheet";
 
 type Sort = "nearest" | "cheapest" | "nearby";
 const SORTS: { label: string; value: Sort }[] = [{ label: "Nearest", value: "nearest" }, { label: "Cheapest", value: "cheapest" }, { label: "Best Nearby", value: "nearby" }];
 
-// The Prices tab (the app's ContentView list): pubs near you (or the city centre), sorted, filtered, searchable
+// Explore's list (the old Prices tab; the app's ContentView list): pubs near you (or the city centre), sorted, filtered, searchable
 export function PricesPage() {
   const { city } = useCity();
   const me = useMyLocation();
@@ -56,7 +57,7 @@ export function PricesPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Prices" />
+      <PageHeader title="Explore" />
       {!searching && <IndexCard pubs={nearby} nearMe={!!me.at} />}
 
       <input type="search" className="search" placeholder="Search pubs by name" aria-label="Search pubs by name" value={search}
@@ -103,6 +104,7 @@ export function PricesPage() {
         </>
       )}
 
+      <ExplorePill showing="list" />
       <FilterSheet open={sheet} onClose={() => setSheet(false)} count={sorted.length} features={featureList} pins={inputs.pins}
         sunReason={inputs.sunReason} city={city} />
     </div>
@@ -110,7 +112,7 @@ export function PricesPage() {
 }
 
 /** The app's MarketHeader: the average featured pint around you, deals live, and the best deal right now */
-function IndexCard({ pubs, nearMe }: { pubs: Pub[]; nearMe: boolean }) {
+export function IndexCard({ pubs, nearMe }: { pubs: Pub[]; nearMe: boolean }) {
   const { city } = useCity();
   const priced = pubs.filter((p) => featured(p));
   if (!priced.length) return null;

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ColorType, createChart, CrosshairMode, type IChartApi, type Time } from "lightweight-charts";
-import { gbp } from "../../lib/format";
+import { pc } from "../../lib/format";
 
 /** Price axes in pounds (only on price series: volume and RSI keep plain numbers) */
-export const POUNDS = { type: "custom" as const, formatter: (p: number) => gbp(p), minMove: 0.01 };
+export const POUNDS = { type: "custom" as const, formatter: (p: number) => pc(p), minMove: 0.01 };
 import { useColours } from "../../lib/theme";
 
 // One Lightweight Charts chart in a div, styled with the app's colours, times in London time.

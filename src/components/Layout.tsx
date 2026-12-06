@@ -2,15 +2,15 @@ import { NavLink, Outlet, useLocation } from "react-router";
 import { useEffect } from "react";
 import { useAuth } from "../lib/auth";
 import { InstallHint } from "./InstallHint";
-import { AccountIcon, MapIcon, MarketIcon, PricesIcon, WalletIcon } from "./Icons";
+import { AccountIcon, HomeIcon, MapIcon, MarketIcon, WalletIcon } from "./Icons";
 
-// The app's tab bar: Prices, Market, Map, Wallet, Account (the Wallet is read-only on the web)
+// The app's tab bar (2 Dec): Home, Explore (the pub list and the Map), Market, Wallet, Me (the Wallet is read-only here)
 const TABS = [
-  { to: "/prices", label: "Prices", Icon: PricesIcon },
-  { to: "/market", label: "Market", Icon: MarketIcon },
-  { to: "/map", label: "Map", Icon: MapIcon },
-  { to: "/wallet", label: "Wallet", Icon: WalletIcon },
-  { to: "/account", label: "Account", Icon: AccountIcon },
+  { to: "/home", label: "Home", Icon: HomeIcon, also: [] as string[] },
+  { to: "/explore", label: "Explore", Icon: MapIcon, also: ["/prices", "/map"] },
+  { to: "/market", label: "Market", Icon: MarketIcon, also: [] },
+  { to: "/wallet", label: "Wallet", Icon: WalletIcon, also: [] },
+  { to: "/account", label: "Me", Icon: AccountIcon, also: ["/friends", "/admin"] },
 ];
 
 export function Layout() {
@@ -22,7 +22,7 @@ export function Layout() {
     <div className="page">
       <InstallHint />
       {linkProblem && (
-        <p className="notice">Your email is confirmed. That link was opened in a different browser, so please sign in on the Account tab.</p>
+        <p className="notice">Your email is confirmed. That link was opened in a different browser, so please sign in on the Me tab.</p>
       )}
       <main>
         <Outlet />
@@ -32,8 +32,8 @@ export function Layout() {
         <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors.</p>
       </footer>
       <nav className="tabbar" aria-label="Main">
-        {TABS.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "tab on" : "tab")}>
+        {TABS.map(({ to, label, Icon, also }) => (
+          <NavLink key={to} to={to} className={({ isActive }) => (isActive || also.some((a) => pathname.startsWith(a)) ? "tab on" : "tab")}>
             <Icon />
             <span>{label}</span>
           </NavLink>

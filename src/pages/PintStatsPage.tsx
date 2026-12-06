@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { money, useCity, type City } from "../lib/city";
+import { pc } from "../lib/format";
+import { PracticeTag } from "../components/PracticeTag";
 import {
   changeClass, fetchPintStats, fetchStatsLeaderboard, pubsText, signedPercent, valueText,
   type AreaStat, type IndexSeries, type PintStat, type PintStats, type PriceSpread, type PriceSummary, type ShareCardContent,
@@ -265,13 +267,14 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
   const change = v && v.pints_before > 0 ? ((v.pints - v.pints_before) / v.pints_before) * 100 : null;
   return (
     <>
+      <PracticeTag />
       <section className="hero" aria-label="Pints traded in 24 hours">
         <div className="row-between"><div className="label">PINTS TRADED · 24 HOURS</div>
           <ShareButton content={{ kicker: "PINTS TRADED IN 24 HOURS", headline: (v?.pints ?? 0).toLocaleString("en-GB"),
             caption: "Drinks traded like stocks on Pint Trader's practice market", basedOn: `Based on ${(v?.traders ?? 0).toLocaleString("en-GB")} traders`, isPractice: true }} /></div>
         <div className="hero-number"><span>{(v?.pints ?? 0).toLocaleString("en-GB")}</span>
           {change != null && <small className={change >= 0 ? "hero-good" : "hero-bad"}>{signedPercent(change, 0)} on the day before</small>}</div>
-        <p className="hero-muted small">{money(v?.value ?? 0, city)} of Pint Credits · {(v?.trades ?? 0).toLocaleString("en-GB")} trades</p>
+        <p className="hero-muted small">{pc(v?.value ?? 0)} traded · {(v?.trades ?? 0).toLocaleString("en-GB")} trades</p>
         <div className="histogram hero-hist" role="img" aria-label="Pints traded each hour">
           {hourly.map((h) => <span key={h.hour} style={{ height: `${(h.pints / maxH) * 100}%` }} />)}
         </div>
@@ -280,11 +283,11 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
 
       <StatCard title="Biggest movers" subtitle="Practice prices now vs 24 hours ago" basedOn={`${movers.length} drinks on the practice market`}
         share={movers[0] ? { kicker: "BIGGEST MOVER TODAY", headline: signedPercent(movers[0].change_pct),
-          caption: `${movers[0].drink}: ${money(movers[0].before, city)} → ${money(movers[0].price, city)} in 24 hours`,
+          caption: `${movers[0].drink}: ${pc(movers[0].before)} → ${pc(movers[0].price)} in 24 hours`,
           rows: movers.slice(1, 6).map((m) => [m.drink, signedPercent(m.change_pct)]), basedOn: `${movers.length} drinks on the practice market`, isPractice: true } : null}>
         <ul className="rows">{movers.slice(0, 10).map((m) => (
           <li key={m.drink}><Link className="link-row row compact" to={`/market/drink/${encodeURIComponent(m.drink)}`}>
-            <span className="grow strong">{m.drink}</span><span className="muted small mono">{money(m.before, city)} → {money(m.price, city)}</span>
+            <span className="grow strong">{m.drink}</span><span className="muted small mono">{pc(m.before)} → {pc(m.price)}</span>
             <span className={`mono strong ${changeClass(m.change_pct)}`}>{signedPercent(m.change_pct)}</span></Link></li>
         ))}</ul>
         <p className="muted tiny">Red = dearer, green = cheaper, like the rest of the app.</p>
@@ -314,21 +317,21 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
         )}
       </StatCard>
 
-      <StatCard title="Leaderboard" subtitle="Everyone started with £100 of Pint Credits. Names only for traders who chose to show them."
+      <StatCard title="Leaderboard" subtitle="Everyone started with 100 Pint Credits (PC). Names only for traders who chose to show them."
         basedOn="Traders with at least one trade · live"
         share={me ? { kicker: "PRACTICE LEADERBOARD", headline: `#${me.rank}`, caption: "My place on Pint Trader's practice market",
-          rows: [["Total", money(me.total, city)], ["Gain", signedPercent(me.gain_pct)], ["Trades", String(me.trades)]], basedOn: `Out of ${leaders.length}+ traders`, isPractice: true } : null}>
+          rows: [["Total", pc(me.total)], ["Gain", signedPercent(me.gain_pct)], ["Trades", String(me.trades)]], basedOn: `Out of ${leaders.length}+ traders`, isPractice: true } : null}>
         {leaders.length === 0 ? <p className="muted small">Nobody has traded yet. Make a practice trade to appear here.</p> : (
           <ol className="bars-list">{leaders.map((l) => (
             <li key={l.rank} className={l.is_me ? "me" : ""}><span className="mono accent">{l.rank}</span>
               <span className="grow strong small">{l.display_name}{l.is_me ? " (you)" : ""}</span>
-              <span className="muted small">{money(l.total, city)}</span><span className={`mono small ${changeClass(-l.gain_pct)}`}>{signedPercent(l.gain_pct)}</span></li>
+              <span className="muted small">{pc(l.total)}</span><span className={`mono small ${changeClass(-l.gain_pct)}`}>{signedPercent(l.gain_pct)}</span></li>
           ))}</ol>
         )}
       </StatCard>
 
       {session && (
-        <StatCard title="Your leaderboard name" subtitle="Off by default. Also in the Account tab."><LeaderboardNameControl /></StatCard>
+        <StatCard title="Your leaderboard name" subtitle="Off by default. Also in Me > Settings."><LeaderboardNameControl /></StatCard>
       )}
     </>
   );

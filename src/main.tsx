@@ -9,7 +9,9 @@ import { applyAppearance, loadAppearance } from "./lib/theme";
 import { Layout } from "./components/Layout";
 import { MarketPage } from "./pages/MarketPage";
 import { NewsPage, StoryPage } from "./pages/NewsPage";
-import { AccountPage } from "./pages/AccountPage";
+import { AccountPage, SettingsPage } from "./pages/AccountPage";
+import { HomePage } from "./pages/HomePage";
+import { ExploreStart } from "./components/ExplorePill";
 import { WalletPage } from "./pages/WalletPage";
 import { PricesPage } from "./pages/PricesPage";
 import { PubPage } from "./pages/PubPage";
@@ -29,7 +31,9 @@ const router = createHashRouter([
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/market" replace /> },
+      { index: true, element: <Navigate to="/home" replace /> },
+      { path: "home", element: <HomePage /> },
+      { path: "explore", element: <ExploreStart /> },
       { path: "prices", element: <PricesPage /> },
       { path: "prices/pub/:id", element: <PubPage /> },
       // The map library is big, so the Map loads on demand
@@ -44,6 +48,7 @@ const router = createHashRouter([
       { path: "wallet", element: <WalletPage /> },
       { path: "wallet/:id", lazy: () => import("./pages/VoucherPage").then((m) => ({ Component: m.VoucherPage })) },
       { path: "account", element: <AccountPage /> },
+      { path: "account/settings", element: <SettingsPage /> },
       { path: "account/pubs/:id", element: <OwnerPage /> },
       // Only once their SQL is run on live (config.ts LIVE_SQL)
       ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),

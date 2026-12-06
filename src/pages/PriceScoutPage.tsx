@@ -17,11 +17,11 @@ export function PriceScoutPage() {
   const rows = useQuery({ queryKey: ["my_reward_history", uid], queryFn: () => fetchRewardHistory(), enabled: !!session });
   const credit = useQuery({ queryKey: ["my_reward_credit", uid], queryFn: fetchRewardCredit, enabled: !!session && LIVE_SQL.rewardCredit });
 
-  if (!ready) return <PageHeader title="Price Scout" back="/account" backLabel="Account" />;
+  if (!ready) return <PageHeader title="Price Scout" back="/account" backLabel="Me" />;
   if (!session) {
     return (
       <div className="stack">
-        <PageHeader title="Price Scout" back="/account" backLabel="Account" />
+        <PageHeader title="Price Scout" back="/account" backLabel="Me" />
         <section className="card empty"><h2>Sign in to see your points</h2><Link className="button primary" to="/account">Sign in</Link></section>
       </div>
     );
@@ -31,7 +31,7 @@ export function PriceScoutPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Price Scout" back="/account" backLabel="Account" />
+      <PageHeader title="Price Scout" back="/account" backLabel="Me" />
       {m ? (
         <section className="hero">
           <h2 className="hero-title" data-testid="scout-level">{m.level_name}</h2>

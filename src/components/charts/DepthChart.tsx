@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchOrderBook, type BookLevel } from "../../lib/sim";
-import { gbp } from "../../lib/format";
+import { pc } from "../../lib/format";
 
 /** Bids from the best price down, asks from the best price up, each adding up as it goes (same as the app) */
 export function depthSteps(levels: BookLevel[]) {
@@ -50,7 +50,7 @@ export function DepthChart({ instrument }: { instrument: number }) {
         {[0.5, 1].map((f) => <line key={f} x1="0" x2={W - padR} y1={y(maxQ * f)} y2={y(maxQ * f)} className="gridline" />)}
         <path d={path(bidSteps, x(minP))} className="depth-bid" />
         <path d={path(askSteps, x(maxP))} className="depth-ask" />
-        {ticks.map((p, i) => <text key={i} x={x(p)} y={H - 4} textAnchor="middle" className="axis">{gbp(p)}</text>)}
+        {ticks.map((p, i) => <text key={i} x={x(p)} y={H - 4} textAnchor="middle" className="axis">{pc(p)}</text>)}
         {[0.5, 1].map((f) => <text key={f} x={W - 2} y={y(maxQ * f) + 4} textAnchor="end" className="axis">{Math.round(maxQ * f)}</text>)}
       </svg>
     );

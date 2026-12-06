@@ -55,7 +55,7 @@ function Gate({ title, back = "/friends", children }: { title: string; back?: st
   }
   if (me.isError) return <div className="stack"><PageHeader title={title} back={back} /><p className="error">Couldn't load Friends. <button className="link" onClick={() => me.refetch()}>Try again</button></p></div>;
   if (!me.data) return <div className="stack"><PageHeader title={title} back={back} /><p className="muted">Loading Friends…</p></div>;
-  if (!me.data.set_up) return <div className="stack"><PageHeader title="Friends" back="/account" backLabel="Account" /><SetUp /></div>;
+  if (!me.data.set_up) return <div className="stack"><PageHeader title="Friends" back="/account" backLabel="Me" /><SetUp /></div>;
   return <>{children(me.data)}</>;
 }
 
@@ -119,7 +119,7 @@ function FriendsHome({ me }: { me: FriendsMe }) {
 
   return (
     <div className="stack">
-      <PageHeader title="Friends" back="/account" backLabel="Account" />
+      <PageHeader title="Friends" back="/account" backLabel="Me" />
       <nav className="link-bar" aria-label="Friends">
         <Link to="/friends/add">＋ Add a friend</Link>
         <Link to="/friends/check-ins">{(me.new_cheers ?? 0) > 0 ? `My check-ins (${me.new_cheers} new cheers)` : "My check-ins"}</Link>

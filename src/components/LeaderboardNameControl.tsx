@@ -59,7 +59,7 @@ export function LeaderboardNameControl() {
         <p className="muted small">Sign in first. Until you choose a name, you show as "Anonymous trader".</p>
       ) : !setting ? (
         <>
-          <p className="muted small">You need a practice account first: it's free and starts with £100 of Pint Credits (not real money).</p>
+          <p className="muted small">You need a practice account first: it's free and starts with 100 Pint Credits (PC, not real money).</p>
           <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start practice trading"}</button>
         </>
       ) : show ? (

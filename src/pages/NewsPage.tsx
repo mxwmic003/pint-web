@@ -18,7 +18,7 @@ function StoryActions({ item, showComments = true }: { item: NewsItem; showComme
   const [note, setNote] = useState<string | null>(null);
 
   async function cheer() {
-    if (!session) { setNote("Sign in on the Account tab to cheer."); return; }
+    if (!session) { setNote("Sign in on the Me tab to cheer."); return; }
     const on = !shown.mine;
     setShown({ cheers: shown.cheers + (on ? 1 : -1), mine: on }); // straight away; the server has the final say
     try {
