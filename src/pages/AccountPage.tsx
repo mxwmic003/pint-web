@@ -59,6 +59,12 @@ export function AccountPage() {
           <p className="muted small">Points for keeping prices right. They count once other visitors confirm them.</p>
         </Card>
       )}
+      {LIVE_SQL.reports && (
+        <Card>
+          <Link className="link-row row-between" to="/account/month" data-testid="account-month"><span className="strong">📅 Your month</span><span className="muted">›</span></Link>
+          <p className="muted small">Pubs explored, money saved and more. Only you can see it.</p>
+        </Card>
+      )}
       {LIVE_SQL.crawls && (
         <Card>
           <Link className="link-row row-between" to="/account/crawls" data-testid="account-crawls"><span className="strong">🍻 Pub crawls</span><span className="muted">›</span></Link>

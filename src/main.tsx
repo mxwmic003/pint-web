@@ -58,6 +58,7 @@ const router = createHashRouter([
       ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),
       ...(LIVE_SQL.rewards ? [{ path: "account/price-scout", lazy: () => import("./pages/PriceScoutPage").then((m) => ({ Component: m.PriceScoutPage })) }] : []),
       { path: "account/ratings", element: <MyRatingsPage /> },
+      ...(LIVE_SQL.reports ? [{ path: "account/month", lazy: () => import("./pages/MyMonthPage").then((m) => ({ Component: m.MyMonthPage })) }] : []),
       ...(LIVE_SQL.crawls ? [
         { path: "account/crawls", lazy: () => import("./pages/CrawlsPage").then((m) => ({ Component: m.CrawlsPage })) },
         { path: "crawl/:code", lazy: () => import("./pages/CrawlsPage").then((m) => ({ Component: m.CrawlPage })) },
