@@ -11,13 +11,13 @@ app exactly; the app chat sends the details as it finishes each one. Day mode (6
 
 ## Next (item 4 of the 5 Dec list: the web part of each app item, as the app chat finishes it)
 
-6. Cape Town city switching (once Cape Town is live in cities()); the app chat's 29a hides non-live cities' pubs from players.
+6. ✓ (nothing for the web until Cape Town is live) Cape Town city switching (once Cape Town is live in cities()); the app chat's 29a hides non-live cities' pubs from players.
 7. Match-day mode.
 8. Pub crawls (and group crawls).
 9. Rounds, IOUs, save my seat.
 10. Reports.
-11. "For you" (personalised Home).
-12. Auctions (practice market first).
+11. ✓ built 7 Dec (branch for-you): "For you" and Ask.
+12. ✓ built 7 Dec (branch auctions): practice auctions.
 
 ## Added 6 Dec (after the current items)
 
@@ -34,6 +34,13 @@ B. Plan only: RECOMMENDATIONS_PLAN.md (checklist rows 141-142), from the credibi
    background assistant (opt-in alerts ranked by the recommender, AI only writes the words, ~3 a day max, quiet hours,
    "Why am I seeing this?", never urgency to drink; in-app inbox + local notifications now, real push after the Apple
    Developer membership, web push for the home-screen web app). Sessions per part.
+
+## Web phase 2 (after Michael's decisions)
+
+- Pub owner web portal (the app chat's PUB_PORTAL_PLAN.md, pint-scraper branch `portal-plan`, ROADMAP 15h): roles
+  owner / manager / staff via pub_role(), Today, Prices, Deals and offers, Games, Features and hours, Weekly report
+  (33a's my_pub_week_report), Staff (one-time invite codes), Payouts link to Stripe, two-step sign-in for owners and
+  managers, audit log. Waits for Michael's decisions listed in that plan.
 
 ## Later
 
