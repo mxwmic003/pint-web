@@ -55,6 +55,7 @@ export const LIVE_SQL = {
   reports: IS_TEST_PROJECT,  // 33a-reports.sql (Your month): not live yet; true once Michael has run it on live
   rounds: IS_TEST_PROJECT,   // 32a-rounds.sql (pint IOUs, Save my seat): not live yet; true once Michael has run it on live
   crawls: IS_TEST_PROJECT,   // 31a-crawls.sql (pub crawl planner): not live yet; true once Michael has run it on live
+  auctions: IS_TEST_PROJECT, // 35a-practice-auctions.sql: not live yet; true once Michael has run it on live
   aiSearch: IS_TEST_PROJECT, // 34a-ai-search.sql + the parse-search Edge Function: not live yet (costs per search)
   matchDay: IS_TEST_PROJECT, // 30a-match-day.sql (Match on now): not live yet; true once Michael has run it on live
 };

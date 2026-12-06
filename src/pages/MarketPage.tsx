@@ -1,3 +1,4 @@
+import { LIVE_SQL } from "../config";
 import { useMemo, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
 import { CityChip } from "../components/CityChip";
@@ -119,6 +120,13 @@ export function MarketPage() {
         </ul>
       </Card>
 
+      {LIVE_SQL.auctions && (
+        <Link to="/market/auctions" className="banner" data-testid="auctions-link">
+          <span aria-hidden="true">🔨</span>
+          <span className="grow"><strong>Practice auctions</strong><span className="muted small one-line">Bid Pint Credits on practice pints</span></span>
+          <span className="muted" aria-hidden="true">›</span>
+        </Link>
+      )}
       <Link to="/market/stats" className="banner">
         <span aria-hidden="true">📈</span>
         <span className="grow"><strong>Pint Stats</strong><span className="muted small one-line">Prices, indices, areas and the practice market, to share</span></span>
