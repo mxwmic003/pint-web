@@ -34,7 +34,7 @@ test("Ask, signed in: only the words go to parse-search, and the results say who
   await expect(page.getByText("Only the words you type go to Pint Trader's AI (signed in, never your location).")).toBeVisible();
   await page.getByRole("button", { name: "📍 Search near me" }).click();
   await page.getByLabel("Ask in plain English").fill("cheap london pride");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   const results = page.getByRole("region", { name: "Results" });
   await expect(results).toContainText("London Pride under £10");
   await expect(results.getByRole("link", { name: /The Scout's Rest \(test\)/ })).toBeVisible();
@@ -45,7 +45,7 @@ test("Ask, signed in: only the words go to parse-search, and the results say who
   await page.unroute("**/functions/v1/parse-search");
   await page.route("**/functions/v1/parse-search", (route) => route.fulfill({ status: 429, json: { error: "Too many searches today" } }));
   await page.getByLabel("Ask in plain English").fill("ale");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("30 AI searches for today");
   await expect(results.getByTestId("understood-by")).toHaveText("Understood in this browser.");
   await context.close();
@@ -57,7 +57,7 @@ test("Ask as a guest: understood in the browser, nothing sent", async ({ page })
   await page.goto("#/home/ask");
   await expect(page.getByText("Understood in this browser: nothing you type is sent anywhere.")).toBeVisible();
   await page.getByLabel("Ask in plain English").fill("ale under £10");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByTestId("understood-by")).toHaveText("Understood in this browser.");
   expect(called).toBe(false);
 });
