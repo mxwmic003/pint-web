@@ -5,6 +5,7 @@ import type { City } from "./city";
 // The filters (the app's PubFilter): shared by Prices and Map, kept while the site is open in this tab.
 export const OPEN_NOW = "open_now";
 export const SUN_OUT = "sun_out";
+export const MATCH_ON = "match_on"; // Match on now (30a)
 export const RATING_PUB = "rating_pub8";
 export const RATING_WELL_KEPT = "rating_well_kept";
 export const RATING_DRINK = "rating8:";
@@ -38,6 +39,7 @@ export interface MatchInputs {
   features: Record<number, Record<string, FeatureState>>;
   pins: Record<number, RatingPin>;
   sunIsOut: boolean;
+  matchOn?: Set<number>; // pubs with a game on now (30a)
   city: City;
   now?: Date;
 }
@@ -49,6 +51,8 @@ export function matchPub(pub: Pub, filters: FilterState, x: MatchInputs): Match 
     const pin = x.pins[pub.id];
     if (key === OPEN_NOW) {
       if (isOpen(pub, x.city, x.now) !== true) return "no";
+    } else if (key === MATCH_ON) {
+      if (!x.matchOn?.has(pub.id)) return "no";
     } else if (key === RATING_PUB) {
       if ((pin?.pub_score ?? 0) < 8) return "no";
     } else if (key === RATING_WELL_KEPT) {
@@ -80,6 +84,7 @@ export const applyFilters = (pubs: Pub[], filters: FilterState, x: MatchInputs) 
 export function filterLabel(key: string, labels: Record<string, string>): string {
   if (key === SUN_OUT) return "Sun's out";
   if (key === OPEN_NOW) return "Open now";
+  if (key === MATCH_ON) return "Match on now";
   if (key === RATING_PUB) return "Pub 8+";
   if (key === RATING_WELL_KEPT) return "Well-kept";
   if (key.startsWith(RATING_DRINK)) return `8+ ${key.slice(RATING_DRINK.length)}`;
@@ -92,6 +97,6 @@ const ICONS: Record<string, string> = {
   food: "🍽️", sunday_roast: "🥩", real_ale: "🍺", cocktails: "🍸", no_low: "💧", dog_friendly: "🐾", family_friendly: "👨‍👧",
   step_free: "♿", accessible_toilets: "🚻", toilet_cleanliness: "✨", live_sport: "⚽", pool: "🎱", darts: "🎯", quiz: "❓",
   live_music: "🎤", karaoke: "🎵", board_games: "🎲", open_now: "🕐", late_licence: "🌙", takes_bookings: "📅", wifi: "📶",
-  quiet: "🤫", fireplace: "🪵", historic: "🏛️", [SUN_OUT]: "☀️", [RATING_PUB]: "⭐", [RATING_WELL_KEPT]: "✅",
+  quiet: "🤫", fireplace: "🪵", historic: "🏛️", [SUN_OUT]: "☀️", [MATCH_ON]: "⚽", [RATING_PUB]: "⭐", [RATING_WELL_KEPT]: "✅",
 };
 export const featureIcon = (key: string) => ICONS[key] ?? (key.startsWith(RATING_DRINK) ? "🍺" : "•");

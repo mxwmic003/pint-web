@@ -17,6 +17,8 @@ import { PubRatings } from "../components/PubRatings";
 import { CheckInHere } from "./FriendsPage";
 import { confirmPrice, describePoints, fetchRewardHistory, photoMessage, photoToJpegBase64, sendPhoto, stillToCheck } from "../lib/rewards";
 import { isBounty } from "../lib/pubs";
+import { isOn, sportIcon, when } from "../lib/matchday";
+import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
@@ -95,6 +97,7 @@ export function PubPage() {
 
       {session && LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
 
+      {LIVE_SQL.matchDay && <Showing pubId={p.id} city={city} />}
       <WhatsHere pub={p} />
       {session && <ReportPubProblem pubId={p.id} />}
     </div>
@@ -361,5 +364,30 @@ function MenuPhoto({ pubId }: { pubId: number }) {
       )}
       <p className="muted tiny">A real menu or receipt at this pub (receipts from the last 14 days, with the date showing), not a screen. Only the prices are kept, never the photo.</p>
     </Card>
+  );
+}
+
+/** "Showing" (30a): games the pub says it's showing in the next 36 hours, with sound, a note and a deal during the game */
+function Showing({ pubId, city }: { pubId: number; city: City }) {
+  const games = useScreenings().get(pubId) ?? [];
+  if (!games.length) return null;
+  return (
+    <section className="card" aria-label="Showing">
+      <h2>Showing</h2>
+      <ul className="rows">
+        {games.map((g) => (
+          <li key={g.id} className="row" data-testid="screening">
+            <span aria-hidden="true">{sportIcon(g.sport)}</span>
+            <span className="grow">
+              <strong className="block">{g.title}</strong>
+              <span className={`small block ${isOn(g) ? "good strong" : "muted"}`}>{when(g, city.time_zone)}</span>
+              {g.note && <span className="muted tiny block">{g.note}</span>}
+              {g.deal_percent != null && <span className="muted tiny block">The pub's deal during the game: {Math.round(g.deal_percent)}% off</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted tiny">Games the pub says it's showing.</p>
+    </section>
   );
 }

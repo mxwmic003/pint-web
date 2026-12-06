@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { FEATURE_GROUPS, type FeatureInfo, type RatingPin } from "../lib/pubs";
-import { featureIcon, filterLabel, OPEN_NOW, RATING_DRINK, RATING_PUB, RATING_WELL_KEPT, setFilters, SUN_OUT, toggleFilter, useFilters } from "../lib/filters";
+import { LIVE_SQL } from "../config";
+import { featureIcon, filterLabel, MATCH_ON, OPEN_NOW, RATING_DRINK, RATING_PUB, RATING_WELL_KEPT, setFilters, SUN_OUT, toggleFilter, useFilters } from "../lib/filters";
 import { WEATHER_CREDIT } from "../lib/sun";
 import type { City } from "../lib/city";
 import { Toggle } from "./Toggle";
@@ -82,6 +83,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
             <div className="chips wrap">
               <Chip label="Sun's out" icon={featureIcon(SUN_OUT)} selected={on(SUN_OUT)} onClick={() => toggleFilter(SUN_OUT)} />
               <Chip label="Open now" icon={featureIcon(OPEN_NOW)} selected={on(OPEN_NOW)} onClick={() => toggleFilter(OPEN_NOW)} />
+              {LIVE_SQL.matchDay && <Chip label="Match on" icon={featureIcon(MATCH_ON)} selected={on(MATCH_ON)} onClick={() => toggleFilter(MATCH_ON)} />}
             </div>
             <p className="muted small">
               {sunReason ? `${sunReason}. ` : "The sun's out now. "}

@@ -134,12 +134,13 @@ export function MapPage() {
         const pint = featured(pub);
         const faded = filters.selected.length > 0 && matchPub(pub, filters, inputs) === "unconfirmed";
         out.push({
-          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${pint ? livePrice(pint) : ""}`, lat: pub.latitude, lng: pub.longitude,
+          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${pint ? livePrice(pint) : ""}:${inputs.matchOn?.has(pub.id) ?? false}`, lat: pub.latitude, lng: pub.longitude,
           el: () => {
             const e = labelled.has(pub.id) && pint
               ? button("map-pin", money(livePrice(pint), city), pinLabel(pub, city))
               : button(`map-dot${pint ? "" : " empty"}${LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub) ? " bounty" : ""}`, "", pinLabel(pub, city));
             if (faded) e.classList.add("faded");
+            if (inputs.matchOn?.has(pub.id)) { e.classList.add("match-on"); e.setAttribute("aria-label", `${e.getAttribute("aria-label") ?? pub.name}, match on now`); }
             return e;
           },
           onClick: () => setSelected(pub),

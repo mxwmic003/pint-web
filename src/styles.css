@@ -363,3 +363,7 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .badge-icon { font-size: 26px; } .badge-tile .progress { width: 100%; }
 .plain-button { width: 100%; background: none; border: 0; padding: 8px 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
 .qr-video { width: 100%; max-width: 360px; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #000; }
+
+/* Match on now (30a): a small ball on the pub's map pin */
+.map-pin.match-on, .map-dot.match-on { position: relative; }
+.map-pin.match-on::after, .map-dot.match-on::after { content: "⚽"; position: absolute; top: -10px; right: -10px; font-size: 13px; line-height: 1; }
