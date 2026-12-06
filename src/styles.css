@@ -325,7 +325,6 @@ body.sheet-open { overflow: hidden; }
 .near-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .near-actions > * { flex: 1; text-align: center; }
 
-<<<<<<< HEAD
 /* Welcome (first visit to the start page) and the 4 onboarding questions (the app's Welcome.swift, 5 Dec) */
 .welcome { min-height: 100dvh; background: var(--hero); color: var(--hero-text); display: flex; flex-direction: column;
   justify-content: space-between; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
@@ -374,11 +373,9 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .crawl-pin, .stop-number { width: 26px; height: 26px; border-radius: 50%; background: var(--button); color: var(--button-text);
   display: inline-grid; place-items: center; font: 700 13px var(--sans); flex: none; }
 .crawl-pin { box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-=======
 /* Show/hide password (the eye), on every password box */
 .password-field { position: relative; }
 .password-field input { padding-right: 48px; }
 .password-field .eye { position: absolute; right: 4px; bottom: 2px; width: 44px; height: 40px; display: grid; place-items: center;
   background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; }
 .password-field .eye[aria-pressed="true"] { color: var(--text); }
->>>>>>> main
