@@ -22,14 +22,29 @@ export async function personOnIPhone(browser: Browser, who: Who, extra: Paramete
   return { context, page: await context.newPage() };
 }
 
+/** Run psql on the TEST project. If the connection itself fails (a short network drop, e.g. while the Mac idles), wait
+ *  and try again, up to 3 times; the SQL never ran in that case, so trying again is safe. SQL errors fail at once. */
+export function testPsql(args: string[], input?: string): string {
+  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
+  const all = [`host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`, ...args];
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return execFileSync(process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql", all, {
+        input, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, PGPASSWORD: dbPassword(), PGCONNECT_TIMEOUT: "20" },
+      }).toString().trim();
+    } catch (e) {
+      const err = String((e as { stderr?: Buffer }).stderr ?? e);
+      if (attempt >= 3 || !/could not connect|timeout expired|Connection refused|could not translate host|server closed the connection unexpectedly before|no connection to the server/i.test(err)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt);
+    }
+  }
+}
+
 /** One value from the TEST project's database (to check what the page must never show). Test project only. */
 export function testValue(sql: string, vars: Record<string, string> = {}): string {
-  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
-  const args = [`host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`, "-At", "-X", "-v", "ON_ERROR_STOP=1"];
+  const args = ["-At", "-X", "-v", "ON_ERROR_STOP=1"];
   for (const [k, v] of Object.entries(vars)) args.push("-v", `${k}=${v}`);
-  return execFileSync(process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql", args, {
-    input: sql, env: { ...process.env, PGPASSWORD: dbPassword() },
-  }).toString().trim();
+  return testPsql(args, sql);
 }
 
 export { accounts };
