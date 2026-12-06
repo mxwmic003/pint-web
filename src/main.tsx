@@ -36,6 +36,7 @@ const router = createHashRouter([
     children: [
       { index: true, element: <StartPage /> },
       { path: "home", element: <HomePage /> },
+      { path: "home/ask", lazy: () => import("./pages/AskPage").then((m) => ({ Component: m.AskPage })) },
       { path: "explore", element: <ExploreStart /> },
       { path: "prices", element: <PricesPage /> },
       { path: "prices/pub/:id", element: <PubPage /> },

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
@@ -47,6 +48,7 @@ export function PubPage() {
 
   return (
     <div className="stack">
+      <NudgeTaste pub={p} />
       <PageHeader title={p.name} back="/explore" backLabel="Explore" />
       <section className="card row-between">
         <span className="muted small">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}</span>
@@ -390,4 +392,10 @@ function Showing({ pubId, city }: { pubId: number; city: City }) {
       <p className="muted tiny">Games the pub says it's showing.</p>
     </section>
   );
+}
+
+/** Opening a pub nudges your taste (in this browser only) towards its drinks, like the app */
+function NudgeTaste({ pub }: { pub: Pub }) {
+  useEffect(() => { saveTaste(noteOpened(loadTaste(), pub)); }, [pub.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }

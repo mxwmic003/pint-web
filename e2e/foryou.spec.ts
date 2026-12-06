@@ -1,0 +1,63 @@
+import { test, expect } from "@playwright/test";
+import { personOnIPhone } from "./helpers";
+
+// For you and Ask (the app's item 11): picks worked out in the browser from preferences kept there; asking sends only
+// the words typed (signed in), never the location or the taste. parse-search is answered here (no AI cost).
+const AT_SCOUTS_REST = { latitude: 51.50735, longitude: -0.1279 };
+const LIKES_ALE = () => localStorage.setItem("preferences", JSON.stringify({ uses: [], drinks: ["Ale"], vibes: [], homeArea: "" }));
+
+test("For you: a pick with Why this?, and Not for me hides it", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "B", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  await context.addInitScript(LIKES_ALE);
+  await page.goto("#/home");
+  await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
+  const card = page.getByRole("region", { name: "For you" });
+  const pick = card.getByTestId("for-you-pick").first();
+  await expect(pick).toBeVisible();
+  await pick.getByRole("button", { name: "Why this?" }).click();
+  await expect(pick.getByTestId("why-this")).toHaveText(/^You like Ale( · .+)? · \d+ min walk$/);
+  await expect(card).toContainText("Nothing about your taste is sent anywhere.");
+  const name = await pick.locator("strong").innerText();
+  await pick.getByRole("button", { name: "Not for me" }).click();
+  await expect(card.getByText(name, { exact: true })).toHaveCount(0);
+  await context.close();
+});
+
+test("Ask, signed in: only the words go to parse-search, and the results say who understood them", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  let body: unknown = null;
+  await page.route("**/functions/v1/parse-search", async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ json: { query: { drink: "London Pride", drink_type: "Ale", max_price: 10, features: [], area: null, open_now: false, sort: "cheapest", summary: "London Pride under £10" } } });
+  });
+  await page.goto("#/home/ask");
+  await expect(page.getByText("Only the words you type go to Pint Trader's AI (signed in, never your location).")).toBeVisible();
+  await page.getByRole("button", { name: "📍 Search near me" }).click();
+  await page.getByLabel("Ask in plain English").fill("cheap london pride");
+  await page.getByRole("button", { name: "Search" }).click();
+  const results = page.getByRole("region", { name: "Results" });
+  await expect(results).toContainText("London Pride under £10");
+  await expect(results.getByRole("link", { name: /The Scout's Rest \(test\)/ })).toBeVisible();
+  await expect(results.getByTestId("understood-by")).toHaveText("Understood by Pint Trader's AI (Claude).");
+  expect(body).toEqual({ text: "cheap london pride" });
+
+  // 30 a day used: says so, and still searches without AI
+  await page.unroute("**/functions/v1/parse-search");
+  await page.route("**/functions/v1/parse-search", (route) => route.fulfill({ status: 429, json: { error: "Too many searches today" } }));
+  await page.getByLabel("Ask in plain English").fill("ale");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("status")).toContainText("30 AI searches for today");
+  await expect(results.getByTestId("understood-by")).toHaveText("Understood in this browser.");
+  await context.close();
+});
+
+test("Ask as a guest: understood in the browser, nothing sent", async ({ page }) => {
+  let called = false;
+  await page.route("**/functions/v1/parse-search", (route) => { called = true; return route.abort(); });
+  await page.goto("#/home/ask");
+  await expect(page.getByText("Understood in this browser: nothing you type is sent anywhere.")).toBeVisible();
+  await page.getByLabel("Ask in plain English").fill("ale under £10");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByTestId("understood-by")).toHaveText("Understood in this browser.");
+  expect(called).toBe(false);
+});

@@ -9,6 +9,7 @@ import { fetchHereRadius, fetchRecentVisits, HERE_METRES, ratingsHere } from "..
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { CityChip } from "../components/CityChip";
+import { ForYou } from "../components/ForYou";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
 
@@ -58,6 +59,7 @@ export function HomePage() {
         </Card>
       )}
 
+      <ForYou pubs={nearby} at={me.at} city={city} />
       <RateWhereYouveBeen />
 
       <Card>
