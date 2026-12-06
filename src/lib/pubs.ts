@@ -271,3 +271,10 @@ export async function deleteDeal(id: number) {
   const { error } = await supabase.from("price_rules").delete().eq("id", id);
   if (error) throw error;
 }
+
+/** A drinker reports a problem with a pub (25a): closed for good, a duplicate, in the wrong place, other. 10 a day. */
+export async function reportPub(pubId: number, kind: "closed" | "duplicate" | "wrong_place" | "other", note: string | null): Promise<string> {
+  const { data, error } = await supabase.rpc("report_pub", { p_pub_id: pubId, p_kind: kind, p_note: note });
+  if (error) throw error;
+  return String(data);
+}

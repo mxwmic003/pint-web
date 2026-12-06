@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { supabase } from "../lib/supabase";
+import { sendPasswordReset, supabase } from "../lib/supabase";
 import { friendlyAuthError } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { CAPTCHA_REQUIRED, SITE_URL } from "../config";
@@ -19,6 +19,8 @@ export function SignInForm() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [resetSent, setResetSent] = useState<string | null>(null);
 
   const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordOK = password.length >= 6;
@@ -65,6 +67,41 @@ export function SignInForm() {
     }
   }
 
+  // "Forgot password?": the same reply whatever happens, so nobody can use it to test which emails have accounts
+  async function sendReset(e: FormEvent) {
+    e.preventDefault();
+    if (!emailOK || !checkOK) return;
+    setWorking(true);
+    try { await sendPasswordReset(email.trim(), SITE_URL, token); } catch (err) { report(err, "password-reset"); }
+    setResetSent(email.trim());
+    setWorking(false);
+    setResetKey((k) => k + 1);
+  }
+
+  if (forgot) {
+    return (
+      <section className="card" aria-label="Reset your password">
+        <h2>Reset your password</h2>
+        {resetSent ? (
+          <>
+            <p role="status">If there's an account for <strong>{resetSent}</strong>, we've emailed a link to set a new password. It can take a few minutes, and might land in spam.</p>
+            <button className="secondary" onClick={() => { setForgot(false); setResetSent(null); }}>Back to sign in</button>
+          </>
+        ) : (
+          <form onSubmit={sendReset} className="form" noValidate>
+            <p className="muted small">We'll email you a link to set a new password.</p>
+            <label>Email
+              <input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" />
+            </label>
+            <Turnstile onToken={(t, state) => { setToken(t); setCheck(state); }} resetKey={resetKey} />
+            <button type="submit" className="primary" disabled={!emailOK || !checkOK || working}>{working ? "One moment…" : "Email me a link"}</button>
+            <button type="button" className="link" onClick={() => setForgot(false)}>Back to sign in</button>
+          </form>
+        )}
+      </section>
+    );
+  }
+
   if (checkEmail) {
     return (
       <section className="card">
@@ -106,6 +143,7 @@ export function SignInForm() {
         <button type="submit" className="primary" disabled={!ready}>
           {working ? "One moment…" : creating ? "Create account" : "Sign in"}
         </button>
+        {!creating && <button type="button" className="link small" onClick={() => { setForgot(true); setError(null); }}>Forgot password?</button>}
       </form>
       <p className="muted small">
         The same account works in the Pint Trader app. You show as "Anonymous trader" unless you choose a leaderboard name.

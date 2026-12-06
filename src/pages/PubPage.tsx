@@ -6,7 +6,7 @@ import { money, servingLabel, useCity, type City } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
   fetchMyAnswers, fetchMyPubIds, fetchPub, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
-  reportPrice, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
+  reportPrice, reportPub, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
 } from "../lib/pubs";
 import { featureIcon } from "../lib/filters";
 import { useFeatureList } from "../lib/pubHooks";
@@ -88,7 +88,42 @@ export function PubPage() {
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
 
       <WhatsHere pub={p} />
+      {session && <ReportPubProblem pubId={p.id} />}
     </div>
+  );
+}
+
+/** "Report a problem with this pub" (closed for good, duplicate, wrong place): goes to the Pint Trader team's QC queue */
+function ReportPubProblem({ pubId }: { pubId: number }) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<"closed" | "duplicate" | "wrong_place" | "other">("closed");
+  const [note, setNote] = useState("");
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  if (!open) return <button className="link small" onClick={() => setOpen(true)}>Report a problem with this pub</button>;
+  return (
+    <section className="card form" aria-label="Report a problem with this pub">
+      <h2>Report a problem</h2>
+      <label>What's wrong?
+        <select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
+          <option value="closed">It has closed for good</option>
+          <option value="duplicate">It's listed twice</option>
+          <option value="wrong_place">It's in the wrong place on the map</option>
+          <option value="other">Something else</option>
+        </select>
+      </label>
+      <label>Anything to add? (optional)
+        <input maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      {message ? <p className={message.error ? "error" : "good strong"} role="status">{message.text}</p> : (
+        <div className="actions">
+          <button className="primary" onClick={async () => {
+            try { setMessage({ text: await reportPub(pubId, kind, note.trim() || null), error: false }); }
+            catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); }
+          }}>Send</button>
+          <button className="link" onClick={() => setOpen(false)}>Cancel</button>
+        </div>
+      )}
+    </section>
   );
 }
 

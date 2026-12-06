@@ -70,6 +70,9 @@ test("signed-in actions refuse a visitor", async ({ request }) => {
     ["check_in", { p_pub_id: -1, p_note: null, p_audience: "friends" }], ["ratings_here", { p_pub_id: -1 }], ["my_ratings", {}],
     ["my_rewards", {}], ["confirm_price", { p_pub_id: -1, p_drink_name: "x" }], ["account_deletion_check", {}],
     ["delete_my_account", { p_confirm: "DELETE" }],
+    // the data QC hub (25a): admins only, and never visitors
+    ["qc_queue", {}], ["qc_counts", {}], ["qc_scorecard", {}], ["qc_items", {}],
+    ["qc_decide", { p_kind: "comment", p_ref_id: "comment:1", p_decision: "reject" }], ["report_pub", { p_pub_id: -1, p_kind: "closed" }],
   ];
   const allowed: string[] = [];
   for (const [name, params] of calls) {

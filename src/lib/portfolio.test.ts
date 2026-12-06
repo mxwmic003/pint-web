@@ -11,9 +11,9 @@ const rows = [
 describe("portfolio drill-down (the app's PortfolioView)", () => {
   it("the ring opens on types plus cash; Stout = Guinness + Murphy's", () => {
     const top = ringSlices(rows, 10, null);
-    expect(top.map((s) => s.name)).toEqual(["Stout", "Lager", "Cash"]); // sold-out Cider holds nothing
-    expect(top[0]).toMatchObject({ value: 17, drinks: 2 });
-    expect(top[0].contribution).toBeCloseTo(1.3);
+    expect(top.map((s) => s.name)).toEqual(["Lager", "Stout", "Cash"]); // fixed type order; sold-out Cider holds nothing
+    expect(top[1]).toMatchObject({ value: 17, drinks: 2 });
+    expect(top[1].contribution).toBeCloseTo(1.3);
     expect(ringSlices(rows, 10, "Stout").map((s) => [s.name, s.value])).toEqual([["Guinness", 12], ["Murphy's", 5]]);
   });
   it("what made you money: types by profit, then the drinks inside (sold ones too)", () => {
@@ -24,7 +24,7 @@ describe("portfolio drill-down (the app's PortfolioView)", () => {
   });
   it("colours belong to the type, and a type's drinks are shades of it", () => {
     const top = ringSlices(rows, 10, null);
-    expect(top.map((s) => s.colour)).toEqual(["var(--t-stout)", "var(--t-lager)", "var(--t-cash)"]);
+    expect(top.map((s) => s.colour)).toEqual(["var(--t-lager)", "var(--t-stout)", "var(--t-cash)"]);
     const stout = ringSlices(rows, 10, "Stout");
     expect(stout.map((s) => s.colour)).toEqual(["var(--t-stout)", "var(--t-stout)"]);
     expect(stout.map((s) => s.opacity)).toEqual([1, 0.4]);
@@ -33,5 +33,9 @@ describe("portfolio drill-down (the app's PortfolioView)", () => {
     expect(typeColour("Wheat beer")).toBe("var(--t-other)");
     // profit: drinks inside a type, shaded in profit order
     expect(profitSlices(rows, "Stout").map((s) => [s.name, s.opacity])).toEqual([["Guinness", 1], ["Murphy's", 0.4]]);
+  });
+  it("the fixed type order, others A to Z, Cash last", async () => {
+    const { byTypeOrder } = await import("./portfolio");
+    expect(["Wheat", "Cider", "Ale", "Lager", "Sour"].map((name) => ({ name })).sort(byTypeOrder).map((x) => x.name)).toEqual(["Lager", "Ale", "Cider", "Sour", "Wheat"]);
   });
 });

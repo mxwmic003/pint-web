@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { accounts, dbPassword, ensureDeleteAccount, scraperDir, testRef } from "./env";
+import { accounts, ensureDeleteAccount, scraperDir } from "./env";
+import { testPsql } from "./helpers";
 
 // Before every run: wait for the test project to be free (the app's UI tests use the same project and accounts), then
 // clear what the test accounts did (pint-scraper's reset, the same one the app's UI tests use) and add the web tests'
@@ -31,12 +32,8 @@ export default async function globalSetup() {
   execFileSync("zsh", [reset, "reset"], { stdio: "pipe" });
   await ensureDeleteAccount();
 
-  const psql = process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql";
-  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
-  execFileSync(psql, [
-    `host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`,
-    "-q", "-X", "-v", "ON_ERROR_STOP=1", "-v", `a_email=${accounts.A.email}`, "-f", join(dirname(fileURLToPath(import.meta.url)), "seed-web.sql"),
-  ], { stdio: "pipe", env: { ...process.env, PGPASSWORD: dbPassword() } });
+  testPsql(["-q", "-X", "-v", "ON_ERROR_STOP=1", "-v", `a_email=${accounts.A.email}`, "-v", `o_email=${accounts.OWNER.email}`,
+    "-f", join(dirname(fileURLToPath(import.meta.url)), "seed-web.sql")]);
 
   // Playwright runs this when everything has finished: free the test project
   return () => { if (existsSync(LOCK) && readFileSync(LOCK, "utf8").startsWith("pint-web")) rmSync(LOCK, { force: true }); };

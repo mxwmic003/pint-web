@@ -139,6 +139,20 @@ describe("Price Scout (the app's Rewards.swift)", async () => {
   });
 });
 
+describe("Pint Stats helpers (the app's)", async () => {
+  const { signedPercent, valueText, pubsText } = await import("./stats");
+  it("words and signs", () => {
+    expect(signedPercent(2.44)).toBe("+2.4%");
+    expect(signedPercent(-1)).toBe("−1.0%");
+    expect(signedPercent(0.01)).toBe("0.0%");
+    expect(valueText(-12.3)).toBe("12% below");
+    expect(valueText(3, true)).toBe("3% pricier");
+    expect(valueText(0.2)).toBe("Right on");
+    expect(pubsText(1)).toBe("1 pub");
+    expect(pubsText(3020)).toBe("3,020 pubs");
+  });
+});
+
 describe("the I'm here distance", async () => {
   const { distanceWords } = await import("./ratings");
   it("in words", () => {
