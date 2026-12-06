@@ -8,6 +8,7 @@ import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { PubRow } from "../components/PubRow";
 import { ExplorePill } from "../components/ExplorePill";
+import { CityChip } from "../components/CityChip";
 import { ActiveFilterBar, FilterButton, FilterSheet } from "../components/FilterSheet";
 
 type Sort = "nearest" | "cheapest" | "nearby";
@@ -57,7 +58,7 @@ export function PricesPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Explore" />
+      <PageHeader title="Explore" action={<CityChip />} />
       {!searching && <IndexCard pubs={nearby} nearMe={!!me.at} />}
 
       <input type="search" className="search" placeholder="Search pubs by name" aria-label="Search pubs by name" value={search}

@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router";
+import { CityChip, useGuessCity } from "../components/CityChip";
+import { Card, PageHeader } from "../components/PageHeader";
+import {
+  DRINK_CHOICES, loadPreferences, markWelcomeDone, savePreferences, toggle, USE_CHOICES, VIBE_CHOICES, welcomeDone, type Preferences,
+} from "../lib/preferences";
+
+// Welcome and onboarding (the app's Welcome.swift, 5 Dec). The first visit to the start page shows "Welcome to Pint
+// Trader London" (the city chip to change it), then "Sign up" (4 quick, skippable taps, then Create account) or
+// "Continue as guest". A link someone shared (a pub, a drink) always opens straight away, never behind the welcome.
+// The answers stay in this browser (never sent) and can be changed in Me > Your preferences.
+
+/** The start page: the welcome on the first visit, Home after that */
+export function StartPage() {
+  return <Navigate to={welcomeDone() ? "/home" : "/welcome"} replace />;
+}
+
+export function WelcomePage() {
+  const navigate = useNavigate();
+  const [asking, setAsking] = useState(false);
+  useGuessCity();
+
+  const finish = (signUp: boolean) => {
+    markWelcomeDone();
+    navigate(signUp ? "/account?create=1" : "/home", { replace: true });
+  };
+
+  if (asking) return <Questions onDone={() => finish(true)} />;
+  return (
+    <div className="welcome" data-testid="welcome">
+      <div className="welcome-body">
+        <p className="welcome-kicker">Welcome to</p>
+        <h1 className="welcome-title">Pint Trader <CityChip light /></h1>
+        <p className="welcome-text">Live pint prices and deals at every pub, ratings from real visits, and a practice market where you trade drinks like stocks.</p>
+      </div>
+      <div className="welcome-actions">
+        <button type="button" className="welcome-primary" onClick={() => setAsking(true)}>Sign up</button>
+        <button type="button" className="welcome-guest" onClick={() => finish(false)}>Continue as guest</button>
+        <p className="welcome-note">Guests can browse prices, the map and the market. Trading, rating and check-ins need an account.</p>
+      </div>
+    </div>
+  );
+}
+
+const TITLES = ["What will you use Pint Trader for?", "Your favourite drinks", "Your kind of pub", "Your home area"];
+
+/** The 4 quick, skippable taps before signing up; saved in this browser as editable preferences */
+function Questions({ onDone }: { onDone: () => void }) {
+  const [step, setStep] = useState(0);
+  const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
+  const next = () => { savePreferences(prefs); if (step < 3) setStep(step + 1); else onDone(); };
+
+  return (
+    <div className="page onboarding stack" data-testid="onboarding">
+      <progress value={step + 1} max={4} aria-label={`Question ${step + 1} of 4`} />
+      <h1>{TITLES[step]}</h1>
+      <p className="muted">{step === 3 ? "So Home can show what's near where you live. It stays in this browser." : "Pick any. It stays in this browser, and you can change it in Me."}</p>
+      {step === 0 && <ChoiceGrid label={TITLES[0]} choices={USE_CHOICES} selected={prefs.uses} onChange={(uses) => setPrefs({ ...prefs, uses })} />}
+      {step === 1 && <ChoiceGrid label={TITLES[1]} choices={DRINK_CHOICES} selected={prefs.drinks} onChange={(drinks) => setPrefs({ ...prefs, drinks })} />}
+      {step === 2 && <ChoiceGrid label={TITLES[2]} choices={VIBE_CHOICES} selected={prefs.vibes} onChange={(vibes) => setPrefs({ ...prefs, vibes })} />}
+      {step === 3 && <input aria-label="Home area" placeholder="e.g. Clapham or SW4" value={prefs.homeArea} onChange={(e) => setPrefs({ ...prefs, homeArea: e.target.value })} />}
+      <div className="row-between">
+        <button type="button" className="link" onClick={next}>Skip</button>
+        <button type="button" className="primary narrow" onClick={next}>{step === 3 ? "Done" : "Next"}</button>
+      </div>
+    </div>
+  );
+}
+
+/** Tappable chips for a multiple choice */
+function ChoiceGrid({ label, choices, selected, onChange }: { label: string; choices: string[]; selected: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div className="choice-grid" role="group" aria-label={label}>
+      {choices.map((c) => {
+        const on = selected.includes(c);
+        return <button key={c} type="button" className={`chip ${on ? "on" : ""}`} aria-pressed={on} onClick={() => onChange(toggle(selected, c))}>{c}</button>;
+      })}
+    </div>
+  );
+}
+
+/** Me > Your preferences: the onboarding answers, editable any time (saved as you tap) */
+export function PreferencesPage() {
+  const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
+  const set = (p: Preferences) => { setPrefs(p); savePreferences(p); };
+  return (
+    <div className="stack">
+      <PageHeader title="Your preferences" back="/account" backLabel="Me" />
+      <Card title="What you use Pint Trader for"><ChoiceGrid label="What you use Pint Trader for" choices={USE_CHOICES} selected={prefs.uses} onChange={(uses) => set({ ...prefs, uses })} /></Card>
+      <Card title="Favourite drinks"><ChoiceGrid label="Favourite drinks" choices={DRINK_CHOICES} selected={prefs.drinks} onChange={(drinks) => set({ ...prefs, drinks })} /></Card>
+      <Card title="Your kind of pub"><ChoiceGrid label="Your kind of pub" choices={VIBE_CHOICES} selected={prefs.vibes} onChange={(vibes) => set({ ...prefs, vibes })} /></Card>
+      <Card title="Home area">
+        <input aria-label="Home area" placeholder="e.g. Clapham or SW4" value={prefs.homeArea} onChange={(e) => set({ ...prefs, homeArea: e.target.value })} />
+        <p className="muted small">Kept in this browser only, never sent. Later, Home uses it to show what you'd like first.</p>
+      </Card>
+    </div>
+  );
+}

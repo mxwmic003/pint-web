@@ -11,6 +11,7 @@ import { MarketPage } from "./pages/MarketPage";
 import { NewsPage, StoryPage } from "./pages/NewsPage";
 import { AccountPage, SettingsPage } from "./pages/AccountPage";
 import { HomePage } from "./pages/HomePage";
+import { PreferencesPage, StartPage, WelcomePage } from "./pages/WelcomePage";
 import { ExploreStart } from "./components/ExplorePill";
 import { WalletPage } from "./pages/WalletPage";
 import { PricesPage } from "./pages/PricesPage";
@@ -27,11 +28,13 @@ applyAppearance(loadAppearance());
 
 // Hash addresses (#/market) because GitHub Pages can only serve real files
 const router = createHashRouter([
+  // The welcome is full-screen, without the tab bar (the app's fullScreenCover)
+  { path: "/welcome", element: <WelcomePage /> },
   {
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/home" replace /> },
+      { index: true, element: <StartPage /> },
       { path: "home", element: <HomePage /> },
       { path: "explore", element: <ExploreStart /> },
       { path: "prices", element: <PricesPage /> },
@@ -49,6 +52,7 @@ const router = createHashRouter([
       { path: "wallet/:id", lazy: () => import("./pages/VoucherPage").then((m) => ({ Component: m.VoucherPage })) },
       { path: "account", element: <AccountPage /> },
       { path: "account/settings", element: <SettingsPage /> },
+      { path: "account/preferences", element: <PreferencesPage /> },
       { path: "account/pubs/:id", element: <OwnerPage /> },
       // Only once their SQL is run on live (config.ts LIVE_SQL)
       ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),

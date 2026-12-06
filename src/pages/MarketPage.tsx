@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
+import { CityChip } from "../components/CityChip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { fetchHoldings, fetchNewsFeed, fetchSimAccount, fetchSimMarket, joinSimMarket, serverMessage, STARTING_CREDITS } from "../lib/sim";
@@ -55,7 +56,7 @@ export function MarketPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Market" />
+      <PageHeader title="Market" action={<CityChip />} />
       <PracticeTag />
       {session && account.data ? (
         <section className="hero">
@@ -81,7 +82,7 @@ export function MarketPage() {
               {joining ? "Opening…" : "Start with 100 Pint Credits (PC)"}
             </button>
           ) : (
-            <Link to="/account" className="button primary-on-hero">Sign in or create an account</Link>
+            <Link to="/account?create=1" className="button primary-on-hero" data-testid="sign-up-nudge">Sign up to start practice trading</Link>
           )}
         </section>
       )}

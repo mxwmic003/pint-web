@@ -8,8 +8,8 @@ import { Turnstile, type CheckState } from "./Turnstile";
 // Sign in or create an account: the same accounts as the app.
 // The Turnstile token goes with every attempt when there is one. While Supabase's captcha switch is off
 // (CAPTCHA_REQUIRED = false), nobody ever waits for it.
-export function SignInForm() {
-  const [creating, setCreating] = useState(false);
+export function SignInForm({ startCreating = false }: { startCreating?: boolean }) {
+  const [creating, setCreating] = useState(startCreating);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

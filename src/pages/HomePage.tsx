@@ -8,6 +8,7 @@ import { useMyLocation } from "../lib/pubHooks";
 import { fetchHereRadius, HERE_METRES, ratingsHere } from "../lib/ratings";
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
+import { CityChip } from "../components/CityChip";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
 
@@ -40,7 +41,7 @@ export function HomePage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Pint Trader" />
+      <PageHeader title="Pint Trader" action={<CityChip />} />
       <IndexCard pubs={nearby} nearMe={!!me.at} />
 
       {nearest ? (
@@ -81,7 +82,7 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
 
   // The same as the pub page's "I'm here": the browser checked the distance; only "I'm at this pub" is sent
   async function imHere() {
-    if (!session) { setMessage('Sign in (Me) to use "I\'m here".'); return; }
+    if (!session) { setMessage('Sign up (Me) to use "I\'m here".'); return; }
     setChecking(true);
     setMessage(null);
     try {

@@ -14,7 +14,7 @@ import { ReportBug } from "../components/ReportBug";
 import { AddToHomeScreen } from "../components/AddToHomeScreen";
 import { MyPubsCard } from "./OwnerPage";
 import { useCity } from "../lib/city";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { LIVE_SQL } from "../config";
 
 // The Me tab (2 Dec; was Account, the app's AccountView): your profile, Friends, My ratings, Price Scout and your pubs,
@@ -24,6 +24,7 @@ const gear = <Link className="gear" to="/account/settings" aria-label="Settings"
 
 export function AccountPage() {
   const { session, ready } = useAuth();
+  const [params] = useSearchParams(); // ?create=1: Welcome's "Sign up" or a guest's "Sign up or sign in"
 
   if (!ready) return <PageHeader title="Me" action={gear} />;
 
@@ -32,7 +33,8 @@ export function AccountPage() {
       <div className="stack">
         <PageHeader title="Me" action={gear} />
         <DeletedNotice />
-        <SignInForm />
+        <SignInForm key={params.get("create") ?? ""} startCreating={params.get("create") === "1"} />
+        <PreferencesRow />
       </div>
     );
   }
@@ -57,6 +59,7 @@ export function AccountPage() {
           <p className="muted small">Points for keeping prices right. They count once other visitors confirm them.</p>
         </Card>
       )}
+      <PreferencesRow />
       <MyPubsCard />
       <AdminLink />
       <p className="muted small note">Buying pints stays in the iPhone app. Your Wallet tab shows what you hold, with each pint's QR code for the bar.</p>
@@ -101,6 +104,16 @@ export function SettingsPage() {
       {session && <button className="secondary danger" onClick={signOut}>Sign out</button>}
       {session && LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
     </div>
+  );
+}
+
+/** Me > Your preferences (the onboarding answers), kept in this browser only */
+function PreferencesRow() {
+  return (
+    <Card>
+      <Link className="link-row row-between" to="/account/preferences" data-testid="me-preferences"><span className="strong">🎛 Your preferences</span><span className="muted">›</span></Link>
+      <p className="muted small">What you like, so Home can show it first. Kept in this browser only.</p>
+    </Card>
   );
 }
 

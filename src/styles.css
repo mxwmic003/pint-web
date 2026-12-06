@@ -324,3 +324,27 @@ body.sheet-open { overflow: hidden; }
 .gear { font-size: 22px; text-decoration: none; padding: 4px 8px; }
 .near-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .near-actions > * { flex: 1; text-align: center; }
+
+/* Welcome (first visit to the start page) and the 4 onboarding questions (the app's Welcome.swift, 5 Dec) */
+.welcome { min-height: 100dvh; background: var(--hero); color: var(--hero-text); display: flex; flex-direction: column;
+  justify-content: space-between; padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+.welcome-body { margin-top: 20vh; max-width: 560px; }
+.welcome-kicker { font: 600 24px var(--serif, Georgia, serif); color: var(--hero-muted); margin: 0 0 6px; }
+.welcome-title { font: 700 40px var(--serif, Georgia, serif); color: var(--hero-text); margin: 0 0 16px; display: flex;
+  align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.welcome-text { color: var(--hero-muted); font-size: 17px; line-height: 1.45; }
+.welcome-actions { display: grid; gap: 12px; max-width: 560px; width: 100%; }
+.welcome-primary { border: 0; border-radius: 14px; padding: 14px; font: 700 17px var(--sans); background: var(--hero-text); color: var(--hero); }
+.welcome-guest { border: 0; background: none; padding: 12px; font: 700 17px var(--sans); color: var(--hero-text); }
+.welcome-note { font-size: 12px; color: var(--hero-muted); text-align: center; margin: 0; }
+.onboarding { padding-bottom: 32px; } .onboarding progress { width: 100%; accent-color: var(--accent); }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.choice-grid .chip { width: 100%; padding: 10px; font-weight: 600; }
+.primary.narrow { width: auto; min-width: 140px; }
+.stack-tight { display: grid; gap: 6px; justify-items: start; }
+
+/* "London ▾": the city you're browsing; a real <select> under a chip, so it works with every keyboard and reader */
+.city-chip { position: relative; display: inline-flex; align-items: center; font: 700 14px var(--sans); color: var(--text);
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
+.city-chip select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
+.city-chip.on-hero { color: var(--hero-text); background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .3); font-size: 16px; }

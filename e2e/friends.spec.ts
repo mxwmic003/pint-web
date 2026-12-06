@@ -156,5 +156,5 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
 
 test("signed out, Friends asks you to sign in", async ({ page }) => {
   await page.goto("#/friends");
-  await expect(page.getByRole("heading", { name: "Sign in to use Friends" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign up to use Friends" })).toBeVisible();
 });

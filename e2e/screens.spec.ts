@@ -34,8 +34,8 @@ for (const { path, heading } of PAGES) {
 }
 
 test("the tab bar matches the app: Home, Explore, Market, Wallet, Me", async ({ page }) => {
-  await page.goto("#/");
-  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible(); // Home is the start
+  await page.goto("#/home");
+  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible();
   const tabs = page.getByRole("navigation", { name: "Main" });
   await expect(tabs.getByRole("link")).toHaveText(["Home", "Explore", "Market", "Wallet", "Me"]);
   await expect(page.getByRole("link", { name: "Pint Stats" })).toBeVisible();
@@ -73,4 +73,47 @@ test("Me has Settings behind the gear, with the Add to Home Screen steps", async
   await expect(card).toBeVisible();
   await card.getByText("On iPhone or iPad").click();
   await expect(card.getByTestId("iphone-steps")).toContainText("Add to Home Screen");
+});
+
+test("first visit: the welcome, then 4 skippable questions, then Create account; next time, straight to Home", async ({ page }) => {
+  await page.goto("#/");
+  const welcome = page.getByTestId("welcome");
+  await expect(welcome).toContainText("Welcome to");
+  await expect(welcome.getByTestId("city-chip")).toContainText("London");
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0); // full-screen, like the app
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await expect(page.getByRole("heading", { name: "What will you use Pint Trader for?" })).toBeVisible();
+  await page.getByRole("button", { name: "Find cheap pints" }).click();
+  await expect(page.getByRole("button", { name: "Find cheap pints" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Guinness" }).click();
+  await page.getByRole("button", { name: "Skip" }).click(); // skipping still keeps what was tapped
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByLabel("Home area").fill("Clapham");
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("tab", { name: "Create account", selected: true })).toBeVisible();
+
+  // Kept in this browser, editable in Me > Your preferences
+  await page.getByTestId("me-preferences").click();
+  await expect(page.getByRole("group", { name: "Favourite drinks" }).getByRole("button", { name: "Guinness" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Home area")).toHaveValue("Clapham");
+
+  await page.goto("#/");
+  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible();
+  await expect(page.getByTestId("welcome")).toHaveCount(0);
+});
+
+test("Continue as guest: Home, and a nudge to sign up where an account is needed", async ({ page }) => {
+  await page.goto("#/welcome");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect(page).toHaveURL(/#\/home$/);
+  await page.goto("#/friends");
+  await page.getByTestId("sign-up-nudge").click();
+  await expect(page.getByRole("tab", { name: "Create account", selected: true })).toBeVisible();
+});
+
+test("a shared link opens straight away, never behind the welcome", async ({ page }) => {
+  await page.goto("#/market");
+  await expect(page.getByRole("heading", { level: 1, name: "Market" })).toBeVisible();
+  await expect(page.getByTestId("welcome")).toHaveCount(0);
 });

@@ -48,8 +48,8 @@ function Gate({ title, back = "/friends", children }: { title: string; back?: st
     return (
       <div className="stack">
         <PageHeader title={title} back={back} />
-        <section className="card empty"><h2>Sign in to use Friends</h2><p className="muted">Go to Account to sign in or create an account.</p>
-          <Link className="button primary" to="/account">Sign in</Link></section>
+        <section className="card empty"><h2>Sign up to use Friends</h2><p className="muted">Check in at pubs and see where your friends are.</p>
+          <Link className="button primary" to="/account?create=1" data-testid="sign-up-nudge">Sign up or sign in</Link></section>
       </div>
     );
   }

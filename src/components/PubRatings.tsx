@@ -1,3 +1,4 @@
+import { SignUpNudge } from "./SignUpNudge";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -81,7 +82,7 @@ export function PubRatings({ pub }: { pub: Pub }) {
       {report && <ReportScore pubId={pub.id} drink={report.drink} onDone={() => setReport(null)} />}
 
       <div className="stack-s rating-actions">
-        {!session ? <p className="muted small"><Link to="/account">Sign in</Link> to rate pints and pubs you've been to.</p>
+        {!session ? <SignUpNudge text="Sign up to rate pints and pubs you've been to." />
           : !st ? null
           : st.own_pub ? <p className="muted small">You can't rate your own pub.</p>
           : st.can_rate ? (

@@ -211,7 +211,7 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
         </>
       )}
       {!signedIn ? (
-        <Link to="/account" className="button primary">Sign in to trade</Link>
+        <Link to="/account?create=1" className="button primary" data-testid="sign-up-nudge">Sign up to trade</Link>
       ) : !hasAccount ? (
         <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start with 100 Pint Credits (PC)"}</button>
       ) : (
