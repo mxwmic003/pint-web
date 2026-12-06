@@ -1,3 +1,4 @@
+import { FriendQrScanner } from "../components/FriendQrScanner";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -290,6 +291,7 @@ function AddFriend() {
           <input aria-label="Friend code" placeholder="Friend code, e.g. 7F3A9-C21B0" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
           <button className="secondary" disabled={codeChars < 10}>Add</button>
         </form>
+        <FriendQrScanner onCode={(c) => { setCode(c); send({ code: c }); }} />
         <p className="muted small">They'll find their code under Friends &gt; My friend code.</p>
       </section>
       {message && <p className="notice" role="status">{message}</p>}

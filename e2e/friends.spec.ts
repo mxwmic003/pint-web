@@ -158,3 +158,28 @@ test("signed out, Friends asks you to sign in", async ({ page }) => {
   await page.goto("#/friends");
   await expect(page.getByRole("heading", { name: "Sign up to use Friends" })).toBeVisible();
 });
+
+test("A adds OWNER by scanning OWNER's friend QR (a photo of it here), read on the device", async ({ browser }) => {
+  const a = await personOnIPhone(browser, "A");
+  const o = await personOnIPhone(browser, "OWNER");
+  for (const [p, name] of [[a.page, `web_qa${tag}`], [o.page, `web_qo${tag}`]] as const) {
+    await p.goto("#/friends");
+    if (await p.getByLabel("Choose a username").isVisible().catch(() => false)) await setUp(p, name);
+  }
+  await o.page.goto("#/friends/code");
+  const qr = await o.page.locator(".qr-frame").screenshot();
+
+  const sent: string[] = [];
+  a.page.on("request", (r) => sent.push(r.postData() ?? ""));
+  await a.page.goto("#/friends/add");
+  await expect(a.page.getByRole("button", { name: "📷 Scan their QR code" })).toBeVisible();
+  await a.page.getByLabel("Photo of a friend code").setInputFiles({ name: "code.png", mimeType: "image/png", buffer: qr });
+  await expect(a.page.getByRole("status").first()).toHaveText(/^(Request sent\.|You're now friends\.|You're already friends\.|You've already sent a request\.)$/);
+  expect(sent.every((s) => s.length < 2000)).toBe(true); // only the code went to the server, never the picture
+
+  // A photo that isn't a friend code says so
+  await a.page.getByLabel("Photo of a friend code").setInputFiles({ name: "other.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
+  await expect(a.page.getByText(/Couldn't read that photo|No Pint Trader friend code found/)).toBeVisible();
+  await a.context.close();
+  await o.context.close();
+});

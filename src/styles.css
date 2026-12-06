@@ -362,3 +362,4 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .badge-tile.earned { opacity: 1; } .badge-tile:not(.earned) .badge-icon { filter: grayscale(1); }
 .badge-icon { font-size: 26px; } .badge-tile .progress { width: 100%; }
 .plain-button { width: 100%; background: none; border: 0; padding: 8px 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.qr-video { width: 100%; max-width: 360px; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: #000; }
