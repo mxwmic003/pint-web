@@ -51,6 +51,7 @@ export const LIVE_SQL = {
   // 27a-rewards-photos.sql (menu/receipt photos for points, the bounty map, scout leaderboards): NOT live yet, so on
   // only in the browser tests (the test project has it). Set to true once Michael has run 27a on live.
   rewardsPhotos: IS_TEST_PROJECT,
+  passport: IS_TEST_PROJECT, // 28a-passport.sql (Pint passport): not live yet; true once Michael has run it on live
 };
 
 // Where people write to for help (shown on Delete my account)

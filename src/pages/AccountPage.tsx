@@ -59,6 +59,12 @@ export function AccountPage() {
           <p className="muted small">Points for keeping prices right. They count once other visitors confirm them.</p>
         </Card>
       )}
+      {LIVE_SQL.passport && (
+        <Card>
+          <Link className="link-row row-between" to="/account/passport" data-testid="account-passport"><span className="strong">📕 Pint passport</span><span className="muted">›</span></Link>
+          <p className="muted small">A stamp for every pub you've been to. Only you can see it.</p>
+        </Card>
+      )}
       <PreferencesRow />
       <MyPubsCard />
       <AdminLink />
