@@ -15,7 +15,8 @@ import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { LIVE_SQL } from "../config";
 import { PubRatings } from "../components/PubRatings";
 import { CheckInHere } from "./FriendsPage";
-import { confirmPrice, describePoints, fetchRewardHistory, stillToCheck } from "../lib/rewards";
+import { confirmPrice, describePoints, fetchRewardHistory, photoMessage, photoToJpegBase64, sendPhoto, stillToCheck } from "../lib/rewards";
+import { isBounty } from "../lib/pubs";
 import { Chip } from "../components/FilterSheet";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
@@ -82,12 +83,17 @@ export function PubPage() {
         </section>
       )}
 
+      {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && isBounty(p) && (
+        <p className="notice bounty-banner" data-testid="bounty">🎯 <strong>Bounty:</strong> no price checked here for 30 days. Report a price or photograph the menu for double Price Scout points.</p>
+      )}
       {session && LIVE_SQL.rewards && !p.on_pint_trader && <StillThePrice pub={p} city={city} onChanged={(name) => setReporting(name)} />}
 
       {session ? (
         reporting != null ? <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />
           : <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
+
+      {session && LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
 
       <WhatsHere pub={p} />
       {session && <ReportPubProblem pubId={p.id} />}
@@ -310,5 +316,50 @@ function WhatsHere({ pub }: { pub: Pub }) {
       )}
       {asked >= 2 && message && <p className="muted small" role="status">{message}</p>}
     </>
+  );
+}
+
+/** Menu or receipt photo for points (rewards part 2, 27a): the phone's camera, shrunk here, read and checked by the server
+ *  (a real menu or receipt, this pub, not sent before), which saves the prices itself. The photo is never kept. */
+function MenuPhoto({ pubId }: { pubId: number }) {
+  const qc = useQueryClient();
+  const [kind, setKind] = useState<"menu" | "receipt">("menu");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [drinks, setDrinks] = useState<{ name: string; price: number }[]>([]);
+  const { city } = useCity();
+
+  async function picked(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setMessage(null); setDrinks([]);
+    try {
+      const result = await sendPhoto(pubId, kind, await photoToJpegBase64(file));
+      setDrinks(result.refused ? [] : result.drinks);
+      setMessage(photoMessage(result));
+      qc.invalidateQueries({ queryKey: ["pub", pubId] });
+      qc.invalidateQueries({ queryKey: ["my_rewards"] });
+      qc.invalidateQueries({ queryKey: ["my_reward_history"] });
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : serverMessage(e));
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Card title="📷 Photograph the menu or a receipt" subtitle="15 Price Scout points a photo once one of its prices is confirmed. Up to 5 photos a day earn points.">
+      <div className="segmented" role="group" aria-label="Photo of" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        <button type="button" className={kind === "menu" ? "on" : ""} aria-pressed={kind === "menu"} onClick={() => setKind("menu")}>Menu</button>
+        <button type="button" className={kind === "receipt" ? "on" : ""} aria-pressed={kind === "receipt"} onClick={() => setKind("receipt")}>Receipt</button>
+      </div>
+      <label className={`button ${busy ? "disabled" : ""}`}>
+        {busy ? "Reading the photo…" : kind === "menu" ? "Take a photo of the menu" : "Take a photo of the receipt"}
+        <input type="file" accept="image/*" capture="environment" className="visually-hidden" aria-label={`Photo of the ${kind}`} disabled={busy}
+          onChange={(e) => { picked(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {message && <p className="small strong" role="status" data-testid="photo-result">{message}</p>}
+      {drinks.length > 0 && (
+        <ul className="rows">{drinks.map((d) => <li key={d.name} className="row-between small"><span>{d.name}</span><span className="mono">{money(d.price, city)}</span></li>)}</ul>
+      )}
+      <p className="muted tiny">A real menu or receipt at this pub (receipts from the last 14 days, with the date showing), not a screen. Only the prices are kept, never the photo.</p>
+    </Card>
   );
 }

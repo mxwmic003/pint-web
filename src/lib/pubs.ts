@@ -92,6 +92,10 @@ export async function fetchPubPoints(city: City): Promise<PubPoint[]> {
 export const livePrice = (d: DrinkRow) => d.live_price ?? d.price;
 export const isDeal = (d: DrinkRow) => livePrice(d) < d.price - 0.001;
 export const featured = (p: Pub): DrinkRow | undefined => p.drinks[0];
+/** The bounty map (27a): no price checked here in 30 days, so a report or photo earns double Price Scout points */
+export const isBounty = (p: { drinks: { price: number | null; price_checked_at: string | null }[] }, now = Date.now()) =>
+  !p.drinks.some((d) => d.price != null && d.price_checked_at != null && Date.parse(d.price_checked_at) > now - 30 * 86_400_000);
+
 export const isStale = (d: DrinkRow, now = Date.now()) => !!d.price_checked_at && new Date(d.price_checked_at).getTime() < now - 30 * 86_400_000;
 
 export function trustLine(d: DrinkRow): string {

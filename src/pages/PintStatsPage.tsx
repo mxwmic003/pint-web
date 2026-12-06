@@ -331,7 +331,7 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
       </StatCard>
 
       {session && (
-        <StatCard title="Your leaderboard name" subtitle="Off by default. Also in Me > Settings."><LeaderboardNameControl /></StatCard>
+        <StatCard title="Your leaderboard name" subtitle="Off by default. Also on Me."><LeaderboardNameControl /></StatCard>
       )}
     </>
   );

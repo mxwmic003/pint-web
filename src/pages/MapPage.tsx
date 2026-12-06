@@ -1,4 +1,6 @@
 import { ExplorePill } from "../components/ExplorePill";
+import { isBounty } from "../lib/pubs";
+import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -136,7 +138,7 @@ export function MapPage() {
           el: () => {
             const e = labelled.has(pub.id) && pint
               ? button("map-pin", money(livePrice(pint), city), pinLabel(pub, city))
-              : button(`map-dot${pint ? "" : " empty"}`, "", pinLabel(pub, city));
+              : button(`map-dot${pint ? "" : " empty"}${LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub) ? " bounty" : ""}`, "", pinLabel(pub, city));
             if (faded) e.classList.add("faded");
             return e;
           },
@@ -200,7 +202,8 @@ export function MapPage() {
         <div className="map-card card" role="dialog" aria-label={selected.name}>
           <div className="row-between">
             <span className="grow"><span className="row-title block">{selected.name}</span>
-              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : "No price yet"}</span></span>
+              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : "No price yet"}
+                {LIVE_SQL.rewardsPhotos && !selected.on_pint_trader && isBounty(selected) && <span className="strong accent"> · Bounty ×2</span>}</span></span>
             <button className="link" aria-label="Close" onClick={() => setSelected(null)}>✕</button>
           </div>
           <div className="button-row start">

@@ -86,3 +86,60 @@ export async function fetchRewardCredit(): Promise<RewardCredit> {
   if (error) throw error;
   return data as RewardCredit;
 }
+
+// ---- Rewards parts 2 and 3 (27a) ----
+
+/** What read-menu says about a menu or receipt photo: the drinks it read, and the points (or why not) */
+export interface PhotoResult {
+  drinks: { name: string; price: number }[];
+  saved?: { saved: number; points: number; status: string; reason: string | null };
+  refused?: string;
+}
+
+/** Shrink a photo to at most 1600 px and turn it into JPEG base64 (the photo itself is never kept anywhere) */
+export async function photoToJpegBase64(file: Blob, max = 1600): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const url = canvas.toDataURL("image/jpeg", 0.8);
+  return url.slice(url.indexOf(",") + 1);
+}
+
+/** Send a photo to read-menu, which reads it, checks it and saves the prices itself (signed in only) */
+export async function sendPhoto(pubId: number, kind: "menu" | "receipt", image: string): Promise<PhotoResult> {
+  const { data, error } = await supabase.functions.invoke("read-menu", { body: { image, pub_id: pubId, kind } });
+  if (error) {
+    // read-menu's own words (e.g. "Please sign in first") are in the reply body
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(body?.error ?? "Couldn't read the photo. Please try again.");
+  }
+  return data as PhotoResult;
+}
+
+/** What to say after a photo */
+export function photoMessage(r: PhotoResult): string {
+  if (r.refused) return r.refused;
+  if (!r.drinks.length) return "We couldn't find any pint prices in that photo. Try closer, with the prices in focus.";
+  const n = r.saved?.saved ?? r.drinks.length;
+  const prices = `${n} ${n === 1 ? "price" : "prices"} saved`;
+  if (r.saved?.status === "pending" && r.saved.points > 0) return `${prices}. +${r.saved.points} points, pending until one of them is confirmed.`;
+  return `${prices}. No points this time${r.saved?.reason ? `: ${r.saved.reason}` : "."}`;
+}
+
+/** Price Scout leaderboards (27a): verified points only, opt-in names only */
+export interface ScoutRow { rank: number; name: string; points: number; prices: number; is_me: boolean }
+export async function fetchScoutLeaderboard(area: string | null, days = 30): Promise<ScoutRow[]> {
+  const { data, error } = await supabase.rpc("scout_leaderboard", { p_area: area, p_days: days });
+  if (error) throw error;
+  return (data ?? []) as ScoutRow[];
+}
+export interface ScoutWeek { top: { rank: number; name: string; points: number; is_me: boolean }[]; me: { points: number; prices: number; pubs: number } | null }
+export async function fetchScoutOfTheWeek(): Promise<ScoutWeek> {
+  const { data, error } = await supabase.rpc("scout_of_the_week");
+  if (error) throw error;
+  return data as ScoutWeek;
+}

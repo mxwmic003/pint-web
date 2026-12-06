@@ -48,6 +48,9 @@ export const LIVE_SQL = {
   rewards: true,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
   rewardCredit: true,  // 24a (my_reward_credit, shown on Price Scout)
   rotatingQr: true,    // 24c-rotating-qr.sql (a pint's QR changes every 30 seconds)
+  // 27a-rewards-photos.sql (menu/receipt photos for points, the bounty map, scout leaderboards): NOT live yet, so on
+  // only in the browser tests (the test project has it). Set to true once Michael has run 27a on live.
+  rewardsPhotos: IS_TEST_PROJECT,
 };
 
 // Where people write to for help (shown on Delete my account)

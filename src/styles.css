@@ -348,3 +348,8 @@ body.sheet-open { overflow: hidden; }
   background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
 .city-chip select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
 .city-chip.on-hero { color: var(--hero-text); background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .3); font-size: 16px; }
+
+/* The bounty map (27a): a target on pubs with no price checked in 30 days */
+.map-dot.bounty { background: var(--accent); box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent); }
+.bounty-banner { border-left: 4px solid var(--accent); }
+label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-events: none; }
