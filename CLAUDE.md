@@ -12,6 +12,18 @@ realistic time estimates, commit messages and a "For the docs" note at the end o
 never commit, push, deploy or run SQL against the real database without the founder's OK).
 Read `ROADMAP.md` in the app repo at the start of each session (row 18 is the web plan).
 
+## Working fast
+
+The working style in the app repo's CLAUDE.md applies here too, including:
+
+- **Day mode** (agreed 5 Dec): when Michael gives a list, work through ALL of it without waiting for him. Each item on
+  its own branch (stacked on the previous unmerged branch if it depends on it); commit and push branches freely; run the
+  tests at the end of each item. Don't stop to ask: make sensible decisions and list them. Only stop for: SQL on live,
+  deploying to live (except publishing pint-web after its tests pass), a security or legal decision, spending money, or
+  deleting data. When something needs Michael, put it on the list and carry on with the next item that doesn't depend
+  on it. Finish with ONE combined list: SQL to run in order, things to test with steps, decisions, commit messages,
+  "For the docs". Keep a `QUEUE.md`: if the list is finished early, start the next item in QUEUE.md.
+
 ## Build, test, run
 
 ```bash
