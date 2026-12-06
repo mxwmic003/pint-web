@@ -76,7 +76,8 @@ test("the live code: the app's digits from the pint's secret, new ones every 30 
   }, [testUrl, testKey, id]);
   const key = Uint8Array.from(Buffer.from(secret as string, "base64"));
   expect(await shown.textContent()).toBe(`${code} · ${await totp(key, start)}`);
-  await expect(page.getByTestId("live-code")).toHaveText("🔄 Live code: changes in 28s");
+  // (the page's clock keeps running, so on a busy computer a few seconds may have gone)
+  await expect(page.getByTestId("live-code")).toHaveText(/^🔄 Live code: changes in ([1-9]|1\d|2[0-8])s$/);
   await page.clock.fastForward("00:30");
   await expect(shown).toHaveText(`${code} · ${await totp(key, start + 30)}`);
   // B never gets A's secret

@@ -5,11 +5,11 @@ import { testValue } from "./helpers";
 // shows in the list, under "Match on" in the filters, and as "Showing" on the pub page. A visitor sees it all.
 const PUB = "The Lamplighter (test)"; // in the list around the centre
 
-async function addGame(): Promise<string> {
+function addGame(): string {
   return testValue(
     `insert into pub_screenings (pub_id, title, sport, starts_at, ends_at, sound, note, deal_percent)
      select id, 'Web Test Derby', 'football', now() - interval '20 minutes', now() + interval '100 minutes', false, 'Garden screen', 20
-       from pubs where name = :'pub' returning id`, { pub: PUB });
+       from pubs where name = :'pub' returning id`, { pub: PUB }).split("\n")[0];
 }
 
 async function search(page: Page, text: string) {

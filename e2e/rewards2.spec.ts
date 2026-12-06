@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { personOnIPhone } from "./helpers";
-import { testUrl } from "./env";
+import { testKey, testUrl } from "./env";
 
 // Rewards parts 2 and 3 (27a, on the test project): menu and receipt photos for points, the bounty map, and the Price
 // Scout leaderboards. The photo tests answer for read-menu here (page.route), so no photo goes to the AI (no cost).
@@ -23,7 +23,7 @@ test("a menu photo: shrunk to a JPEG, sent to read-menu with the pub, and the po
     await route.fulfill({ json: { drinks: [{ name: "Guinness", price: 6.2 }, { name: "Camden Hells", price: 6.5 }], saved: { saved: 2, points: 15, status: "pending", reason: null } } });
   });
   await openPub(page, "Night Owl", "The Night Owl (test)");
-  const card = page.getByRole("region", { name: "📷 Photograph the menu or a receipt" });
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "📷 Photograph the menu or a receipt" }) });
   await card.getByLabel("Photo of the menu").setInputFiles({ name: "menu.png", mimeType: "image/png", buffer: PHOTO });
   await expect(card.getByTestId("photo-result")).toHaveText("2 prices saved. +15 points, pending until one of them is confirmed.");
   await expect(card).toContainText("Camden Hells");
@@ -44,10 +44,12 @@ test("a menu photo: shrunk to a JPEG, sent to read-menu with the pub, and the po
 test("read-menu answers pint-web's pages (CORS), and refuses a bad request before any AI", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A");
   await page.goto("#/home");
-  const reply = await page.evaluate(async (url) => {
-    const r = await fetch(`${url}/functions/v1/read-menu`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  const reply = await page.evaluate(async ([url, key]) => {
+    const raw = Object.keys(localStorage).find((k) => k.includes("auth-token"));
+    const token = JSON.parse(localStorage.getItem(raw!)!).access_token;
+    const r = await fetch(`${url}/functions/v1/read-menu`, { method: "POST", headers: { apikey: key, Authorization: `Bearer ${token}`, "content-type": "application/json" }, body: "{}" });
     return { status: r.status, body: await r.json() };
-  }, testUrl);
+  }, [testUrl, testKey]);
   expect(reply.status).toBe(400);
   expect(reply.body.error).toBe("Please send one photo under 5 MB");
   await context.close();
