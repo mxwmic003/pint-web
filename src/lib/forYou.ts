@@ -92,15 +92,22 @@ export function keywords(text: string): SearchQuery {
   return q;
 }
 
-/** Signed in: parse-search (Claude Haiku) turns the words into a query. Only {text} is sent: no location, no profile */
+/** Signed in: parse-search (Claude Haiku) turns the words into a query. Only {text} is sent: no location, no profile.
+ *  The same words again in this visit are answered here, without asking the server (it has its own cache too). */
+const understood = new Map<string, SearchQuery>();
 export async function understand(text: string): Promise<SearchQuery> {
+  const key = text.toLowerCase().replace(/\s+/g, " ").trim();
+  const known = understood.get(key);
+  if (known) return known;
   const { data, error } = await supabase.functions.invoke("parse-search", { body: { text } });
   if (error) {
     const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
     const status = (error as { context?: Response }).context?.status;
-    throw new Error(status === 429 ? "That's 30 AI searches for today. Try again tomorrow, or search without AI." : body?.error ?? "Couldn't understand that. Try other words.");
+    throw new Error(body?.error ?? (status === 429 ? "That's today's AI searches used up. The filters still work." : "Couldn't understand that. Try other words."));
   }
-  return (data as { query: SearchQuery }).query;
+  const q = (data as { query: SearchQuery }).query;
+  understood.set(key, q);
+  return q;
 }
 
 /** Run a query over the pubs already loaded, here in the browser (like the app's ForYou.run) */

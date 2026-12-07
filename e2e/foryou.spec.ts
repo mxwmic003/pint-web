@@ -41,12 +41,20 @@ test("Ask, signed in: only the words go to parse-search, and the results say who
   await expect(results.getByTestId("understood-by")).toHaveText("Understood by Pint Trader's AI (Claude).");
   expect(body).toEqual({ text: "cheap london pride" });
 
-  // 30 a day used: says so, and still searches without AI
+  // The same words again in this visit: answered in the browser, not sent again
+  const calls: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("parse-search")) calls.push(r.url()); });
+  await page.getByLabel("Ask in plain English").fill("Cheap  London Pride");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(results).toContainText("London Pride under £10");
+  expect(calls).toEqual([]);
+
+  // Today's searches used up (20 a day): the server's words, and it still searches without AI
   await page.unroute("**/functions/v1/parse-search");
-  await page.route("**/functions/v1/parse-search", (route) => route.fulfill({ status: 429, json: { error: "Too many searches today" } }));
+  await page.route("**/functions/v1/parse-search", (route) => route.fulfill({ status: 429, json: { error: "That's today's AI searches used up. The filters still work." } }));
   await page.getByLabel("Ask in plain English").fill("ale");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("30 AI searches for today");
+  await expect(page.getByRole("status")).toHaveText("That's today's AI searches used up. The filters still work.");
   await expect(results.getByTestId("understood-by")).toHaveText("Understood in this browser.");
   await context.close();
 });
