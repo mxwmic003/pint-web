@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { serverMessage } from "../lib/sim";
-import { approveLabel, decide, fetchCounts, fetchIsAdmin, fetchQueue, fetchScorecard, KINDS, kindLabel, type QcItem, type ScoreWeek } from "../lib/qc";
+import { approveLabel, decide, fetchCounts, fetchIsAdmin, fetchQcStatus, fetchQueue, fetchScorecard, KINDS, kindLabel, type QcItem, type ScoreWeek } from "../lib/qc";
+import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
 
 // The data QC hub (Build Checklist row 133): one review queue, one-tap decisions, the weekly scorecard. Admins only:
@@ -35,6 +36,7 @@ function Hub() {
     <div className="stack">
       <PageHeader title="Data QC" back="/account" backLabel="Me" />
       <Scorecard />
+      {LIVE_SQL.qcAuto && <AutomaticChecks />}
       <section className="card" aria-label="Review queue">
         <h2>Review queue · {total} waiting</h2>
         <div className="chips wrap" role="group" aria-label="Show">
@@ -58,7 +60,9 @@ function Hub() {
 function QcRow({ item, onDone }: { item: QcItem; onDone: () => void }) {
   const info = KINDS[item.kind];
   const [fixing, setFixing] = useState(false);
-  const [value, setValue] = useState<string>(item.evidence.price != null ? String(item.evidence.price) : item.kind === "drink_name" ? String(item.evidence.drink ?? "") : "");
+  const [value, setValue] = useState<string>(item.evidence.price != null ? String(item.evidence.price)
+    : item.kind === "drink_name" ? String(item.evidence.drink ?? "")
+    : item.kind === "name_drift" ? String(item.evidence.suggested ?? item.evidence.drink ?? "") : "");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -167,5 +171,38 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
       <span className="mono strong">{value}</span>
       {hint && <span className="muted tiny block">{hint}</span>}
     </div>
+  );
+}
+
+const CHECK_NAMES: Record<string, string> = {
+  sweep_ran: "Nightly sweep ran", sweep_errors: "No check failed", new_findings: "New findings", queue: "Queue size",
+  median_age_days: "Median price age", coverage_drop: "Coverage (4 weeks)", spot_accuracy: "Spot-checks right",
+  ai_misread_pct: "AI misreads", open_disagreements: "Open disagreements",
+};
+
+/** The automatic checks (36a): each health check against its threshold (red ones are also sent to Sentry daily) */
+function AutomaticChecks() {
+  const status = useQuery({ queryKey: ["qc_status"], queryFn: fetchQcStatus, refetchInterval: 5 * 60_000 });
+  const s = status.data;
+  return (
+    <section className="card" aria-label="Automatic checks">
+      <h2>Automatic checks</h2>
+      {status.isError && <p className="error">Couldn't load the automatic checks.</p>}
+      <ul className="rows">
+        {(s?.health ?? []).map((h) => (
+          <li key={h.check_name} className="row-between" data-testid="qc-health">
+            <span><span aria-hidden="true">{h.ok ? "✅" : "⚠️"}</span> <strong>{CHECK_NAMES[h.check_name] ?? h.check_name}</strong>
+              <span className="muted small block">{h.detail}</span></span>
+            <span className={`small strong ${h.ok ? "good" : "up"}`}>{h.ok ? "OK" : "Needs a look"}</span>
+          </li>
+        ))}
+      </ul>
+      {s?.last_sweep && (
+        <p className="muted small">Last nightly sweep {new Date(s.last_sweep.started_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}:
+          {" "}{s.last_sweep.new_flags} new, {s.last_sweep.resolved} closed by themselves{s.last_sweep.errors ? `, ${s.last_sweep.errors} checks failed` : ""}.</p>
+      )}
+      {s && <p className="muted small">AI re-reads (4 weeks): {s.rechecks.menus} menus, {s.rechecks.compared} prices compared,
+        {" "}{s.rechecks.mismatched} read differently from the same menu.</p>}
+    </section>
   );
 }

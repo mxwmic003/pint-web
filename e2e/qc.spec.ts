@@ -118,3 +118,29 @@ test("drinkers can't see the hub or use its functions", async ({ browser }) => {
   expect(answers[5]).toMatch(/^4\d\d /); // not callable at all
   await context.close();
 });
+
+test("automatic checks (36a): an entry check's finding in the queue, decided in one tap, and the health card", async ({ browser }) => {
+  const night = pubId("The Night Owl (test)");
+  const before = testValue("select coalesce(opening_schedule::text, '') from pubs where id = :'p'", { p: night });
+  try {
+    // impossible hours: the entry check flags them the moment they're saved
+    testValue(`update pubs set opening_schedule = '{"mo": [["23:00", "11:00"]]}' where id = :'p'`, { p: night });
+    testValue("select qc_nightly_sweep(false)");   // so the health card has a sweep to show
+    const { context, page } = await personOnIPhone(browser, "OWNER");
+    await page.goto("#/admin");
+    const card = page.getByRole("region", { name: "Automatic checks" });
+    await expect(card.getByTestId("qc-health")).toHaveCount(9);
+    await expect(card.getByTestId("qc-health").filter({ hasText: "Nightly sweep ran" })).toContainText("OK");
+    const queue = page.getByRole("region", { name: "Review queue" });
+    await queue.getByRole("button", { name: /^Opening hours \(\d+\)$/ }).click();
+    const item = queue.getByRole("listitem", { name: /^Opening hours: Closes before it opens on Monday/ }).filter({ hasText: "The Night Owl (test)" });
+    await item.getByRole("button", { name: "Hours are right" }).click();
+    await expect(item).toHaveCount(0);
+    expect(testValue("select status from qc_flags where kind = 'hours_check' and pub_id = :'p' order by id desc limit 1", { p: night })).toBe("decided");
+    await context.close();
+  } finally {
+    testValue(`update pubs set opening_schedule = nullif(:'s', '')::jsonb where id = :'p';
+               delete from qc_flags where pub_id = :'p' and kind = 'hours_check';
+               delete from qc_reviews where kind = 'hours_check';`, { p: night, s: before });
+  }
+});

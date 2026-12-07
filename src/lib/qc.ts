@@ -46,7 +46,28 @@ export const KINDS: Record<string, KindInfo> = {
   checkin_note: { label: "Reported check-in notes", approve: "Keep", reject: "Remove note" },
   leaderboard_name: { label: "Reported names", approve: "Keep name", reject: "Reset name" },
   spot_check: { label: "Spot-checks", approve: "Right", reject: "Wrong" },
+  // Found by the automatic checks (36a): entry checks, the nightly sweep and the weekly AI re-read
+  stale_pub: { label: "Stale pubs", approve: "Keep: check later" },
+  type_outlier: { label: "Far from the area's type median", approve: "Price is right", fix: { label: "Correct it", field: "price" }, reject: "Remove price" },
+  recheck_mismatch: { label: "AI re-read differs", approve: "Saved price is right", fix: { label: "Correct it", field: "price" }, reject: "Remove price" },
+  near_duplicate: { label: "Two pubs at one spot", approve: "Same pub: hide one", fix: { label: "Choose which to hide", field: "remove" }, reject: "Different pubs" },
+  osm_gone: { label: "Gone from OpenStreetMap", approve: "Closed: hide it", reject: "Still open" },
+  quiet_pub: { label: "Quiet, or website gone", approve: "Closed: hide it", reject: "Still open" },
+  hours_check: { label: "Opening hours", approve: "Hours are right", reject: "Clear these hours" },
+  pub_location: { label: "Outside the city", approve: "Position is right", reject: "Not a pub here: hide" },
+  name_drift: { label: "Drink-name drift", approve: "Keep the name", fix: { label: "Rename", field: "name" } },
+  rating_burst: { label: "Rating bursts", approve: "Ratings are fine", reject: "Stop counting them" },
+  owner_circle: { label: "Rated by the owner's friends", approve: "Ratings are fine", reject: "Stop counting them" },
 };
+
+/** The automatic checks' health (36a): each check against its threshold, the last sweep, the AI re-reads */
+export interface HealthRow { check_name: string; value: number | null; threshold: number | null; ok: boolean; detail: string }
+export interface QcStatus {
+  health: HealthRow[];
+  last_sweep: { started_at: string; finished_at: string | null; new_flags: number; resolved: number; errors: number } | null;
+  rechecks: { menus: number; same_menu: number; compared: number; mismatched: number };
+}
+export const fetchQcStatus = () => call<QcStatus>("qc_status");
 export const kindLabel = (k: string) => KINDS[k]?.label ?? k;
 
 /** A pub report's Confirm hides the pub only for "closed" and "duplicate" */
