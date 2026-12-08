@@ -312,3 +312,27 @@ export async function reportPub(pubId: number, kind: "closed" | "duplicate" | "w
   if (error) throw error;
   return String(data);
 }
+
+/** Every area label in the city ("Borough · SE1"), with how many pubs each has: the home-area list (matched locally) */
+export async function fetchAreaLabels(city: City): Promise<{ label: string; pubs: number }[]> {
+  const counts = new Map<string, number>();
+  for (let from = 0; from < 20_000; from += 1000) {
+    const { data, error } = await supabase.from("pubs").select("area")
+      .gte("latitude", city.min_lat).lte("latitude", city.max_lat).gte("longitude", city.min_lng).lte("longitude", city.max_lng)
+      .not("area", "is", null).order("id").range(from, from + 999);
+    if (error) throw error;
+    for (const r of data as { area: string }[]) counts.set(r.area, (counts.get(r.area) ?? 0) + 1);
+    if (data.length < 1000) break;
+  }
+  return [...counts].map(([label, pubs]) => ({ label, pubs }));
+}
+
+/** Area labels matching what's typed: any word starting with it first ("bor" finds "Borough · SE1"), then anywhere */
+export function labelsMatching(labels: { label: string; pubs: number }[], text: string, limit = 8): string[] {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const starts = (l: string) => l.toLowerCase().split(/[\s·,-]+/).some((w) => w.startsWith(q)) || l.toLowerCase().startsWith(q);
+  return labels.filter((l) => l.label.toLowerCase().includes(q))
+    .sort((a, b) => Number(starts(b.label)) - Number(starts(a.label)) || b.pubs - a.pubs || a.label.localeCompare(b.label))
+    .slice(0, limit).map((l) => l.label);
+}

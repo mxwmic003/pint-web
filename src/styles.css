@@ -392,3 +392,8 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .page.has-bubble { padding-bottom: calc(var(--tabbar-height) + 100px + env(safe-area-inset-bottom)); }
 .ask-sheet .sheet-head { padding: 14px 16px 0; } .ask-sheet .sheet-body { padding: 12px 16px 16px; overflow-y: auto; }
 @media (prefers-reduced-motion: reduce) { .ask-bubble { transition: none; } .ask-bubble:active { transform: none; } }
+.area-picker { position: relative; }
+.area-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; list-style: none; margin: 0; padding: 4px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / .15); max-height: 260px; overflow-y: auto; }
+.area-list li { padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--text); }
+.area-list li.on, .area-list li:hover { background: var(--line); }

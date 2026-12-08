@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router";
 import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
 import { useCity } from "../lib/city";
 import { Card, PageHeader } from "../components/PageHeader";
+import { AreaPicker } from "../components/AreaPicker";
 import {
   DRINK_CHOICES, loadPreferences, markWelcomeDone, savePreferences, toggle, USE_CHOICES, VIBE_CHOICES, welcomeDone, type Preferences,
 } from "../lib/preferences";
@@ -63,7 +64,7 @@ function Questions({ onDone }: { onDone: () => void }) {
       {step === 0 && <ChoiceGrid label={TITLES[0]} choices={USE_CHOICES} selected={prefs.uses} onChange={(uses) => setPrefs({ ...prefs, uses })} />}
       {step === 1 && <ChoiceGrid label={TITLES[1]} choices={DRINK_CHOICES} selected={prefs.drinks} onChange={(drinks) => setPrefs({ ...prefs, drinks })} />}
       {step === 2 && <ChoiceGrid label={TITLES[2]} choices={VIBE_CHOICES} selected={prefs.vibes} onChange={(vibes) => setPrefs({ ...prefs, vibes })} />}
-      {step === 3 && <input aria-label="Home area" placeholder="e.g. Clapham or SW4" value={prefs.homeArea} onChange={(e) => setPrefs({ ...prefs, homeArea: e.target.value })} />}
+      {step === 3 && <AreaPicker value={prefs.homeArea} onChange={(homeArea) => setPrefs({ ...prefs, homeArea })} />}
       <div className="row-between">
         <button type="button" className="link" onClick={next}>Skip</button>
         <button type="button" className="primary narrow" onClick={next}>{step === 3 ? "Done" : "Next"}</button>
@@ -95,7 +96,7 @@ export function PreferencesPage() {
       <Card title="Favourite drinks"><ChoiceGrid label="Favourite drinks" choices={DRINK_CHOICES} selected={prefs.drinks} onChange={(drinks) => set({ ...prefs, drinks })} /></Card>
       <Card title="Your kind of pub"><ChoiceGrid label="Your kind of pub" choices={VIBE_CHOICES} selected={prefs.vibes} onChange={(vibes) => set({ ...prefs, vibes })} /></Card>
       <Card title="Home area">
-        <input aria-label="Home area" placeholder="e.g. Clapham or SW4" value={prefs.homeArea} onChange={(e) => set({ ...prefs, homeArea: e.target.value })} />
+        <AreaPicker value={prefs.homeArea} onChange={(homeArea) => set({ ...prefs, homeArea })} />
         <p className="muted small">Kept in this browser only, never sent. Later, Home uses it to show what you'd like first.</p>
       </Card>
     </div>
