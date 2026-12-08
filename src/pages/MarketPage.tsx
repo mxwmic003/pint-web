@@ -1,3 +1,4 @@
+import { useCity } from "../lib/city";
 import { LIVE_SQL } from "../config";
 import { useMemo, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
@@ -19,6 +20,7 @@ import { TradeFeed } from "../components/TradeFeed";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
+  const { city } = useCity();
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const [typeFilter, setTypeFilter] = useState(loadTypeFilter);
@@ -63,7 +65,7 @@ export function MarketPage() {
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
           <div className="hero-number">
-            <span>{pc(total)}</span>
+            <span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">· practice {city.currency_symbol}</span>
             <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
           <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>

@@ -138,3 +138,11 @@ export const NEWS_CATEGORIES: Record<string, string> = {
   pubs: "New pubs", prices: "Prices", drinks: "Drinks", tax: "Tax & licensing", weather: "Weather", deals: "Deals",
 };
 export const categoryLabel = (c: string) => NEWS_CATEGORIES[c] ?? "Demand";
+
+/** "Where your PC went" (37a, my_pc_ledger): every Pint Credit in and out, so the numbers add up. difference must be 0. */
+export interface PcLedger {
+  summary: { start: number; bought: number; sold: number; fees: number; auctions_won: number; auctions_sold: number;
+             expected_cash: number; cash: number; difference: number; holdings_value: number; total: number };
+  lines: { at: string; kind: "start" | "buy" | "sell" | "fee" | "auction_won" | "auction_sold"; text: string; amount: number; balance: number }[];
+}
+export const fetchPcLedger = (limit = 200) => rpc<PcLedger>("my_pc_ledger", { p_limit: limit });

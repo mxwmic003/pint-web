@@ -97,3 +97,18 @@ test("live trades show your own trade as You", async ({ page }) => {
   const feed = page.locator("section", { has: page.getByRole("heading", { name: "Live trades" }) });
   await expect(feed).toContainText(/You bought 2 Guinness/);
 });
+
+test("Where your PC went: start, buys, sales and fees add up to today's cash; PC shows the city's currency", async ({ page }) => {
+  await page.goto("#/market");
+  await expect(page.getByTestId("pc-currency")).toHaveText("· practice £");
+  await page.goto("#/market/portfolio");
+  const card = page.getByRole("region", { name: "Where your PC went" });
+  await expect(card.getByTestId("pc-ledger")).toContainText("You started with");
+  await expect(card.getByRole("alert")).toHaveCount(0);   // no gap: it adds up
+  // and the numbers really add up, as shown
+  const nums = await card.getByTestId("pc-ledger").locator(".row-between").evaluateAll((rows) =>
+    Object.fromEntries(rows.map((r) => [r.firstElementChild!.textContent!, Number(r.lastElementChild!.textContent!.replace(/[^0-9.−+]/g, "").replace("−", "-").replace(/^\+/, ""))])));
+  const sum = nums["You started with"] + (nums["Bought drinks"] ?? 0) + (nums["Sold drinks"] ?? 0) + (nums["Sellers' fees"] ?? 0)
+    + (nums["Auctions you won"] ?? 0) + (nums["Your pints sold at auction"] ?? 0);
+  expect(Math.abs(sum - nums["Cash now"])).toBeLessThan(0.006);
+});
