@@ -48,17 +48,16 @@ export const LIVE_SQL = {
   rewards: true,       // 21a-rewards.sql (Price Scout, "Still £5.50?", points for price reports)
   rewardCredit: true,  // 24a (my_reward_credit, shown on Price Scout)
   rotatingQr: true,    // 24c-rotating-qr.sql (a pint's QR changes every 30 seconds)
-  // 27a-rewards-photos.sql (menu/receipt photos for points, the bounty map, scout leaderboards): NOT live yet, so on
-  // only in the browser tests (the test project has it). Set to true once Michael has run 27a on live.
-  rewardsPhotos: IS_TEST_PROJECT,
-  passport: IS_TEST_PROJECT, // 28a-passport.sql (Pint passport): not live yet; true once Michael has run it on live
-  reports: IS_TEST_PROJECT,  // 33a-reports.sql (Your month): not live yet; true once Michael has run it on live
-  rounds: IS_TEST_PROJECT,   // 32a-rounds.sql (pint IOUs, Save my seat): not live yet; true once Michael has run it on live
-  crawls: IS_TEST_PROJECT,   // 31a-crawls.sql (pub crawl planner): not live yet; true once Michael has run it on live
-  qcAuto: IS_TEST_PROJECT,   // 36a-qc-automation.sql (automatic QC checks in the hub): not live yet
-  auctions: IS_TEST_PROJECT, // 35a-practice-auctions.sql: not live yet; true once Michael has run it on live
-  aiSearch: IS_TEST_PROJECT, // 34a-ai-search.sql + the parse-search Edge Function: not live yet (costs per search)
-  matchDay: IS_TEST_PROJECT, // 30a-match-day.sql (Match on now): not live yet; true once Michael has run it on live
+  // Run on live 8 Dec 2026 (confirmed by calling each file's functions), so switched on:
+  rewardsPhotos: true, // 27a-rewards-photos.sql (menu/receipt photos for points, the bounty map, scout leaderboards)
+  passport: true,      // 28a-passport.sql (Pint passport)
+  reports: true,       // 33a-reports.sql (Your month)
+  rounds: true,        // 32a-rounds.sql (pint IOUs, Save my seat)
+  crawls: true,        // 31a-crawls.sql (pub crawl planner)
+  qcAuto: true,        // 36a-qc-automation.sql (automatic QC checks in the hub)
+  auctions: true,      // 35a-practice-auctions.sql (practice auctions)
+  aiSearch: true,      // 34a + 34b and the parse-search Edge Function (AI search, 20 a day, cached)
+  matchDay: true,      // 30a-match-day.sql (Match on now)
 };
 
 // Where people write to for help (shown on Delete my account)
