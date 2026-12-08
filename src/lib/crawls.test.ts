@@ -18,3 +18,12 @@ describe("pub crawls (like the app)", () => {
     expect(shareText({ title: "Friday", code: "AB12CD34" })).toBe('Join my pub crawl "Friday" on Pint Trader: code AB12CD34 (Me > Pub crawls), or https://mxwmic003.github.io/pint-web/#/crawl/AB12CD34');
   });
 });
+
+describe("Plan it for me: the words", async () => {
+  const { splitPlanWords } = await import("./crawls");
+  it("finds the number of stops and where it ends; the rest goes to parse-search", () => {
+    expect(splitPlanWords("4 cheap pubs in Shoreditch ending near Liverpool St")).toEqual({ stops: 4, end: "Liverpool St", rest: "4 cheap pubs in Shoreditch" });
+    expect(splitPlanWords("three pubs with gardens, finish at The Crown.")).toEqual({ stops: 3, end: "The Crown", rest: "three pubs with gardens" });
+    expect(splitPlanWords("cheap stout")).toEqual({ stops: null, end: null, rest: "cheap stout" });
+  });
+});

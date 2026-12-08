@@ -63,6 +63,7 @@ const router = createHashRouter([
       ...(LIVE_SQL.reports ? [{ path: "account/month", lazy: () => import("./pages/MyMonthPage").then((m) => ({ Component: m.MyMonthPage })) }] : []),
       ...(LIVE_SQL.crawls ? [
         { path: "account/crawls", lazy: () => import("./pages/CrawlsPage").then((m) => ({ Component: m.CrawlsPage })) },
+        { path: "crawl/plan", lazy: () => import("./pages/CrawlPlanPage").then((m) => ({ Component: m.CrawlPlanPage })) },
         { path: "crawl/:code", lazy: () => import("./pages/CrawlsPage").then((m) => ({ Component: m.CrawlPage })) },
       ] : []),
       ...(LIVE_SQL.passport ? [{ path: "account/passport", lazy: () => import("./pages/PassportPage").then((m) => ({ Component: m.PassportPage })) }] : []),
