@@ -15,6 +15,7 @@ import { serverMessage } from "../lib/sim";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { LIVE_SQL } from "../config";
 import { PubRatings } from "../components/PubRatings";
+import { PintsHere } from "../components/PintsHere";
 import { CheckInHere } from "./FriendsPage";
 import { confirmPrice, describePoints, fetchRewardHistory, photoMessage, photoToJpegBase64, sendPhoto, stillToCheck } from "../lib/rewards";
 import { isBounty } from "../lib/pubs";
@@ -50,6 +51,7 @@ export function PubPage() {
     <div className="stack">
       <NudgeTaste pub={p} />
       <PageHeader title={p.name} back="/explore" backLabel="Explore" />
+      <PintsHere pubId={p.id} />
       <section className="card row-between">
         <span className="muted small">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}</span>
         <a className="strong small" href={directions} target="_blank" rel="noreferrer">Directions</a>

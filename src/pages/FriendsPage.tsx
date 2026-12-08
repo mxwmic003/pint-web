@@ -1,5 +1,6 @@
 import { fetchFriendsSpots, spotWords } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
+import { PintsHere } from "../components/PintsHere";
 import { FriendQrScanner } from "../components/FriendQrScanner";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -445,9 +446,11 @@ function MyCheckIns() {
   });
   const [message, setMessage] = useState<string | null>(null);
   const list = items.data ?? [];
+  const justHere = Number(new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("pub")) || null;
   return (
     <div className="stack">
       <PageHeader title="My check-ins" back="/friends" backLabel="Friends" />
+      {justHere && <PintsHere pubId={justHere} />}
       {list.some((i) => i.here_now) && (
         <button className="secondary" onClick={async () => { try { await checkInLeave(); } catch (e) { setMessage(serverMessage(e)); } refresh(); }}>🚶 I've left</button>
       )}
@@ -542,7 +545,7 @@ function CheckInForm({ me }: { me: FriendsMe }) {
       const text = note.trim();
       await checkIn(p.id, text || null, audience);
       refresh();
-      navigate("/friends/check-ins");
+      navigate(`/friends/check-ins?pub=${id}`);   // shows "You have N pints here" if you do
     } catch (e) { setMessage(serverMessage(e)); setSaving(false); }
   }
   const delay = me.delay_minutes ?? 0;
