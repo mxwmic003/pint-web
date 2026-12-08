@@ -2,8 +2,8 @@ import { fetchFriendsSpots, spotWords } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
 import { PintsHere } from "../components/PintsHere";
 import { FriendQrScanner } from "../components/FriendQrScanner";
-import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { serverMessage } from "../lib/sim";
@@ -438,12 +438,16 @@ function MyCheckIns() {
   const refreshMe = () => qc.invalidateQueries({ queryKey: ["friends_me"] });
   const items = useQuery({
     queryKey: ["my_check_ins"],
+    refetchInterval: 30_000,   // new cheers show without reloading
     queryFn: async () => {
       const rows = await fetchMyCheckIns();
       friendsInboxSeen().then(refreshMe).catch(() => {}); // the cheers on the badge have now been seen
       return rows;
     },
   });
+  // Opening My check-ins again (even from the same page, e.g. after checking in) shows the latest cheers
+  const where = useLocation();
+  useEffect(() => { items.refetch(); }, [where.key]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [message, setMessage] = useState<string | null>(null);
   const list = items.data ?? [];
   const justHere = Number(new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("pub")) || null;

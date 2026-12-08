@@ -1,3 +1,4 @@
+import { LIVE_SQL } from "../config";
 import { useCity } from "../lib/city";
 import { useEffect, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
@@ -137,7 +138,7 @@ export function PortfolioPage() {
         </section>
       )}
 
-      <WhereYourPcWent />
+      {LIVE_SQL.simFixes && <WhereYourPcWent />}
       {(trades.data?.length ?? 0) > 0 && (
         <Card title="Your trades">
           {trades.data!.map((t, i) => (

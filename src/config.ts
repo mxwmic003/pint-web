@@ -58,6 +58,8 @@ export const LIVE_SQL = {
   auctions: true,      // 35a-practice-auctions.sql (practice auctions)
   aiSearch: true,      // 34a + 34b and the parse-search Edge Function (AI search, 20 a day, cached)
   matchDay: true,      // 30a-match-day.sql (Match on now)
+  // Not live yet: on only in the browser tests (the test project has it). Set true once Michael has run it on live.
+  simFixes: IS_TEST_PROJECT, // 37a-sim-fixes.sql (Plan it for me with editable stops, Where your PC went)
 };
 
 // Where people write to for help (shown on Delete my account)

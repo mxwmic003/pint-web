@@ -7,7 +7,8 @@ import { fetchPubsIn, metres, searchPubs } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
 import { serverMessage } from "../lib/sim";
 import { understand } from "../lib/forYou";
-import { createCrawlWithStops, LIKE_TYPES, likesFromPreferences, PACE_NOTE, planRoute, splitPlanWords, walkMinutes, type RoutePlan } from "../lib/crawls";
+import { LIVE_SQL } from "../config";
+import { createCrawl, createCrawlWithStops, LIKE_TYPES, likesFromPreferences, PACE_NOTE, planRoute, splitPlanWords, walkMinutes, type RoutePlan } from "../lib/crawls";
 import { PageHeader } from "../components/PageHeader";
 
 // Explore > Plan a crawl (#/crawl/plan). Pick where to start (the nearest pub is filled in if the browser knows where
@@ -67,6 +68,15 @@ function Planner() {
   async function makePlan() {
     if (!start) { setMessage("Choose where to start: type a pub's name and tap it."); return; }
     setBusy(true); setMessage(null);
+    if (!LIVE_SQL.simFixes) {
+      // Until 37a is live: the server plans and saves it straight away (31a), as before
+      try {
+        const code = await createCrawl({ title: title.trim() || "Pub crawl", startPub: start.id, startsAt: new Date(startsAt).toISOString(), stops, minutes, likes });
+        qc.invalidateQueries({ queryKey: ["my_crawls"] });
+        navigate(`/crawl/${code}`);
+      } catch (e) { setMessage(serverMessage(e)); setBusy(false); }
+      return;
+    }
     try {
       const split = words.trim() ? splitPlanWords(words) : { stops: null, end: null, rest: "" };
       const query = split.rest ? await understand(split.rest, city.id) : {};
@@ -98,10 +108,12 @@ function Planner() {
     <div className="stack">
       <PageHeader title="Plan a crawl" back="/explore" backLabel="Explore" />
       <section className="card form stack-s" aria-label="Plan a crawl">
+        {LIVE_SQL.simFixes && <>
         <label>Plan it for me (optional)
           <input value={words} onChange={(e) => setWords(e.target.value)} maxLength={200}
             placeholder="e.g. 4 cheap pubs in Shoreditch ending near Liverpool St" aria-describedby="plan-words-note" /></label>
         <p className="muted tiny" id="plan-words-note">Only these words go to Pint Trader's AI (they count towards your 20 searches a day), never your location.</p>
+        </>}
         <h3>Start at</h3>
         {start ? <p className="row-between"><strong data-testid="plan-start">{start.name}</strong><button type="button" className="link" onClick={() => setStart(null)}>Change</button></p> : (
           <>
