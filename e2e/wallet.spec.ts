@@ -27,11 +27,11 @@ test("A's Wallet: pints held, pub, drink, expiry, value, and no code in the list
   // seed-web.sql's 2 pints; the app's reset may add a pretend pint of its own for its rotating-QR test (29a branch)
   await expect(page.getByTestId("wallet-summary")).toHaveText(/^\d+ pints held · worth £\d+\.\d\d · saved £\d+\.\d\d$/);
   expect(Number((await page.getByTestId("wallet-summary").innerText()).split(" ")[0])).toBeGreaterThanOrEqual(2);
-  const ticket = page.getByRole("link", { name: "2 Guinness at The Lamplighter (test): show QR" });
+  const ticket = page.getByRole("link", { name: "2 Guinness at The Lamplighter (test): use at the bar" });
   await expect(ticket).toContainText("2 PINTS · GUINNESS");
   await expect(ticket).toContainText("£11.00");
   await expect(ticket).toContainText(/Redeem by \d{1,2} [A-Z][a-z]{2} 20\d\d/);
-  await expect(ticket).toContainText("Show QR");
+  await expect(ticket).toContainText("Use at the bar");
   await expect(page.getByText("1 × London Pride")).toBeVisible();
   await expect(page.getByText("The Lamplighter (test) · Redeemed")).toBeVisible();
 
@@ -49,7 +49,7 @@ test("A taps a pint: its QR code and code to show at the bar", async ({ browser 
   const code = codeOf("Guinness");
   const { context, page } = await personOnIPhone(browser, "A");
   await page.goto("#/wallet");
-  await page.getByRole("link", { name: "2 Guinness at The Lamplighter (test): show QR" }).click();
+  await page.getByRole("link", { name: "2 Guinness at The Lamplighter (test): use at the bar" }).click();
   await expect(page.getByRole("heading", { name: "Your pint" })).toBeVisible();
   await expect(page.getByRole("img", { name: "QR code for this pint" })).toBeVisible();
   await expect(page.getByTestId("voucher-code")).toHaveText(new RegExp(`^${code} · \\d{6}$`)); // the live code (24c)
@@ -147,4 +147,20 @@ test("B's Wallet opens (empty, or a pint the app's rounds test sent B)", async (
 test("signed out, the Wallet asks you to sign in", async ({ page }) => {
   await page.goto("#/wallet");
   await expect(page.getByRole("heading", { name: "Sign in to see your Wallet" })).toBeVisible();
+});
+
+test("using a pint: You have N pints here on the pub page, and tapping the code copies it", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A", { permissions: ["clipboard-read", "clipboard-write"] }).catch(() => personOnIPhone(browser, "A"));
+  await page.goto("#/prices");
+  await page.getByRole("searchbox", { name: "Search pubs by name" }).fill("Lamplighter");
+  await page.getByRole("link", { name: /^The Lamplighter \(test\)/ }).click();
+  const here = page.getByTestId("pints-here");
+  await expect(here).toContainText(/You have \d+ pints? here/);
+  await here.click();
+  await expect(page).toHaveURL(/#\/wallet/);
+  await page.goto("#/wallet");
+  await page.getByRole("link", { name: /Guinness at The Lamplighter \(test\): use at the bar/ }).click();
+  await page.getByTestId("voucher-code").click();
+  await expect(page.getByRole("status").filter({ hasText: /^Copied/ })).toBeVisible();
+  await context.close();
 });

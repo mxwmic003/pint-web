@@ -80,7 +80,7 @@ export function WalletPage() {
 
 function HeldCard({ pint }: { pint: HeldPint }) {
   return (
-    <Link to={`/wallet/${pint.id}`} className="hero ticket ticket-link" aria-label={`${pint.quantity} ${pint.drink_name} at ${pubName(pint)}: show QR`}>
+    <Link to={`/wallet/${pint.id}`} className="hero ticket ticket-link" aria-label={`${pint.quantity} ${pint.drink_name} at ${pubName(pint)}: use at the bar`}>
       <div className="row-between">
         <div className="grow">
           <span className="label">{pint.quantity} {pint.quantity === 1 ? "PINT" : "PINTS"} · {pint.drink_name.toUpperCase()}</span>
@@ -95,8 +95,8 @@ function HeldCard({ pint }: { pint: HeldPint }) {
       {pint.deal_label && <p className="hero-muted small">{pint.deal_label}</p>}
       <div className="row-between small hero-muted ticket-foot">
         <span>Redeem by {day.format(new Date(pint.redeem_by))}</span>
-        <span className="strong">Show QR ›</span>
       </div>
+      <span className="use-at-bar" aria-hidden="true">Use at the bar</span>
     </Link>
   );
 }

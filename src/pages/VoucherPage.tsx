@@ -71,7 +71,7 @@ export function VoucherPage() {
         ) : code && live ? (
           <>
             <div className="qr-frame"><QrCode text={rotatingQrText(code, live.digits)} label="QR code for this pint" /></div>
-            <p className="mono voucher-code" data-testid="voucher-code">{code} · {live.digits}</p>
+            <CopyCode text={`${code} · ${live.digits}`} toast="Copied, valid ~30 s" />
             <p className="hero-muted small center" data-testid="live-code">🔄 Live code: changes in {live.left}s</p>
             <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
             <p className="hero-muted small center">The code changes every 30 seconds, so a screenshot stops working.</p>
@@ -79,7 +79,7 @@ export function VoucherPage() {
         ) : code && (!LIVE_SQL.rotatingQr || secret.isFetched) ? (
           <>
             <div className="qr-frame"><QrCode text={qrText(code)} label="QR code for this pint" /></div>
-            <p className="mono voucher-code" data-testid="voucher-code">{code}</p>
+            <CopyCode text={code} toast="Copied" />
             <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
             <p className="hero-muted small center">Like a ticket: anyone with this code or a screenshot of it can use it, so don't share it.</p>
           </>
@@ -122,4 +122,19 @@ function useLiveDigits(secret: Uint8Array | null): { digits: string; left: numbe
     return () => { stopped = true; clearInterval(timer); };
   }, [secret]);
   return state;
+}
+
+/** The code under the QR: tap to copy it (for a bar that types codes in), with a short "Copied" note */
+function CopyCode({ text, toast }: { text: string; toast: string }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => { if (!shown) return; const t = window.setTimeout(() => setShown(false), 3000); return () => window.clearTimeout(t); }, [shown]);
+  return (
+    <>
+      <button type="button" className="mono voucher-code copy-code" data-testid="voucher-code" aria-label={`${text}: tap to copy`}
+        onClick={async () => { try { await navigator.clipboard.writeText(text); setShown(true); } catch { /* copying blocked: the code is on screen */ } }}>
+        {text}
+      </button>
+      {shown && <p className="toast" role="status">{toast}</p>}
+    </>
+  );
 }
