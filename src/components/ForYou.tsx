@@ -17,7 +17,7 @@ export function ForYou({ pubs, at, city }: { pubs: Pub[]; at: { lat: number; lng
 
   return (
     <section className="card" aria-label="For you">
-      <div className="row-between"><h2>For you</h2><Link className="small strong" to="/home/ask">Ask in plain English ›</Link></div>
+      <h2>For you</h2>
       <ul className="rows">
         {chosen.map(({ pub, reasons }) => (
           <li key={pub.id} data-testid="for-you-pick" className="stack-s">

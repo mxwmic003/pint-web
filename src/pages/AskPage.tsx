@@ -13,7 +13,17 @@ import { PubRow } from "../components/PubRow";
 // Ask in plain English (the app's AISearchView). Signed in: only the words typed go to Pint Trader's AI (parse-search,
 // Claude), never the location or your taste. Otherwise the words are understood here, in this browser.
 // The search then runs over the pubs already loaded, in this browser.
+/** The Ask page (#/home/ask): the same panel as the floating Ask bubble's sheet */
 export function AskPage() {
+  return (
+    <div className="stack">
+      <PageHeader title="Ask" back="/home" backLabel="Home" />
+      <AskPanel />
+    </div>
+  );
+}
+
+export function AskPanel({ autoFocus = false }: { autoFocus?: boolean }) {
   const { session } = useAuth();
   const { city } = useCity();
   const me = useMyLocation();
@@ -43,9 +53,8 @@ export function AskPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Ask" back="/home" backLabel="Home" />
       <form className="card stack-s" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-        <input type="search" aria-label="Ask in plain English" placeholder="e.g. cheap stout with a beer garden in Clapham" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} />
+        <input type="search" aria-label="Ask in plain English" autoFocus={autoFocus} placeholder="e.g. cheap stout with a beer garden in Clapham" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} />
         <button className="primary" disabled={busy || !text.trim()}>{busy ? "Thinking…" : "Search"}</button>
         <p className="muted tiny">{useAi
           ? "Only the words you type go to Pint Trader's AI (signed in, never your location)."
