@@ -117,3 +117,15 @@ test("a shared link opens straight away, never behind the welcome", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Market" })).toBeVisible();
   await expect(page.getByTestId("welcome")).toHaveCount(0);
 });
+
+test("after the welcome, the city is the one the device is in (worked out here, the location never sent)", async ({ browser }) => {
+  const context = await browser.newContext({ geolocation: { latitude: 51.5, longitude: -0.12 }, permissions: ["geolocation"], viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
+  await page.goto("#/welcome");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("city"))).toBe("london");
+  for (const s of sent) expect(s).not.toMatch(/51\.5\b|-0\.12\b/);
+  await context.close();
+});
