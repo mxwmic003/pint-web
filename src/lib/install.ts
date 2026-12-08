@@ -42,3 +42,18 @@ export const isIOS = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 export const isAndroid = () => /android/i.test(navigator.userAgent);
+
+/** Which browser this is, for the right "Add to Home Screen" steps. In-app browsers (WhatsApp, Instagram, Facebook...)
+ *  can't add to the Home Screen at all: the page has to be opened in Safari (iPhone) or Chrome (Android) first. */
+export type BrowserKind = "ios-safari" | "ios-chrome" | "ios-other" | "in-app" | "android" | "computer";
+export function browserKind(ua = navigator.userAgent, touchMac = navigator.maxTouchPoints > 1): BrowserKind {
+  if (/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Twitter|LinkedInApp|GSA\//i.test(ua)) return "in-app";
+  const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && touchMac);
+  if (ios) {
+    if (/CriOS/i.test(ua)) return "ios-chrome";
+    if (/FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua)) return "ios-other";
+    return "ios-safari";
+  }
+  if (/android/i.test(ua)) return /; wv\)/.test(ua) ? "in-app" : "android";
+  return "computer";
+}

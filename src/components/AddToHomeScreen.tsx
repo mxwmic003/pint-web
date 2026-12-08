@@ -1,4 +1,4 @@
-import { isAndroid, isIOS, isStandalone, useInstallPrompt } from "../lib/install";
+import { browserKind, isStandalone, useInstallPrompt } from "../lib/install";
 import { Card } from "./PageHeader";
 
 // Account > Add to Home Screen: always there (the hint at the top only shows once). Your device's steps come first.
@@ -11,10 +11,29 @@ const ShareGlyph = () => (
 
 const IPHONE = (
   <ol className="steps" data-testid="iphone-steps">
-    <li>Open this page in <strong>Safari</strong>.</li>
-    <li>Tap <strong>Share</strong> <ShareGlyph /> (at the bottom of the screen; at the top on iPad).</li>
-    <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
-    <li>Tap <strong>Add</strong>. Pint Trader opens full screen from its icon, like an app.</li>
+    <li>Tap <strong>Share</strong> <ShareGlyph />. It's at the bottom of the screen; on iOS 26, tap <strong>···</strong> first, then <strong>Share</strong>. On iPad it's at the top.</li>
+    <li>Scroll down and tap <strong>Add to Home Screen</strong> (tap <strong>More</strong> if you don't see it).</li>
+    <li>Leave <strong>Open as Web App</strong> on, then tap <strong>Add</strong>. Pint Trader opens full screen from its icon.</li>
+  </ol>
+);
+const IPHONE_CHROME = (
+  <ol className="steps" data-testid="iphone-steps">
+    <li>Tap <strong>Share</strong> <ShareGlyph /> at the top right, next to the address.</li>
+    <li>Tap <strong>Add to Home Screen</strong> (scroll down, or tap <strong>More</strong>), then <strong>Add</strong>.</li>
+    <li>If you don't see it, open this page in <strong>Safari</strong> and follow the Safari steps.</li>
+  </ol>
+);
+const IPHONE_OTHER = (
+  <ol className="steps" data-testid="iphone-steps">
+    <li>This browser can't add websites to the Home Screen. Copy the address and open it in <strong>Safari</strong>.</li>
+    <li>Then tap <strong>Share</strong> <ShareGlyph /> and <strong>Add to Home Screen</strong>.</li>
+  </ol>
+);
+const IN_APP = (
+  <ol className="steps" data-testid="in-app-steps">
+    <li>You've opened this inside another app (like WhatsApp or Instagram), which can't add it to your Home Screen.</li>
+    <li>Tap <strong>···</strong> or the compass icon, then <strong>Open in Safari</strong> (or <strong>Open in browser</strong> on Android).</li>
+    <li>Then follow the steps for your phone below.</li>
   </ol>
 );
 const ANDROID = (
@@ -40,9 +59,12 @@ export function AddToHomeScreen() {
       </Card>
     );
   }
-  const mine = isIOS() ? "iphone" : isAndroid() ? "android" : "computer";
+  const kind = browserKind();
+  const iphoneSteps = kind === "ios-chrome" ? IPHONE_CHROME : kind === "ios-other" ? IPHONE_OTHER : IPHONE;
+  const mine = kind.startsWith("ios") ? "iphone" : kind === "android" ? "android" : kind === "in-app" ? "in-app" : "computer";
   const all = [
-    { key: "iphone", title: "On iPhone or iPad", steps: IPHONE },
+    ...(kind === "in-app" ? [{ key: "in-app", title: "First: open it in your browser", steps: IN_APP }] : []),
+    { key: "iphone", title: kind === "ios-chrome" ? "On iPhone (Chrome)" : "On iPhone or iPad", steps: iphoneSteps },
     { key: "android", title: "On Android", steps: ANDROID },
     { key: "computer", title: "On a computer", steps: COMPUTER },
   ].sort((a, b) => (a.key === mine ? -1 : b.key === mine ? 1 : 0));

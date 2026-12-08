@@ -117,3 +117,20 @@ test("a shared link opens straight away, never behind the welcome", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Market" })).toBeVisible();
   await expect(page.getByTestId("welcome")).toHaveCount(0);
 });
+
+test("Add to Home Screen: an in-app browser is told to open Safari first; Chrome on iPhone gets its own steps", async ({ browser }) => {
+  const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+  for (const [ua, first, text] of [
+    [SAFARI + " Instagram 350.0.0", "First: open it in your browser", "Open in Safari"],
+    [SAFARI.replace("Version/18.5", "CriOS/131.0.6778.73"), "On iPhone (Chrome)", "at the top right"],
+    [SAFARI, "On iPhone or iPad", "Open as Web App"],
+  ]) {
+    const context = await browser.newContext({ userAgent: ua, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto("#/account/settings");
+    const card = page.locator("section", { has: page.getByRole("heading", { name: "Add to Home Screen" }) });
+    await expect(card.locator("details").first().locator("summary")).toHaveText(first);
+    await expect(card.locator("details[open]").first()).toContainText(text);
+    await context.close();
+  }
+});
