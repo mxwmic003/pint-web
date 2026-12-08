@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { CityChip, useGuessCity } from "../components/CityChip";
+import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
+import { useCity } from "../lib/city";
 import { Card, PageHeader } from "../components/PageHeader";
 import {
   DRINK_CHOICES, loadPreferences, markWelcomeDone, savePreferences, toggle, USE_CHOICES, VIBE_CHOICES, welcomeDone, type Preferences,
@@ -19,10 +20,12 @@ export function StartPage() {
 export function WelcomePage() {
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
+  const { cities, choose } = useCity();
   useGuessCity();
 
   const finish = (to: "sign-up" | "sign-in" | "guest") => {
     markWelcomeDone();
+    setCityFromDevice(cities, choose);   // the city this device is in (worked out here, never sent)
     navigate(to === "sign-up" ? "/account?create=1" : to === "sign-in" ? "/account" : "/home", { replace: true });
   };
 
