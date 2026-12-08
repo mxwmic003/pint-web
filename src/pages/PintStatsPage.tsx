@@ -60,6 +60,7 @@ function PriceStats({ stats, city }: { stats: PintStats; city: City }) {
       <Link className="banner" to="/prices/best"><span aria-hidden>⭐</span><span className="grow strong">Best rated near you</span><span className="muted">›</span></Link>
       {stats.unlocked && p ? (
         <>
+          <p className="muted small" data-testid="stats-based-on">Based on {pubsText(stats.priced_pubs)} with a Reliable or Likely price in {city.name}. The more pubs, the steadier these numbers.</p>
           {p.summary && <Summary s={p.summary} city={city} />}
           <Indices indices={stats.indices ?? []} city={city} />
           <Areas areas={p.areas ?? []} avg={p.summary?.avg ?? null} city={city} />
