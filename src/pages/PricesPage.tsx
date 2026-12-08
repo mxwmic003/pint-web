@@ -8,6 +8,7 @@ import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { PubRow } from "../components/PubRow";
 import { ExplorePill } from "../components/ExplorePill";
+import { LIVE_SQL } from "../config";
 import { CityChip } from "../components/CityChip";
 import { ActiveFilterBar, FilterButton, FilterSheet } from "../components/FilterSheet";
 
@@ -78,6 +79,7 @@ export function PricesPage() {
               <button type="button" className="secondary" onClick={me.ask} disabled={me.asking}>{me.at ? "📍 Near me ✓" : me.asking ? "Finding you…" : "📍 Near me"}</button>
               <FilterButton onOpen={() => setSheet(true)} />
               <Link className="secondary" to="/prices/best">⭐ Best rated</Link>
+              {LIVE_SQL.crawls && <Link className="secondary" to="/crawl/plan">🍻 Plan a crawl</Link>}
             </div>
             {me.problem && <p className="muted small">{me.problem}</p>}
             {!me.at && <p className="muted tiny">Showing central {city.name}. "Near me" uses your location in this browser only; it's never sent.</p>}

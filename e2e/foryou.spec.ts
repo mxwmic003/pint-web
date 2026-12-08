@@ -86,6 +86,8 @@ test("the Ask bubble: bottom right on Home, opens Ask in a sheet, never covers t
   await expect(sheet).toHaveCount(0);
   await page.goto("#/map");
   await expect(page.getByRole("button", { name: "Ask Pint Trader" })).toHaveCount(0);
+});
+
 test("Ask: nothing matches everything, so it leaves one filter out and says which; the city goes with the words", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
   let body: Record<string, unknown> = {};

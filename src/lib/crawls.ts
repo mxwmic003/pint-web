@@ -59,3 +59,30 @@ export const leaveCrawl = (code: string) => rpc<void>("leave_crawl", { p_code: c
 export const replanCrawl = (code: string) => rpc<number>("replan_crawl", { p_code: code });
 export const fetchCrawlChoices = (code: string, position: number) => rpc<CrawlChoice[]>("crawl_choices", { p_code: code, p_position: position });
 export const voteCrawlSwap = (code: string, position: number, pubId: number) => rpc<string>("vote_crawl_swap", { p_code: code, p_position: position, p_pub_id: pubId });
+
+// ---- Planning on Explore, and "Plan it for me" (37a: plan_crawl_route, create_crawl_with_stops) ----
+export interface PlannedStop {
+  position: number; pub_id: number; pub: string; area: string | null; latitude: number; longitude: number; planned_at: string;
+  walk_m: number; open: boolean | null; deal_percent: number | null; cheapest: { name: string; price: number } | null; matches: boolean;
+}
+export interface RoutePlan {
+  start: { pub_id: number; pub: string }; end: { name: string; latitude: number; longitude: number } | null; minutes_per_stop: number;
+  stops: PlannedStop[]; others: { pub_id: number; pub: string; area: string | null; latitude: number; longitude: number }[];
+}
+
+/** "4 cheap pubs in Shoreditch ending near Liverpool St" -> how many stops, where it ends, and the rest for parse-search */
+export function splitPlanWords(text: string): { stops: number | null; end: string | null; rest: string } {
+  let rest = text.trim();
+  let end: string | null = null;
+  const e = rest.match(/[,;]?\s*\b(?:ending|end|finishing|finish)\s+(?:up\s+)?(?:near|at|by|in|around)\s+(.+)$/i);
+  if (e) { end = e[1].trim().replace(/[.!?]+$/, ""); rest = rest.slice(0, e.index).trim(); }
+  const n = rest.match(/\b([2-5]|two|three|four|five)\s+(?:[a-z'-]+\s+){0,3}?(?:pubs|stops|bars)\b/i);
+  const words: Record<string, number> = { two: 2, three: 3, four: 4, five: 5 };
+  const stops = n ? Number(words[n[1].toLowerCase()] ?? n[1]) : null;
+  return { stops, end, rest: rest || text.trim() };
+}
+
+export const planRoute = (a: { startPub: number; end: string | null; query: Record<string, unknown>; stops: number; startsAt: string; minutes: number }) =>
+  rpc<RoutePlan>("plan_crawl_route", { p_start_pub: a.startPub, p_end: a.end, p_query: a.query, p_stops: a.stops, p_starts_at: a.startsAt, p_minutes_per_stop: a.minutes });
+export const createCrawlWithStops = (a: { title: string; pubIds: number[]; startsAt: string; minutes: number; likes: string[] }) =>
+  rpc<string>("create_crawl_with_stops", { p_title: a.title, p_pub_ids: a.pubIds, p_starts_at: a.startsAt, p_minutes_per_stop: a.minutes, p_likes: a.likes });

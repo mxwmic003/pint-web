@@ -1,12 +1,11 @@
-import { lazy, Suspense, useDeferredValue, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { money, useCity } from "../lib/city";
-import { searchPubs } from "../lib/pubs";
 import { serverMessage } from "../lib/sim";
 import {
-  createCrawl, fetchCrawl, fetchCrawlChoices, fetchMyCrawls, joinCrawl, leaveCrawl, LIKE_TYPES, likesFromPreferences, likesLine,
+  fetchCrawl, fetchCrawlChoices, fetchMyCrawls, joinCrawl, leaveCrawl, likesLine,
   PACE_NOTE, replanCrawl, shareText, stopDetails, voteCrawlSwap, walkMinutes, type CrawlStop,
 } from "../lib/crawls";
 import { Card, PageHeader } from "../components/PageHeader";
@@ -36,7 +35,6 @@ export function CrawlsPage() {
   const mine = useQuery({ queryKey: ["my_crawls", session?.user.id], queryFn: fetchMyCrawls, enabled: !!session });
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [planning, setPlanning] = useState(false);
   if (!ready) return <PageHeader title="Pub crawls" back="/account" backLabel="Me" />;
   if (!session) return <SignUpFirst title="Pub crawls" />;
 
@@ -45,10 +43,11 @@ export function CrawlsPage() {
   }
   return (
     <div className="stack">
-      <PageHeader title="Pub crawls" back="/account" backLabel="Me" />
+      <PageHeader title="My crawls" back="/account" backLabel="Me" />
       <Card>
         <p className="muted">Plan an evening with friends: short walks, prices and deals at each stop.</p>
-        {planning ? <PlanCrawl onCancel={() => setPlanning(false)} /> : <button className="primary" onClick={() => setPlanning(true)}>Plan a crawl</button>}
+        <Link className="button primary" to="/crawl/plan">Plan a crawl</Link>
+        <p className="muted tiny">Planning is on Explore too.</p>
       </Card>
       <Card>
         <form className="inline-form" onSubmit={(e) => { e.preventDefault(); if (code.trim()) join(); }}>
@@ -72,69 +71,6 @@ export function CrawlsPage() {
         </section>
       )}
     </div>
-  );
-}
-
-/** Plan a crawl: title, start time, stops, minutes at each, the first pub, and what you like */
-function PlanCrawl({ onCancel }: { onCancel: () => void }) {
-  const { city } = useCity();
-  const navigate = useNavigate();
-  const qc = useQueryClient();
-  const [title, setTitle] = useState("Pub crawl");
-  const inAnHour = new Date(Date.now() + 60 * 60_000);
-  inAnHour.setMinutes(0, 0, 0);
-  const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-  const [startsAt, setStartsAt] = useState(local(inAnHour));
-  const [stops, setStops] = useState(3);
-  const [minutes, setMinutes] = useState(60);
-  const [likes, setLikes] = useState<string[]>(likesFromPreferences);
-  const [search, setSearch] = useState("");
-  const typed = useDeferredValue(search.trim());
-  const found = useQuery({ queryKey: ["pub-search", city.id, typed], queryFn: () => searchPubs(typed, city), enabled: typed.length >= 2 });
-  const [start, setStart] = useState<{ id: number; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function plan() {
-    if (!start) return;
-    setBusy(true);
-    try {
-      const code = await createCrawl({ title: title.trim() || "Pub crawl", startPub: start.id, startsAt: new Date(startsAt).toISOString(), stops, minutes, likes });
-      qc.invalidateQueries({ queryKey: ["my_crawls"] });
-      navigate(`/crawl/${code}`);
-    } catch (e) { setMessage(serverMessage(e)); setBusy(false); }
-  }
-  return (
-    <section className="form stack-s" aria-label="Plan a crawl">
-      <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} /></label>
-      <label>Starts<input type="datetime-local" value={startsAt} min={local(new Date())} max={local(new Date(Date.now() + 14 * 86_400_000))} onChange={(e) => setStartsAt(e.target.value)} /></label>
-      <label>Stops
-        <select value={stops} onChange={(e) => setStops(Number(e.target.value))}>{[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} stops</option>)}</select></label>
-      <label>Minutes at each
-        <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>{[45, 60, 75, 90, 105, 120].map((n) => <option key={n} value={n}>{n} minutes</option>)}</select></label>
-      <h3>Start at</h3>
-      {start ? <p className="row-between"><strong>{start.name}</strong><button type="button" className="link" onClick={() => setStart(null)}>Change</button></p> : (
-        <>
-          <input type="search" aria-label="Search pubs" placeholder="Search pubs" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <ul className="rows">{(found.data ?? []).slice(0, 8).map((p) => (
-            <li key={p.id}><button type="button" className="plain-button" onClick={() => { setStart({ id: p.id, name: p.name }); setSearch(""); }}>
-              <strong className="block">{p.name}</strong><span className="muted small">{p.area ?? ""}</span></button></li>
-          ))}</ul>
-        </>
-      )}
-      <h3>What you like</h3>
-      <div className="chips wrap" role="group" aria-label="What you like">
-        {LIKE_TYPES.map((t) => <button key={t} type="button" className={`chip ${likes.includes(t) ? "on" : ""}`} aria-pressed={likes.includes(t)}
-          onClick={() => setLikes(likes.includes(t) ? likes.filter((x) => x !== t) : [...likes, t])}>{t}</button>)}
-      </div>
-      <p className="muted tiny">Shared with this crawl only, as counts ("2 like Stout"), never who chose what.</p>
-      <p className="muted tiny">{PACE_NOTE}</p>
-      {message && <p className="error" role="alert">{message}</p>}
-      <div className="button-row start">
-        <button type="button" className="primary narrow" disabled={!start || busy} onClick={plan}>{busy ? "Planning…" : "Plan"}</button>
-        <button type="button" className="link" onClick={onCancel}>Cancel</button>
-      </div>
-    </section>
   );
 }
 
