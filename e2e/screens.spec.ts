@@ -155,6 +155,8 @@ test("after the welcome, the city is the one the device is in (worked out here, 
   await expect.poll(() => page.evaluate(() => localStorage.getItem("city"))).toBe("london");
   for (const s of sent) expect(s).not.toMatch(/51\.5\b|-0\.12\b/);
   await context.close();
+});
+
 test("Me: the whole panel is tappable, not just its title, with a focus ring", async ({ page }) => {
   await page.goto("#/account");
   await page.getByText("What you like, so Home can show it first.").click();   // the description, not the title
