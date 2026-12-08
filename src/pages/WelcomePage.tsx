@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { FlapText } from "../components/k/FlapText";
+import { Pint } from "../components/k/PourLoader";
+import { Bubbles } from "../components/k/Bubbles";
 import { Navigate, useNavigate } from "react-router";
 import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
 import { useCity } from "../lib/city";
@@ -30,18 +33,24 @@ export function WelcomePage() {
     navigate(to === "sign-up" ? "/account?create=1" : to === "sign-in" ? "/account" : "/home", { replace: true });
   };
 
+  useEffect(() => { document.documentElement.dataset.look = "glass"; delete document.documentElement.dataset.group; }, []);
+
   if (asking) return <Questions onDone={() => finish("sign-up")} />;
   return (
     <div className="welcome" data-testid="welcome">
+      <Bubbles />
       <div className="welcome-body">
+        <div className="welcome-hero" aria-hidden="true"><Pint size={96} once outline="#fff" /></div>
         <p className="welcome-kicker">Welcome to</p>
-        <h1 className="welcome-title">Pint Trader <CityChip light /></h1>
-        <p className="welcome-text">Live pint prices and deals at every pub, ratings from real visits, and a practice market where you trade drinks like stocks.</p>
+        <h1 className="welcome-title"><FlapText text="Pint Trader" rows={["PINT", "TRADER"]} /></h1>
+        <p className="welcome-text">Find the cheapest pint, catch the deal, beat your mates on the market.</p>
+        <CityChip light />
+        <p className="welcome-city-note">Picked on your phone. Your location is never sent.</p>
       </div>
       <div className="welcome-actions">
         <button type="button" className="welcome-primary" onClick={() => setAsking(true)}>Sign up</button>
-        <button type="button" className="welcome-signin" onClick={() => finish("sign-in")}>I have an account: Sign in</button>
         <button type="button" className="welcome-guest" onClick={() => finish("guest")}>Continue as guest</button>
+        <button type="button" className="welcome-signin" onClick={() => finish("sign-in")}>I already have an account · Sign in</button>
         <p className="welcome-note">Guests can browse prices, the map and the market. Trading, rating and check-ins need an account.</p>
       </div>
     </div>

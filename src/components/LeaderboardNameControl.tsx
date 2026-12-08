@@ -1,3 +1,4 @@
+import { PourLoader } from "./k/PourLoader";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchLeaderboardSetting, joinSimMarket, saveLeaderboardName, serverMessage, type LeaderboardSetting } from "../lib/sim";
@@ -51,7 +52,7 @@ export function LeaderboardNameControl() {
     } catch (e) { setMessage(serverMessage(e)); setSaved(null); } finally { setWorking(false); }
   }
 
-  if (!loaded) return <p className="muted small">Loading…</p>;
+  if (!loaded) return <PourLoader label="Loading…" />;
   return (
     <div className="form">
       <Toggle label="Show my name on the leaderboard" checked={show} disabled={!setting || working} onChange={setShow} />

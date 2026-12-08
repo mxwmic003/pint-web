@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ export function CrawlPage() {
   return (
     <div className="stack">
       <PageHeader title={c?.title ?? "Pub crawl"} back="/account/crawls" backLabel="Pub crawls" />
-      {!c ? <p className="muted">Loading…</p> : (
+      {!c ? <PourLoader label="Loading…" /> : (
         <>
           <Suspense fallback={<div className="crawl-map" />}><CrawlMap stops={c.stops} /></Suspense>
           <section className="card" aria-label="Stops">

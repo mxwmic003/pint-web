@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,7 +50,7 @@ export function OwnerPage() {
   }, [pub.data]);
 
   if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
-  if (ids.isPending || pub.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">Loading…</p></>;
+  if (ids.isPending || pub.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><PourLoader label="Loading…" /></>;
   if (!ids.data?.includes(id) || !pub.data) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };

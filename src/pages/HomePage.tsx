@@ -10,6 +10,9 @@ import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { CityChip } from "../components/CityChip";
 import { ForYou } from "../components/ForYou";
+import { PintsHere } from "../components/PintsHere";
+import { FlapText } from "../components/k/FlapText";
+import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
 
@@ -42,12 +45,13 @@ export function HomePage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Pint Trader" action={<CityChip />} />
+      <PageHeader title="Pint Trader" action={<CityChip />}
+        display={<span className="k-brand"><Pint size={26} once outline="#fff" /><FlapText text="Pint Trader" size="sm" /></span>} />
       <IndexCard pubs={nearby} nearMe={!!me.at} />
 
       {nearest ? (
-        <section aria-label={nearest.metres <= r ? "You're at" : "Nearest pub"}>
-          <h2 className="label-accent">{nearest.metres <= r ? "You're at" : "Nearest pub"}</h2>
+        <section aria-label={nearest.metres <= r ? "You're near" : "Nearest pub"}>
+          <h2 className="label-accent">{nearest.metres <= r ? "You're near" : "Nearest pub"}</h2>
           <NearYouCard pub={nearest.pub} metres={nearest.metres} radius={r} />
         </section>
       ) : (
@@ -100,7 +104,7 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
   }
 
   return (
-    <section className="card" data-testid="home-near-pub">
+    <section className="card k-hero" data-testid="home-near-pub">
       <Link to={`/prices/pub/${pub.id}`} className="link-row">
         <strong className="block">{pub.name}</strong>
         <span className="muted small block">{isHere ? pub.address ?? pub.area ?? "" : `${Math.round(m)} m away${pub.address ? ` · ${pub.address}` : ""}`}</span>
@@ -112,6 +116,7 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
           <Link className="button secondary-button small" data-testid="home-rate" to={`/prices/pub/${pub.id}?rate=1`}>⭐ Rate</Link>
         </div>
       )}
+      <PintsHere pubId={pub.id} />
       {message && <p className="muted small" role="status">{message}</p>}
     </section>
   );

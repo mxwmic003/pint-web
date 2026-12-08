@@ -1,3 +1,4 @@
+import { PourLoader } from "./k/PourLoader";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { KAskIcon } from "./k/KIcons";
 
@@ -22,7 +23,7 @@ export function AskBubble() {
         <div className="sheet-backdrop" onClick={() => setOpen(false)}>
           <div className="sheet ask-sheet" role="dialog" aria-label="Ask" onClick={(e) => e.stopPropagation()}>
             <div className="row-between sheet-head"><h2>Ask</h2><button className="link" onClick={() => setOpen(false)}>Done</button></div>
-            <div className="sheet-body"><Suspense fallback={<p className="muted">Loading…</p>}><AskPanel autoFocus /></Suspense></div>
+            <div className="sheet-body"><Suspense fallback={<PourLoader label="Loading…" />}><AskPanel autoFocus /></Suspense></div>
           </div>
         </div>
       )}

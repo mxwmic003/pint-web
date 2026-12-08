@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useState } from "react";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -37,7 +38,7 @@ export function PubPage() {
   const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
 
-  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><p className="muted">Loading…</p></>;
+  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
   const p = pub.data;
   const pint = featured(p);

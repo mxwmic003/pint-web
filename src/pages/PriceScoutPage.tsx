@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -52,7 +53,7 @@ export function PriceScoutPage() {
         </section>
       ) : mine.isError ? (
         <p className="error">Couldn't load your points. <button className="link" onClick={() => mine.refetch()}>Try again</button></p>
-      ) : <p className="muted">Loading your points…</p>}
+      ) : <PourLoader label="Loading your points…" />}
 
       {LIVE_SQL.rewardsPhotos && <ScoutBoards cityName={city.name} />}
 

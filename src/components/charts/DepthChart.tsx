@@ -1,3 +1,4 @@
+import { PourLoader } from "../k/PourLoader";
 import { useQuery } from "@tanstack/react-query";
 import { fetchOrderBook, type BookLevel } from "../../lib/sim";
 import { pc } from "../../lib/format";
@@ -59,7 +60,7 @@ export function DepthChart({ instrument }: { instrument: number }) {
   return (
     <section className="card">
       <div className="label-accent">DEPTH</div>
-      {body ?? <p className="muted small">{isPending ? "Loading the order book…" : "No orders waiting right now."}</p>}
+      {body ?? (isPending ? <PourLoader label="Loading the order book…" /> : <p className="muted small">No orders waiting right now.</p>)}
       {body && (
         <p className="legend small"><span className="dot down-bg" />Waiting to buy <span className="dot up-bg" />Waiting to sell</p>
       )}

@@ -15,7 +15,7 @@
   --k-glass-solid: #3A2008;          /* cards when "reduce transparency" is on */
   --k-on-glass: #FFFFFF;
   --k-on-glass-2: #FFE7B0;
-  --k-on-glass-3: #F7D9A8;
+  --k-on-glass-3: #F7D9A8;          /* large text only (4.4:1 over the light bottom) */
   --k-board-bg: #0A0907;
   --k-board-row: #151310;
   --k-board-line: #24211B;
@@ -89,7 +89,9 @@ html[data-look="glass"] :is(.card, .banner, .hero, .sheet, .install, .notice, .t
   border: 1px solid var(--line); border-radius: var(--k-radius); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
 }
 html[data-look="glass"] :is(.card, .banner, .install, .notice) { background: var(--k-glass-card); }
-html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: var(--k-glass-hero); border-color: var(--k-glass-hero-line); }
+/* the hero's white .18 sits on a .62 dark tint so white text keeps 4.5:1 even over the light bottom (#E08A12): see kContrast.test.ts */
+html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: linear-gradient(var(--k-glass-hero), var(--k-glass-hero)), rgba(26, 15, 5, .62);
+  border-color: var(--k-glass-hero-line); }
 html[data-look="glass"] .sheet { background: #2A1706; }
 /* loose text on glass sits on a scrim (the bottom of the gradient is too light for white body text) */
 html[data-look="glass"] main :is(.stack, .page-body) > :is(p, .muted, .note, .small) {
@@ -142,7 +144,8 @@ html[data-look="board"] .ask-bubble { background: #1B1813; color: var(--k-amber)
 .k-tile.k-space { background: none; box-shadow: none; width: .5em; }
 .k-flap.k-flipping .k-tile:not(.k-space) { animation: k-flip 600ms cubic-bezier(.5, 0, .5, 1) both; animation-delay: calc(var(--i) * 80ms); }
 @keyframes k-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
-.k-flap-lg { font-size: 1.5rem; } .k-flap-sm { font-size: .95rem; } .k-flap-sm .k-tile { width: 1.35em; height: 1.8em; }
+.k-flap-lg { font-size: 1.5rem; } .k-flap-sm { font-size: .8rem; gap: 2px; } .k-flap-sm .k-flap-row { gap: 2px; } .k-flap-sm .k-tile { width: 1.25em; height: 1.7em; border-radius: 4px; }
+.k-flap-sm .k-tile.k-space { width: .4em; }
 
 /* ---- the filling pint (loader and logo) ---- */
 .k-pour { display: grid; justify-items: center; gap: 8px; padding: 24px 0; color: var(--k-on-glass); }
@@ -153,6 +156,7 @@ html[data-look="board"] .k-pour { color: var(--k-amber); }
 .k-pb { animation: k-pb 1.8s ease-in infinite; }
 .k-pint-still .k-beer, .k-pint-still .k-foam, .k-pint-still .k-pb { animation: none; }
 .k-pint-still .k-pb { opacity: .6; }
+.k-pint-once .k-beer, .k-pint-once .k-foam { animation-iteration-count: 1; animation-fill-mode: both; }
 @keyframes k-pour { 0% { transform: scaleY(0); } 65%, 100% { transform: scaleY(1); } }
 @keyframes k-foam { 0%, 50% { opacity: 0; transform: translateY(90px); } 70% { opacity: 1; transform: translateY(-4px); } 80%, 100% { opacity: 1; transform: translateY(0); } }
 @keyframes k-pb { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-90px); opacity: 0; } }
@@ -186,8 +190,6 @@ html:not([data-look="glass"]) .k-bubbles { display: none; }
 /* ---- city chip and the Wallet's 30-second ring ---- */
 html[data-look="glass"] .city-chip { font: 700 .85rem var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: #FFFFFF;
   background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .55); }
-.k-ring { width: 22px; height: 22px; flex: none; }
-.k-ring circle.k-ring-run { stroke: var(--k-amber); stroke-dasharray: 113; transition: stroke-dashoffset 1s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
 
 /* ---- reduced motion: everything in its final state ---- */
 @media (prefers-reduced-motion: reduce) {
@@ -203,3 +205,60 @@ html[data-look="glass"] .city-chip { font: 700 .85rem var(--k-mono); letter-spac
     main :is(.stack, .page-body) > :is(p, .muted, .note, .small)) { background: var(--k-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: #5A3510; }
 }
+
+/* ---------- Welcome (glass) ---------- */
+html[data-look="glass"] .welcome { background: none; color: #FFFFFF; position: relative; text-align: center; align-items: center;
+  justify-content: space-between; padding: max(32px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
+html[data-look="glass"] .welcome-body { margin-top: 4vh; display: grid; justify-items: center; gap: 10px; position: relative; z-index: 1; }
+.welcome-hero { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: var(--k-glass-hero);
+  border: 1px solid rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); margin-bottom: 14px; }
+html[data-look="glass"] .welcome-kicker { font: 700 .8rem var(--k-mono); letter-spacing: .22em; text-transform: uppercase; color: #FFE7B0; margin: 0; }
+html[data-look="glass"] .welcome-title { display: block; margin: 0; font-size: inherit; }
+html[data-look="glass"] .welcome-text { color: #FFFFFF; font: 500 1.15rem/1.4 var(--k-font); max-width: 22em; margin: 8px 0 4px; }
+.welcome-city-note { margin: 0; color: #FFE7B0; font-size: .85rem; }
+html[data-look="glass"] .welcome-actions { position: relative; z-index: 1; gap: 12px; padding: 14px; border-radius: 24px;
+  background: rgba(26, 15, 5, .5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }   /* the scrim: the gradient bottom is too light for white text */
+html[data-look="glass"] .welcome-primary { min-height: 56px; border-radius: 16px; background: #FFFFFF; color: #3A1F04; font: 800 1.1rem var(--k-font); }
+html[data-look="glass"] .welcome-guest { min-height: 56px; border-radius: 16px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.55);
+  color: #FFFFFF; font: 800 1.1rem var(--k-font); }
+html[data-look="glass"] .welcome-signin { min-height: 48px; border-radius: 16px; border: 0; background: rgba(42,23,6,.6); color: #FFFFFF; font: 700 1rem var(--k-font); }
+html[data-look="glass"] .welcome-note { color: #FFE7B0; }
+@media (prefers-reduced-transparency: reduce) {
+  .welcome-hero, html[data-look="glass"] .welcome-actions { background: #3A2008; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- Home header: the small pint logo + one-row split-flap name ---------- */
+.k-brand { display: inline-flex; align-items: center; gap: 8px; }
+.k-brand svg { flex: none; }
+html[data-look="glass"] .city-chip, html[data-look="board"] .city-chip { white-space: nowrap; flex: none; }
+
+/* ---------- Market board extras ---------- */
+.k-ticker-copy { display: inline-flex; gap: 28px; }
+.k-ticker:focus-visible { outline: 3px solid var(--k-amber); outline-offset: 2px; }
+.k-drink { display: grid; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.k-sub { font: 400 10px var(--k-mono); color: var(--k-on-board-muted); text-transform: none; letter-spacing: 0; }
+.k-price-row { padding-block: 6px; gap: 8px; }
+.k-price-row .up { color: var(--k-up); } .k-price-row .down { color: var(--k-down); }
+html[data-look="board"] .pagehead h1 { font-size: inherit; }
+
+/* ---------- Wallet pint: the code with its 30 s ring ---------- */
+.k-code-line { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.k-ring circle:last-child { transition: stroke-dashoffset 1s linear; }
+html[data-look="glass"] .use-at-bar { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px;
+  background: #FFFFFF; color: #3A1F04; font: 800 1.1rem var(--k-font); margin-top: 12px; }
+html[data-look="glass"] .qr-frame { background: #FFFFFF; border-radius: 18px; padding: 12px; }
+
+/* ---------- Map: keep the tiles; pins and clusters amber (solid, never glass, over the map) ---------- */
+html[data-look] .map-pin { background: #FFFFFF; color: #2A1706; border: 2px solid var(--k-amber); font-family: var(--k-mono); }
+html[data-look] .map-bubble { background: var(--k-amber); color: #0A0907; border: 2px solid #FFFFFF; font-family: var(--k-mono); }
+html[data-look] .map-dot::after { background: var(--k-amber); border-color: #FFFFFF; }
+html[data-look] .map-dot.empty::after { background: #9A9284; }
+html[data-look] .map-credit { background: rgba(255,255,255,.85); color: #2A1706; }
+html[data-look="board"] a.k-price-row { color: var(--k-on-board); grid-template-columns: minmax(0, 1fr) 4.5em 5.5em; gap: 10px; }
+html[data-look="board"] .k-board-head { grid-template-columns: minmax(0, 1fr) 4.5em 5.5em; gap: 10px; }
+.k-drink { white-space: nowrap; text-overflow: ellipsis; }
+.k-sub { overflow: hidden; text-overflow: ellipsis; }
+.k-price-row > span:last-child { white-space: nowrap; }
+html[data-look="board"] .card:has(.k-rows) { padding: 14px 10px; }
+html[data-look="board"] .city-chip { font: 700 .85rem var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--k-amber);
+  background: transparent; border: 1px solid var(--k-board-line-2); }

@@ -6,6 +6,7 @@ import { rotatingQrText, secondsLeft, totp } from "../lib/totp";
 import { useAuth } from "../lib/auth";
 import { gbp } from "../lib/format";
 import { fetchMyPints, fetchQrSecret, fetchVoucherCode, pubName, qrText, saving, statusLabel, total } from "../lib/wallet";
+import { PourLoader } from "../components/k/PourLoader";
 import { PageHeader } from "../components/PageHeader";
 import { QrCode } from "../components/QrCode";
 import { day } from "./WalletPage";
@@ -71,7 +72,11 @@ export function VoucherPage() {
         ) : code && live ? (
           <>
             <div className="qr-frame"><QrCode text={rotatingQrText(code, live.digits)} label="QR code for this pint" /></div>
-            <CopyCode text={`${code} · ${live.digits}`} toast="Copied, valid ~30 s" />
+            <div className="k-code-line">
+              <CodeRing left={live.left} />
+              <CopyCode text={`${code} · ${live.digits}`} toast="Copied, valid ~30 s" />
+            </div>
+            <p className="hero-muted small center">Tap the code to copy · new code every 30 s</p>
             <p className="hero-muted small center" data-testid="live-code">🔄 Live code: changes in {live.left}s</p>
             <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
             <p className="hero-muted small center">The code changes every 30 seconds, so a screenshot stops working.</p>
@@ -83,10 +88,8 @@ export function VoucherPage() {
             <p className="hero-muted center">Show this at the bar. Staff scan it to pour. ID is checked at the bar.</p>
             <p className="hero-muted small center">Like a ticket: anyone with this code or a screenshot of it can use it, so don't share it.</p>
           </>
-        ) : code ? (
-          <p className="hero-muted center">Loading your QR code…</p>
-        ) : shown.isPending ? (
-          <p className="hero-muted center">Loading your QR code…</p>
+        ) : code || shown.isPending ? (
+          <PourLoader label="Loading your QR code…" />
         ) : shown.isError ? (
           <p className="error center">Couldn't load the QR code. <button className="link" onClick={() => shown.refetch()}>Try again</button></p>
         ) : (
@@ -122,6 +125,19 @@ function useLiveDigits(secret: Uint8Array | null): { digits: string; left: numbe
     return () => { stopped = true; clearInterval(timer); };
   }, [secret]);
   return state;
+}
+
+/** The 30-second ring beside the live code: how long until it changes (the app's countdown ring). Decorative: the
+ *  seconds are also written out under the code. */
+function CodeRing({ left }: { left: number }) {
+  const r = 15, c = 2 * Math.PI * r;
+  return (
+    <svg className="k-ring" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r={r} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="3" />
+      <circle cx="18" cy="18" r={r} fill="none" stroke="var(--k-amber)" strokeWidth="3" strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(0, Math.min(30, left)) / 30)} transform="rotate(-90 18 18)" />
+    </svg>
+  );
 }
 
 /** The code under the QR: tap to copy it (for a bar that types codes in), with a short "Copied" note */

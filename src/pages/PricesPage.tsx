@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -88,7 +89,7 @@ export function PricesPage() {
 
           <section className="card">
             {loaded.isError ? <p className="error">Couldn't load pubs. <button className="link" onClick={() => loaded.refetch()}>Try again</button></p>
-              : loaded.isPending ? <p className="muted">Loading pubs…</p>
+              : loaded.isPending ? <PourLoader label="Loading pubs…" />
               : sorted.length === 0 ? (
                 filters.selected.length ? (
                   <div className="empty">

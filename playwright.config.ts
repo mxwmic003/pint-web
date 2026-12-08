@@ -28,6 +28,7 @@ export default defineConfig({
     { name: "sign-in", testMatch: /auth\.setup\.ts/, use: { ...iPhone } },
     { name: "iphone", testMatch: /\.spec\.ts/, dependencies: ["sign-in"], use: { ...iPhone } },
     { name: "android", testMatch: /screens\.spec\.ts/, use: { ...devices["Pixel 7"], channel: "chrome" } },
+    ...(process.env.K_SHOTS ? [{ name: "shots", testMatch: /k\.shots\.ts/, use: { ...iPhone } }] : []),
     { name: "desktop", testMatch: /screens\.spec\.ts/, use: { ...devices["Desktop Chrome"], channel: "chrome" } },
   ],
 });

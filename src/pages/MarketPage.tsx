@@ -9,7 +9,6 @@ import { fetchHoldings, fetchNewsFeed, fetchSimAccount, fetchSimMarket, joinSimM
 import { changePercent, gbp, pc } from "../lib/format";
 import { loadTypeFilter, matchesType, saveTypeFilter } from "../lib/drinkTypes";
 import { useAuth } from "../lib/auth";
-import { ChangePill } from "../components/ChangePill";
 import { TypeFilterBar } from "../components/TypeFilterBar";
 import { TypeIndexCard } from "../components/TypeIndexCard";
 import { fetchCatalogueFor, matchesSearch, noMatchText } from "../lib/search";
@@ -17,6 +16,10 @@ import { Card, PageHeader } from "../components/PageHeader";
 import { LeaderboardCard } from "../components/LeaderboardCard";
 import { WeekendCupCard } from "../components/WeekendCupCard";
 import { TradeFeed } from "../components/TradeFeed";
+import { FlapText } from "../components/k/FlapText";
+import { FlipDigits } from "../components/k/FlipDigits";
+import { Ticker } from "../components/k/Ticker";
+import { PourLoader } from "../components/k/PourLoader";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
@@ -41,6 +44,10 @@ export function MarketPage() {
     .map((d) => ({ ...d, change: changePercent(d.price, d.open_price) }))
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)), [market.data, typeFilter, search, catalogue.data]);
 
+  // The ticker: the biggest moves today, whatever the filter
+  const moves = useMemo(() => (market.data ?? []).map((d) => ({ name: d.drink_name, price: d.price.toFixed(2), change: changePercent(d.price, d.open_price) }))
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 8), [market.data]);
+
   const holdingsValue = (holdings.data ?? []).reduce((sum, h) => sum + h.price * h.quantity, 0);
   const total = (account.data?.cash ?? 0) + holdingsValue;
   const gain = total - STARTING_CREDITS;
@@ -59,8 +66,9 @@ export function MarketPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Market" action={<CityChip />} />
+      <PageHeader title="Market" action={<CityChip />} display={<FlapText text="Market" size="sm" />} />
       <PracticeTag />
+      <Ticker items={moves} />
       {session && account.data ? (
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
@@ -69,17 +77,18 @@ export function MarketPage() {
             <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
           <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>
+          <p className="hero-muted small" data-testid="practice-money-note">Practice money, worth nothing in real {city.currency_symbol} · <Link to="/market/portfolio">Where it went</Link></p>
         </section>
       ) : session && account.isPending ? (
         <section className="hero" aria-busy="true">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
-          <p className="hero-muted">Loading your account…</p>
+          <PourLoader label="Opening your account…" />
         </section>
       ) : (
         <section className="hero">
           <div className="label">PRACTICE TRADING</div>
           <h2 className="hero-title">Trade drinks like stocks with 100 Pint Credits (PC)</h2>
-          <p className="hero-muted">No real money. Prices move all day with demand, news and other traders. See if you can top the leaderboard.</p>
+          <p className="hero-muted">Practice money, worth nothing in real {city.currency_symbol}. Prices move all day with demand, news and other traders. See if you can top the leaderboard.</p>
           {session ? (
             <button className="button primary-on-hero" disabled={joining} onClick={join}>
               {joining ? "Opening…" : "Start with 100 Pint Credits (PC)"}
@@ -98,24 +107,21 @@ export function MarketPage() {
       {typeFilter && !searching && <TypeIndexCard type={typeFilter} />}
 
       <Card title="Practice market" subtitle="Prices move every 30 seconds. Tap a drink to trade.">
-        {market.isPending && <p className="muted">Opening the practice market…</p>}
+        {market.isPending && <PourLoader label="Opening the practice market…" />}
         {market.isError && <p className="error">The market couldn't load. <button className="link" onClick={() => market.refetch()}>Try again</button></p>}
         {market.data && shown.length === 0 && (
           <p className="muted" role="status">{searching ? noMatchText(search, typeFilter)
             : typeFilter ? `No ${typeFilter.toLowerCase()} on the practice market yet.` : "No drinks on the practice market yet."}</p>
         )}
-        <ul className="rows">
+        {shown.length > 0 && <div className="k-board-head" aria-hidden="true"><span>Drink</span><span>PC</span><span>Today</span></div>}
+        <ul className="k-rows">
           {shown.map((d) => (
             <li key={d.drink_name}>
-              <Link to={`/market/drink/${encodeURIComponent(d.drink_name)}`} className="row link-row">
-                <div>
-                  <div className="row-title">{d.drink_name}</div>
-                  <div className="muted small">{d.trades_today} trades today · real price {gbp(d.real_price)}</div>
-                </div>
-                <div className="row-right">
-                  <div className="number">{pc(d.price)}</div>
-                  <ChangePill percent={d.change} />
-                </div>
+              <Link to={`/market/drink/${encodeURIComponent(d.drink_name)}`} className="k-price-row"
+                aria-label={`${d.drink_name}, ${pc(d.price)}, ${d.change >= 0 ? "up" : "down"} ${Math.abs(d.change).toFixed(1)}% today, real price ${gbp(d.real_price)}`}>
+                <span className="k-drink">{d.drink_name}<span className="k-sub">real {gbp(d.real_price)} · {d.trades_today} trades</span></span>
+                <span><FlipDigits value={d.price.toFixed(2)} /></span>
+                <span className={d.change >= 0 ? "up" : "down"}>{d.change >= 0 ? "▲" : "▼"} <FlipDigits value={`${Math.abs(d.change).toFixed(1)}%`} /></span>
               </Link>
             </li>
           ))}

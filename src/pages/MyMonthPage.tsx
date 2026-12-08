@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -62,7 +63,7 @@ export function MyMonthPage() {
           </Card>
         </>
       )}
-      {!r && !report.isError && <p className="muted">Loading…</p>}
+      {!r && !report.isError && <PourLoader label="Loading…" />}
     </div>
   );
 }

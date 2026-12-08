@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 export function FlapText({ text, rows, size = "lg" }: { text: string; rows?: string[]; size?: "lg" | "sm" }) {
   const [flip, setFlip] = useState(true);
   useEffect(() => { const t = window.setTimeout(() => setFlip(false), 80 * text.length + 700); return () => window.clearTimeout(t); }, [text]);
-  const lines = rows ?? [text];
+  const lines = (rows ?? [text]).map((l) => l.toUpperCase());
   let i = 0;
   return (
     <span className={`k-flap k-flap-${size}${flip ? " k-flipping" : ""}`} style={{ flexDirection: rows ? "column" : "row" }}>

@@ -1,0 +1,26 @@
+import { test } from "@playwright/test";
+import { authFile } from "./helpers";
+
+// Design K screenshots (K_SHOTS=1 npx playwright test --project=shots): Welcome, Home, Market and Wallet at 390 px,
+// light and dark, reduced motion on and off. Not part of the normal suite. Saved to e2e/results/k-shots/.
+const SCREENS = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
+const only = process.env.K_ONLY?.split(",");
+
+for (const scheme of ["light", "dark"] as const) {
+  for (const motion of ["motion", "reduced"] as const) {
+    test.describe(`${scheme} ${motion}`, () => {
+      test.use({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: motion === "reduced" ? "reduce" : "no-preference",
+                 storageState: authFile("A") });
+      for (const [name, url] of SCREENS) {
+        if (only && !only.includes(name)) continue;
+        test(name, async ({ page }) => {
+          if (name !== "welcome") await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); localStorage.setItem("installHintDismissed", "1"); } catch { /* */ } });
+          await page.goto(url);
+          await page.waitForLoadState("networkidle");
+          await page.waitForTimeout(2500);
+          await page.screenshot({ path: `e2e/results/k-shots/${name}-${scheme}-${motion}.png`, fullPage: false });
+        });
+      }
+    });
+  }
+}

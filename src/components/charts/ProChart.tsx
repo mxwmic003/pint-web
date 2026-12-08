@@ -1,3 +1,4 @@
+import { PourLoader } from "../k/PourLoader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -123,7 +124,7 @@ export function ProChart({ drinkName }: { drinkName: string }) {
         <span className="pane-label" style={{ top: 232 }}>VOLUME</span>
         <span className="pane-label" style={{ top: 300 }}>RSI 14</span>
         {candles.length < 2 && (
-          <div className="chart-empty">{isPending ? "Loading candles…" : isError ? "The candles couldn't load. They'll try again shortly." : "Candles fill in as the market moves."}</div>
+          <div className="chart-empty">{isPending ? <PourLoader label="Loading candles…" /> : isError ? "The candles couldn't load. They'll try again shortly." : "Candles fill in as the market moves."}</div>
         )}
       </div>
       <details className="explain">

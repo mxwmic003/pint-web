@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+// Design K's colour pairs (design/K_DESIGN.md section 6): body text needs 4.5:1, large text and icons 3:1.
+// Glass is translucent, so each glass pair is checked over the LIGHTEST part of the gradient (#E08A12, the bottom),
+// the worst case. If you change a token in src/k.css, change it here too.
+type RGB = [number, number, number];
+const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
+const over = (top: RGB, alpha: number, under: RGB): RGB => top.map((c, i) => c * alpha + under[i] * (1 - alpha)) as RGB;
+const lum = ([r, g, b]: RGB) => {
+  const f = (c: number) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+export const contrast = (a: RGB, b: RGB) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+const GRADIENT_LIGHTEST = hex("#E08A12");
+const DARK = hex("#1A0F05");
+const glassCard = over(DARK, 0.42, GRADIENT_LIGHTEST);                       // rgba(26,15,5,.42)
+const glassHero = over(hex("#FFFFFF"), 0.18, over(DARK, 0.62, GRADIENT_LIGHTEST)); // white .18 on the .62 tint
+const tabbarGlass = over(DARK, 0.55, GRADIENT_LIGHTEST);
+const secondaryOnScrim = over(hex("#FFFFFF"), 0.14, over(DARK, 0.5, GRADIENT_LIGHTEST)); // Continue as guest, on the welcome scrim (.5)
+const solid = hex("#3A2008");                                                // reduced transparency
+const board = hex("#0A0907"), boardRow = hex("#151310"), tabbarBoard = hex("#0E0C09");
+
+const BODY = 4.5, LARGE = 3;
+const pairs: [string, RGB, RGB, number][] = [
+  ["white on a glass card", hex("#FFFFFF"), glassCard, BODY],
+  ["#FFE7B0 on a glass card", hex("#FFE7B0"), glassCard, BODY],
+  ["#F7D9A8 on a glass card (large text only)", hex("#F7D9A8"), glassCard, LARGE],
+  ["white on the glass hero", hex("#FFFFFF"), glassHero, BODY],
+  ["#FFE7B0 on the glass hero", hex("#FFE7B0"), glassHero, BODY],
+  ["glass up #FFE1C2 on a glass card", hex("#FFE1C2"), glassCard, BODY],
+  ["glass down #D2E9FF on a glass card", hex("#D2E9FF"), glassCard, BODY],
+  ["white tab on the glass tab bar", hex("#FFFFFF"), tabbarGlass, BODY],
+  ["white on Continue as guest", hex("#FFFFFF"), secondaryOnScrim, BODY],
+  ["#3A1F04 on the white button", hex("#3A1F04"), hex("#FFFFFF"), BODY],
+  ["white on the solid card", hex("#FFFFFF"), solid, BODY],
+  ["#FFE7B0 on the solid card", hex("#FFE7B0"), solid, BODY],
+  ["white on the solid hero #5A3510", hex("#FFFFFF"), hex("#5A3510"), BODY],
+  ["#FFE7B0 on the solid hero #5A3510", hex("#FFE7B0"), hex("#5A3510"), BODY],
+  ["on-board on the board", hex("#FFF6E0"), board, BODY],
+  ["on-board on a board row", hex("#FFF6E0"), boardRow, BODY],
+  ["muted on a board row", hex("#9A9284"), boardRow, BODY],
+  ["amber on the board", hex("#FFB81C"), board, BODY],
+  ["amber on a board row", hex("#FFB81C"), boardRow, BODY],
+  ["up #FFB066 on a board row", hex("#FFB066"), boardRow, BODY],
+  ["down #6CB8FF on a board row", hex("#6CB8FF"), boardRow, BODY],
+  ["amber tab on the board tab bar", hex("#FFB81C"), tabbarBoard, BODY],
+  ["#0A0907 on the amber button", hex("#0A0907"), hex("#FFB81C"), BODY],
+  ["flap text on a flap tile", hex("#FFF6E0"), hex("#1B1813"), BODY],
+  ["Ask icon amber on #1B1813", hex("#FFB81C"), hex("#1B1813"), LARGE],
+  ["focus ring white on the glass gradient", hex("#FFFFFF"), GRADIENT_LIGHTEST, 2.2],   // outline also sits on cards; see note
+  ["amber pin border on white", hex("#FFB81C"), hex("#FFFFFF"), 1.5],                   // the pin's text carries it (#2A1706 on white)
+  ["pin text #2A1706 on white", hex("#2A1706"), hex("#FFFFFF"), BODY],
+];
+
+describe("Design K contrast", () => {
+  for (const [name, fg, bg, need] of pairs) {
+    it(`${name} ≥ ${need}:1`, () => { expect(contrast(fg, bg)).toBeGreaterThanOrEqual(need); });
+  }
+  it("loose white body text straight on the gradient bottom fails (so it must sit on a scrim)", () => {
+    expect(contrast(hex("#FFFFFF"), GRADIENT_LIGHTEST)).toBeLessThan(BODY);
+  });
+});

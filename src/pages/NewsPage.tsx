@@ -1,3 +1,4 @@
+import { PourLoader } from "../components/k/PourLoader";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -70,7 +71,7 @@ export function NewsPage() {
   return (
     <div className="stack">
       <PageHeader title="Market news" back="/market" backLabel="Market" />
-      {isPending && <p className="muted">Loading the news…</p>}
+      {isPending && <PourLoader label="Loading the news…" />}
       {!isPending && items.length === 0 && <p className="muted">No news here yet. Stories break every 40 minutes or so.</p>}
       {items.map((item) => (
         <section key={item.id} className="card">
@@ -138,9 +139,7 @@ export function StoryPage() {
       <PageHeader title="Story" back="/market/news" backLabel="News" />
       {item ? (
         <section className="card"><StoryHead item={item} /><StoryActions item={item} showComments={false} /></section>
-      ) : (
-        <p className="muted">{feed.isPending ? "Loading…" : "This story isn't in the latest news any more."}</p>
-      )}
+      ) : feed.isPending ? <PourLoader label="Loading…" /> : <p className="muted">This story isn't in the latest news any more.</p>}
 
       <Card title="Comments">
         {(comments.data ?? []).length === 0 && !comments.isPending && <p className="muted">No comments yet. Say what you think this does to prices.</p>}

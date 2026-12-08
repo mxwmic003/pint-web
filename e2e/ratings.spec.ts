@@ -111,7 +111,7 @@ test("Home: the pub you're at, with I'm here and Rate one tap away (navigation, 
   await page.goto("#/home");
   await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
   const card = page.getByTestId("home-near-pub");
-  await expect(page.getByRole("heading", { name: "You're at" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You're near" })).toBeVisible();
   await expect(card.getByRole("link", { name: "⭐ Rate" })).toBeVisible();
   await card.getByTestId("home-im-here").click();
   // two taps: I'm here opens the pub with its drinks ready to rate, and it's listed under Rate where you've been

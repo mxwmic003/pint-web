@@ -1,9 +1,10 @@
 /** The filling pint (Design K): the only loading indicator, the Welcome hero and the small logo. White outline on
  *  glass, amber on the board; a full, still pint with reduced motion (the CSS does that). */
-export function Pint({ size = 62, still = false, outline = "currentColor", label }: { size?: number; still?: boolean; outline?: string; label?: string }) {
+/** The filling pint. `once`: pours once and stays full (the Welcome hero, the Home logo); otherwise it loops (the loader). */
+export function Pint({ size = 62, still = false, once = false, outline = "currentColor", label }: { size?: number; still?: boolean; once?: boolean; outline?: string; label?: string }) {
   const id = `kp${size}${still ? "s" : ""}`;
   return (
-    <svg width={size} height={Math.round(size * 140 / 104)} viewBox="0 0 104 140" className={still ? "k-pint-still" : "k-pint"}
+    <svg width={size} height={Math.round(size * 140 / 104)} viewBox="0 0 104 140" className={still ? "k-pint-still" : once ? "k-pint k-pint-once" : "k-pint"}
       role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <defs><clipPath id={id}><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" /></clipPath></defs>
       <g clipPath={`url(#${id})`}>

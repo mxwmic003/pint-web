@@ -2,11 +2,12 @@ import { Link } from "react-router";
 import { BackIcon } from "./Icons";
 
 /** A page title like the app's navigation bar, with an optional back link */
-export function PageHeader({ title, back, backLabel = "Back", action }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode }) {
+export function PageHeader({ title, back, backLabel = "Back", action, display }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode;
+  /** What to show in place of the plain title (Design K's split-flap name); the heading's name stays `title` */ display?: React.ReactNode }) {
   return (
     <header className="pagehead">
       {back && <Link to={back} className="back"><BackIcon />{backLabel}</Link>}
-      {action ? <div className="row-between"><h1>{title}</h1>{action}</div> : <h1>{title}</h1>}
+      {action ? <div className="row-between"><h1>{display ?? title}</h1>{action}</div> : <h1>{display ?? title}</h1>}
     </header>
   );
 }
