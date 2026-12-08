@@ -380,3 +380,8 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
   background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; }
 .password-field .eye[aria-pressed="true"] { color: var(--text); }
 .practice-text { color: var(--practice); }
+.area-picker { position: relative; }
+.area-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; list-style: none; margin: 0; padding: 4px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 18px rgb(0 0 0 / .15); max-height: 260px; overflow-y: auto; }
+.area-list li { padding: 10px 12px; border-radius: 8px; cursor: pointer; color: var(--text); }
+.area-list li.on, .area-list li:hover { background: var(--line); }

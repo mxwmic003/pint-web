@@ -89,14 +89,18 @@ test("first visit: the welcome, then 4 skippable questions, then Create account;
   await page.getByRole("button", { name: "Guinness" }).click();
   await page.getByRole("button", { name: "Skip" }).click(); // skipping still keeps what was tapped
   await page.getByRole("button", { name: "Skip" }).click();
-  await page.getByLabel("Home area").fill("Clapham");
+  // the home area comes from our own area list, matched in the browser
+  await page.getByLabel("Home area").fill("west");
+  await page.getByRole("listbox", { name: "Areas" }).getByRole("option").first().click();
+  await expect(page.getByLabel("Home area")).toHaveValue(/Westminster/);
+  const area = await page.getByLabel("Home area").inputValue();
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("tab", { name: "Create account", selected: true })).toBeVisible();
 
   // Kept in this browser, editable in Me > Your preferences
   await page.getByTestId("me-preferences").click();
   await expect(page.getByRole("group", { name: "Favourite drinks" }).getByRole("button", { name: "Guinness" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByLabel("Home area")).toHaveValue("Clapham");
+  await expect(page.getByLabel("Home area")).toHaveValue(area);
 
   await page.goto("#/");
   await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible();

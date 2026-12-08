@@ -17,3 +17,14 @@ describe("finding an area for Best rated", () => {
     expect(areasMatching(pts, "")).toEqual([]);
   });
 });
+
+describe("home area list (welcome)", async () => {
+  const { labelsMatching } = await import("./pubs");
+  const labels = [{ label: "Borough · SE1", pubs: 30 }, { label: "Bermondsey · SE1", pubs: 20 }, { label: "Marylebone · W1", pubs: 25 }];
+  it("matches word starts first, then anywhere", () => {
+    expect(labelsMatching(labels, "bor")).toEqual(["Borough · SE1"]);
+    expect(labelsMatching(labels, "se1")).toEqual(["Borough · SE1", "Bermondsey · SE1"]);
+    expect(labelsMatching(labels, "bone")).toEqual(["Marylebone · W1"]);
+    expect(labelsMatching(labels, " ")).toEqual([]);
+  });
+});
