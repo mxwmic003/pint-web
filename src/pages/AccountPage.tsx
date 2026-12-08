@@ -54,28 +54,16 @@ export function AccountPage() {
       </Card>
       <FriendsCard />
       {LIVE_SQL.rewards && (
-        <Card>
-          <Link className="link-row row-between" to="/account/price-scout"><span className="strong">🏅 Price Scout</span><span className="muted">›</span></Link>
-          <p className="muted small">Points for keeping prices right. They count once other visitors confirm them.</p>
-        </Card>
+        <MeCard to="/account/price-scout" title="🏅 Price Scout" detail="Points for keeping prices right. They count once other visitors confirm them." />
       )}
       {LIVE_SQL.reports && (
-        <Card>
-          <Link className="link-row row-between" to="/account/month" data-testid="account-month"><span className="strong">📅 Your month</span><span className="muted">›</span></Link>
-          <p className="muted small">Pubs explored, money saved and more. Only you can see it.</p>
-        </Card>
+        <MeCard to="/account/month" data-testid="account-month" title="📅 Your month" detail="Pubs explored, money saved and more. Only you can see it." />
       )}
       {LIVE_SQL.crawls && (
-        <Card>
-          <Link className="link-row row-between" to="/account/crawls" data-testid="account-crawls"><span className="strong">🍻 Pub crawls</span><span className="muted">›</span></Link>
-          <p className="muted small">Plan an evening with friends: short walks, prices and deals at each stop.</p>
-        </Card>
+        <MeCard to="/account/crawls" data-testid="account-crawls" title="🍻 Pub crawls" detail="Plan an evening with friends: short walks, prices and deals at each stop." />
       )}
       {LIVE_SQL.passport && (
-        <Card>
-          <Link className="link-row row-between" to="/account/passport" data-testid="account-passport"><span className="strong">📕 Pint passport</span><span className="muted">›</span></Link>
-          <p className="muted small">A stamp for every pub you've been to. Only you can see it.</p>
-        </Card>
+        <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail="A stamp for every pub you've been to. Only you can see it." />
       )}
       <PreferencesRow />
       <MyPubsCard />
@@ -128,10 +116,7 @@ export function SettingsPage() {
 /** Me > Your preferences (the onboarding answers), kept in this browser only */
 function PreferencesRow() {
   return (
-    <Card>
-      <Link className="link-row row-between" to="/account/preferences" data-testid="me-preferences"><span className="strong">🎛 Your preferences</span><span className="muted">›</span></Link>
-      <p className="muted small">What you like, so Home can show it first. Kept in this browser only.</p>
-    </Card>
+    <MeCard to="/account/preferences" data-testid="me-preferences" title="🎛 Your preferences" detail="What you like, so Home can show it first. Kept in this browser only." />
   );
 }
 
@@ -140,22 +125,32 @@ function AdminLink() {
   const { session } = useAuth();
   const admin = useQuery({ queryKey: ["is_admin", session?.user.id], queryFn: fetchIsAdmin, enabled: !!session, staleTime: 10 * 60_000 });
   if (!admin.data) return null;
-  return <Card><Link className="link-row row-between" to="/admin"><span className="strong">🛠 Data QC</span><span className="muted">›</span></Link></Card>;
+  return <MeCard to="/admin" title="🛠 Data QC" />;
 }
 
-/** Account > Friends, with a badge for requests waiting and new cheers (the app's FriendsBadge) */
+/** Me > Friends, with a badge for requests waiting and new cheers (the app's FriendsBadge), and My ratings */
 function FriendsCard() {
   const me = useFriendsMe();
   const badge = (me.data?.requests_in ?? 0) + (me.data?.new_cheers ?? 0);
   return (
-    <Card>
-      <Link className="link-row row-between" to="/friends">
-        <span className="strong">👥 Friends{me.data?.username ? <span className="muted small"> · {me.data.username}</span> : null}</span>
-        <span>{badge > 0 && <span className="badge" aria-label={`${badge} new`}>{badge > 9 ? "9+" : badge}</span>} <span className="muted">›</span></span>
-      </Link>
-      <p className="muted small">Check in at pubs, see which friends are out, and choose who sees what.</p>
-      <Link className="link-row row-between" to="/account/ratings"><span className="strong">⭐ My ratings</span><span className="muted">›</span></Link>
-    </Card>
+    <>
+      <MeCard to="/friends" title={<>👥 Friends{me.data?.username ? <span className="muted small"> · {me.data.username}</span> : null}</>}
+        detail="Check in at pubs, see which friends are out, and choose who sees what."
+        badge={badge > 0 ? <span className="badge" aria-label={`${badge} new`}>{badge > 9 ? "9+" : badge}</span> : null} />
+      <MeCard to="/account/ratings" title="⭐ My ratings" detail="Everything you've rated, and what you can still change." />
+    </>
+  );
+}
+
+/** One Me panel: the whole card is one link (it opens a page), with a clear focus ring */
+function MeCard({ to, title, detail, badge, "data-testid": testid }: {
+  to: string; title: React.ReactNode; detail?: string; badge?: React.ReactNode; "data-testid"?: string;
+}) {
+  return (
+    <Link to={to} className="card card-link" data-testid={testid}>
+      <span className="row-between"><span className="strong">{title}</span><span>{badge} <span className="muted" aria-hidden="true">›</span></span></span>
+      {detail && <span className="muted small block">{detail}</span>}
+    </Link>
   );
 }
 

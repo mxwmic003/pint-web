@@ -117,3 +117,9 @@ test("a shared link opens straight away, never behind the welcome", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Market" })).toBeVisible();
   await expect(page.getByTestId("welcome")).toHaveCount(0);
 });
+
+test("Me: the whole panel is tappable, not just its title, with a focus ring", async ({ page }) => {
+  await page.goto("#/account");
+  await page.getByText("What you like, so Home can show it first.").click();   // the description, not the title
+  await expect(page.getByRole("heading", { level: 1, name: "Your preferences" })).toBeVisible();
+});

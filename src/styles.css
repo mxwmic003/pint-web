@@ -380,3 +380,8 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
   background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0; }
 .password-field .eye[aria-pressed="true"] { color: var(--text); }
 .practice-text { color: var(--practice); }
+/* A whole card that's one link (Me's panels): tap anywhere on it */
+.card-link { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+.card-link:hover .strong { text-decoration: underline; }
+.card-link:active { background: var(--line); }
+.card-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
