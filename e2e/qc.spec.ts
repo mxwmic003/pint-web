@@ -50,7 +50,8 @@ test("the QC hub: one queue, one-tap decisions that really happen, the scorecard
     const o = await personOnIPhone(browser, "OWNER");
     const page = o.page;
     await page.goto("#/account");
-    await page.getByRole("link", { name: /Data QC/ }).click();
+    await expect(page.getByRole("link", { name: /Data QC/ })).toHaveCount(0);   // not on the public site, even for admins
+    await page.goto("#/admin");                                                   // only by its address
     await expect(page.getByRole("heading", { name: "Data QC" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Weekly scorecard" }).getByLabel(/^Coverage: \d+%$/)).toBeVisible();
     const queue = page.getByRole("region", { name: "Review queue" });
@@ -99,11 +100,14 @@ test("the QC hub: one queue, one-tap decisions that really happen, the scorecard
 
 test("drinkers can't see the hub or use its functions", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A");
+  const loaded: string[] = [];
+  page.on("request", (r) => loaded.push(r.url()));
   await page.goto("#/account");
   await expect(page.getByRole("heading", { name: "Signed in as" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Data QC/ })).toHaveCount(0);
   await page.goto("#/admin");
   await expect(page.getByRole("heading", { name: "Admins only" })).toBeVisible();
+  expect(loaded.filter((u) => /AdminPage/.test(u))).toEqual([]);   // the hub's code is never downloaded for a drinker
   const answers = await page.evaluate(async ([url, key]) => {
     const raw = Object.keys(localStorage).find((k) => k.includes("auth-token"));
     const token = JSON.parse(localStorage.getItem(raw!)!).access_token;
