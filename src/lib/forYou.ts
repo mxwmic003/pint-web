@@ -95,11 +95,11 @@ export function keywords(text: string): SearchQuery {
 /** Signed in: parse-search (Claude Haiku) turns the words into a query. Only {text} is sent: no location, no profile.
  *  The same words again in this visit are answered here, without asking the server (it has its own cache too). */
 const understood = new Map<string, SearchQuery>();
-export async function understand(text: string): Promise<SearchQuery> {
-  const key = text.toLowerCase().replace(/\s+/g, " ").trim();
+export async function understand(text: string, cityId = "london"): Promise<SearchQuery> {
+  const key = `${cityId}|${text.toLowerCase().replace(/\s+/g, " ").trim()}`;
   const known = understood.get(key);
   if (known) return known;
-  const { data, error } = await supabase.functions.invoke("parse-search", { body: { text } });
+  const { data, error } = await supabase.functions.invoke("parse-search", { body: { text, city: cityId } });   // the city's id, never a location
   if (error) {
     const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
     const status = (error as { context?: Response }).context?.status;
@@ -126,4 +126,31 @@ export function runQuery(q: SearchQuery, pubs: Pub[], at: { lat: number; lng: nu
   else if (q.sort === "best_rated") found.sort((a, b) => pubScore(b.id) - pubScore(a.id));
   else if (at) found.sort((a, b) => metres(at.lat, at.lng, a.latitude, a.longitude) - metres(at.lat, at.lng, b.latitude, b.longitude));
   return found.slice(0, 30);
+}
+
+/** When nothing matches everything: leave out one filter at a time (open now, then each feature, the area, the price,
+ *  the exact drink, then the drink type) until something does, and say what was left out. */
+export function runRelaxed(q: SearchQuery, pubs: Pub[], at: { lat: number; lng: number } | null, features: Features, city: City,
+  pubScore: (id: number) => number = () => 0, label: (feature: string) => string = (f) => f.replace(/_/g, " "),
+  money: (v: number) => string = (v) => `£${v.toFixed(2)}`): { pubs: Pub[]; relaxed: string[] } {
+  let query: SearchQuery = { ...q, features: [...q.features] };
+  const relaxed: string[] = [];
+  let found = runQuery(query, pubs, at, features, city, pubScore);
+  const steps: (() => string | null)[] = [
+    () => (query.open_now ? ((query = { ...query, open_now: false }), "open now") : null),
+    ...[...q.features].reverse().map((f) => () => (query.features.includes(f) ? ((query = { ...query, features: query.features.filter((x) => x !== f) }), label(f)) : null)),
+    () => (query.area ? ((relaxed.push(`in ${query.area}`)), (query = { ...query, area: null }), null) : null),
+    () => (query.max_price != null ? ((relaxed.push(`under ${money(query.max_price)}`)), (query = { ...query, max_price: null }), null) : null),
+    () => (query.drink && query.drink_type ? ((relaxed.push(`just ${query.drink}`)), (query = { ...query, drink: null }), null) : null),
+    () => (query.drink || query.drink_type ? ((relaxed.push(query.drink ?? query.drink_type!)), (query = { ...query, drink: null, drink_type: null }), null) : null),
+  ];
+  for (const step of steps) {
+    if (found.length) break;
+    const before = relaxed.length;
+    const word = step();
+    if (word) relaxed.push(word);
+    if (relaxed.length === before) continue;
+    found = runQuery(query, pubs, at, features, city, pubScore);
+  }
+  return { pubs: found, relaxed: found.length ? relaxed : [] };
 }
