@@ -96,6 +96,9 @@ export function MapPage() {
     map.touchZoomRotate.disableRotation();
     map.on("load", () => setView(viewOf(map)));
     map.on("moveend", () => setView(viewOf(map)));
+    // "idle" = everything drawn and no movement: marked on the box for the browser tests (they wait for it, not a timer)
+    map.on("movestart", () => box.current?.setAttribute("data-map-idle", "false"));
+    map.on("idle", () => box.current?.setAttribute("data-map-idle", "true"));
     map.on("click", () => setSelected(null));
     mapRef.current = map;
     return () => { map.remove(); mapRef.current = null; markers.current.clear(); };
