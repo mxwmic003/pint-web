@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useCity } from "../lib/city";
+import { useEffect, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { fetchAttribution, fetchMyTrades, fetchPerformance, fetchSimAccount, STARTING_CREDITS } from "../lib/sim";
+import { fetchAttribution, fetchMyTrades, fetchPcLedger, fetchPerformance, fetchSimAccount, STARTING_CREDITS } from "../lib/sim";
+import { report } from "../lib/monitoring";
 import { percentText, pc } from "../lib/format";
 import { useAuth } from "../lib/auth";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
@@ -26,6 +28,7 @@ function DrillHeader({ title, open, onBack }: { title: string; open: boolean; on
 }
 
 export function PortfolioPage() {
+  const { city } = useCity();
   const [ringType, setRingType] = useState<string | null>(null);
   const [profitType, setProfitType] = useState<string | null>(null);
   const { session } = useAuth();
@@ -71,7 +74,7 @@ export function PortfolioPage() {
       <PracticeTag />
       <section className="hero">
         <div className="label">TOTAL VALUE</div>
-        <div className="hero-number"><span>{pc(total)}</span></div>
+        <div className="hero-number"><span>{pc(total)}</span><span className="pc-currency">· practice {city.currency_symbol}</span></div>
         <div className="metrics">
           {metric("All time", allTime)}
           {rangeReturn != null && metric(`This ${label}`, rangeReturn)}
@@ -134,6 +137,7 @@ export function PortfolioPage() {
         </section>
       )}
 
+      <WhereYourPcWent />
       {(trades.data?.length ?? 0) > 0 && (
         <Card title="Your trades">
           {trades.data!.map((t, i) => (
@@ -149,5 +153,51 @@ export function PortfolioPage() {
       )}
       <p className="muted small note">ⓘ Practice only: Pint Credits aren't money and can't be cashed out.</p>
     </div>
+  );
+}
+
+/** "Where your PC went" (37a): start, buys, fees, sales and auctions, adding up to today's cash. A gap is a bug: it
+ *  says so, and it's reported (no account id) so it gets fixed. */
+function WhereYourPcWent() {
+  const { session } = useAuth();
+  const ledger = useQuery({ queryKey: ["my_pc_ledger", session?.user.id], queryFn: () => fetchPcLedger(), enabled: !!session });
+  const [all, setAll] = useState(false);
+  const l = ledger.data;
+  useEffect(() => {
+    if (l && Math.abs(l.summary.difference) >= 0.005) report(new Error(`PC ledger doesn't add up by ${l.summary.difference.toFixed(2)}`), "pc-ledger");
+  }, [l]);
+  if (!l) return ledger.isError ? <Card title="Where your PC went"><p className="muted">Couldn't load it.</p></Card> : null;
+  const s = l.summary;
+  const row = (label: string, v: number, sign: "+" | "−" | "", cls = "") => (
+    <div className={`row-between ${cls}`}><span>{label}</span><span className="mono">{sign}{pc(Math.abs(v))}</span></div>
+  );
+  const shown = all ? l.lines : l.lines.slice(0, 8);
+  return (
+    <section className="card" aria-label="Where your PC went">
+      <h2>Where your PC went</h2>
+      <div className="ledger-sum" data-testid="pc-ledger">
+        {row("You started with", s.start, "")}
+        {row("Bought drinks", s.bought, "−")}
+        {row("Sold drinks", s.sold, "+")}
+        {row("Sellers' fees", s.fees, "−")}
+        {s.auctions_won ? row("Auctions you won", s.auctions_won, "−") : null}
+        {s.auctions_sold ? row("Your pints sold at auction", s.auctions_sold, "+") : null}
+        {row("Cash now", s.cash, "", "total")}
+        {row("Drinks you hold, at today's prices", s.holdings_value, "+")}
+        {row("Total", s.total, "", "total")}
+      </div>
+      {Math.abs(s.difference) >= 0.005 && (
+        <p className="error small" role="alert">These don't add up: {pc(Math.abs(s.difference))} is missing from the list. We've been told and will fix it.</p>
+      )}
+      <ul className="rows small">
+        {shown.map((x, i) => (
+          <li key={i} className="row-between"><span><span className="block">{x.text}</span>
+            <span className="muted tiny">{new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span>
+            <span className="row-right"><span className={`mono strong ${x.amount < 0 ? "up" : "down"}`}>{x.amount < 0 ? "−" : "+"}{pc(Math.abs(x.amount))}</span>
+              <span className="muted tiny">{pc(x.balance)}</span></span></li>
+        ))}
+      </ul>
+      {l.lines.length > 8 && <button className="link small" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${l.lines.length}`}</button>}
+    </section>
   );
 }

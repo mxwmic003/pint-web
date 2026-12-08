@@ -411,3 +411,6 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 button.copy-code { background: none; border: 0; color: inherit; cursor: pointer; width: 100%; padding: 6px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-height) + 24px + env(safe-area-inset-bottom));
   z-index: 60; background: var(--text); color: var(--background); padding: 10px 16px; border-radius: 999px; font-weight: 700; }
+/* "PC 88.30 · practice £": Pint Credits next to the city's currency, so it's clear what they stand for (never money) */
+.pc-currency { font: 600 14px var(--sans); color: var(--hero-muted); margin-left: 8px; }
+.ledger-sum { display: grid; gap: 4px; } .ledger-sum .total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 800; }
