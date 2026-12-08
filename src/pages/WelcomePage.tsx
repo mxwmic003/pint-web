@@ -21,12 +21,12 @@ export function WelcomePage() {
   const [asking, setAsking] = useState(false);
   useGuessCity();
 
-  const finish = (signUp: boolean) => {
+  const finish = (to: "sign-up" | "sign-in" | "guest") => {
     markWelcomeDone();
-    navigate(signUp ? "/account?create=1" : "/home", { replace: true });
+    navigate(to === "sign-up" ? "/account?create=1" : to === "sign-in" ? "/account" : "/home", { replace: true });
   };
 
-  if (asking) return <Questions onDone={() => finish(true)} />;
+  if (asking) return <Questions onDone={() => finish("sign-up")} />;
   return (
     <div className="welcome" data-testid="welcome">
       <div className="welcome-body">
@@ -36,7 +36,8 @@ export function WelcomePage() {
       </div>
       <div className="welcome-actions">
         <button type="button" className="welcome-primary" onClick={() => setAsking(true)}>Sign up</button>
-        <button type="button" className="welcome-guest" onClick={() => finish(false)}>Continue as guest</button>
+        <button type="button" className="welcome-signin" onClick={() => finish("sign-in")}>I have an account: Sign in</button>
+        <button type="button" className="welcome-guest" onClick={() => finish("guest")}>Continue as guest</button>
         <p className="welcome-note">Guests can browse prices, the map and the market. Trading, rating and check-ins need an account.</p>
       </div>
     </div>

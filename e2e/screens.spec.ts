@@ -103,6 +103,14 @@ test("first visit: the welcome, then 4 skippable questions, then Create account;
   await expect(page.getByTestId("welcome")).toHaveCount(0);
 });
 
+test("an existing account: Sign in on the welcome screen opens the sign-in form", async ({ page }) => {
+  await page.goto("#/welcome");
+  await page.getByRole("button", { name: "I have an account: Sign in" }).click();
+  await expect(page.getByRole("tab", { name: "Sign in", selected: true })).toBeVisible();
+  await page.goto("#/");
+  await expect(page.getByTestId("welcome")).toHaveCount(0);   // not shown again
+});
+
 test("Continue as guest: Home, and a nudge to sign up where an account is needed", async ({ page }) => {
   await page.goto("#/welcome");
   await page.getByRole("button", { name: "Continue as guest" }).click();
