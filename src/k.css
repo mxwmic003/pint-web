@@ -94,7 +94,8 @@ html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: linear-gradie
   border-color: var(--k-glass-hero-line); }
 html[data-look="glass"] .sheet { background: #2A1706; }
 /* loose text on glass sits on a scrim (the bottom of the gradient is too light for white body text) */
-html[data-look="glass"] main :is(.stack, .page-body) > :is(p, .muted, .note, .small) {
+html[data-look="glass"] main :is(.stack, .page-body) > :is(p, .muted, .note, .small),
+html[data-look="glass"] main p:is(.muted, .note, .small, .tiny):not(:is(.card, .hero, .banner, .sheet, .ticket, .k-hero, .notice, .install, .welcome) p) {
   background: var(--k-glass-card); border-radius: 12px; padding: 6px 10px; align-self: flex-start;
 }
 html[data-look="glass"] footer { background: var(--k-glass-card); border-radius: 16px; padding: 10px 14px; color: var(--k-on-glass-2); }
@@ -262,3 +263,9 @@ html[data-look="board"] .k-board-head { grid-template-columns: minmax(0, 1fr) 4.
 html[data-look="board"] .card:has(.k-rows) { padding: 14px 10px; }
 html[data-look="board"] .city-chip { font: 700 .85rem var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--k-amber);
   background: transparent; border: 1px solid var(--k-board-line-2); }
+
+/* Change pills: dark text on the light up/down colours (the base pill used the page background, see-through on glass) */
+html[data-look] .pill { color: #1A0F05; }
+html[data-look="glass"] .pill { background: var(--k-on-glass-2); }
+html[data-look] :is(.deal-tag, .badge) { color: #1A0F05; }
+html[data-look] .toast { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */

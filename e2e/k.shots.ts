@@ -3,7 +3,11 @@ import { authFile } from "./helpers";
 
 // Design K screenshots (K_SHOTS=1 npx playwright test --project=shots): Welcome, Home, Market and Wallet at 390 px,
 // light and dark, reduced motion on and off. Not part of the normal suite. Saved to e2e/results/k-shots/.
-const SCREENS = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
+const MAIN = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
+// K_EXTRA=1 also shoots other screens (light, motion only) to check the reskin didn't break them
+const EXTRA = [["me", "#/account"], ["explore", "#/explore"], ["portfolio", "#/market/portfolio"], ["plan", "#/crawl/plan"],
+               ["pub", "#/prices/pub/1"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"]] as const;
+const SCREENS: readonly (readonly [string, string])[] = process.env.K_EXTRA ? EXTRA : MAIN;
 const only = process.env.K_ONLY?.split(",");
 
 for (const scheme of ["light", "dark"] as const) {
@@ -18,7 +22,7 @@ for (const scheme of ["light", "dark"] as const) {
           await page.goto(url);
           await page.waitForLoadState("networkidle");
           await page.waitForTimeout(2500);
-          await page.screenshot({ path: `e2e/results/k-shots/${name}-${scheme}-${motion}.png`, fullPage: false });
+          await page.screenshot({ path: `${process.env.K_OUT ?? "e2e/results/k-shots"}/${name}-${scheme}-${motion}.png`, fullPage: false });
         });
       }
     });
