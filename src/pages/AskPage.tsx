@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
-import { useCity } from "../lib/city";
-import { keywords, runQuery, understand, type SearchQuery } from "../lib/forYou";
+import { money, useCity } from "../lib/city";
+import { keywords, runRelaxed, understand, type SearchQuery } from "../lib/forYou";
+import { useFeatureList } from "../lib/pubHooks";
 import { fetchPubsIn, metres } from "../lib/pubs";
 import { useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { LIVE_SQL } from "../config";
@@ -37,14 +38,17 @@ export function AskPanel({ autoFocus = false }: { autoFocus?: boolean }) {
   const pubs = useMemo(() => (loaded.data ?? []).filter((p) => !me.at || metres(me.at.lat, me.at.lng, p.latitude, p.longitude) < 2500), [loaded.data, me.at]);
   const inputs = useMatchInputs(pubs, city);
   const useAi = !!session && LIVE_SQL.aiSearch;
-  const results = query ? runQuery(query.q, pubs, me.at, inputs.features, city, (id) => inputs.pins[id]?.pub_score ?? 0) : [];
+  const { data: featureList = [] } = useFeatureList();
+  const label = (k: string) => featureList.find((f) => f.key === k)?.label.toLowerCase() ?? k.replace(/_/g, " ");
+  const run = query ? runRelaxed(query.q, pubs, me.at, inputs.features, city, (id) => inputs.pins[id]?.pub_score ?? 0, label, (v) => money(v, city)) : null;
+  const results = run?.pubs ?? [];
 
   async function ask() {
     const words = text.trim();
     if (!words) return;
     setBusy(true); setMessage(null);
     try {
-      setQuery(useAi ? { q: await understand(words), byAi: true } : { q: keywords(words), byAi: false });
+      setQuery(useAi ? { q: await understand(words, city.id), byAi: true } : { q: keywords(words), byAi: false });
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Couldn't understand that.");
       setQuery({ q: keywords(words), byAi: false });
@@ -65,6 +69,9 @@ export function AskPanel({ autoFocus = false }: { autoFocus?: boolean }) {
       {query && (
         <section className="card" aria-label="Results">
           <p className="small"><strong>{query.q.summary}</strong></p>
+          {run && run.relaxed.length > 0 && (
+            <p className="notice small" data-testid="relaxed">Nothing matched everything, so I left out: {run.relaxed.join(", ")}.</p>
+          )}
           {results.length === 0 ? <p className="muted">No pubs loaded match that. Try fewer words, or <Link to="/map">move the map</Link>.</p>
             : <ul className="rows">{results.map((p) => <PubRow key={p.id} pub={p} city={city} at={me.at} />)}</ul>}
           <p className="muted tiny" data-testid="understood-by">{query.byAi ? "Understood by Pint Trader's AI (Claude)." : "Understood in this browser."}</p>

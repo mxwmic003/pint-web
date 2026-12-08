@@ -38,3 +38,26 @@ describe("Ask in plain English", () => {
     expect(runQuery(q, [pub(1, ["Stout"]), pub(2, ["Stout"])], null, features, city).map((p) => p.id)).toEqual([1]);
   });
 });
+
+describe("nothing matched: leave out one filter at a time, and say which", async () => {
+  const { runRelaxed } = await import("./forYou");
+  const stoutGarden = pub(1, ["Stout"]);
+  it("drops the feature first when that's what stops a match", () => {
+    const q = { ...keywords("stout with a beer garden"), features: ["beer_garden", "quiz"] };
+    const r = runRelaxed(q, [stoutGarden, pub(2, ["Lager"])], null, features, city);
+    expect(r.pubs.map((p) => p.id)).toEqual([1]);
+    expect(r.relaxed).toEqual(["quiz"]);
+  });
+  it("then the price, then the exact drink", () => {
+    const q = keywords("cheap guinness under £3");
+    const r = runRelaxed(q, [stoutGarden], null, {}, city);
+    expect(r.relaxed).toEqual(["under £3.00"]);
+    expect(r.pubs.map((p) => p.id)).toEqual([1]);
+    const r2 = runRelaxed({ ...keywords("guinness"), drink: "Murphy's" }, [stoutGarden], null, {}, city);
+    expect(r2.relaxed).toEqual(["just Murphy's"]);
+  });
+  it("says nothing when everything matched, or when nothing ever does", () => {
+    expect(runRelaxed(keywords("stout"), [stoutGarden], null, {}, city).relaxed).toEqual([]);
+    expect(runRelaxed(keywords("stout"), [], null, {}, city)).toEqual({ pubs: [], relaxed: [] });
+  });
+});

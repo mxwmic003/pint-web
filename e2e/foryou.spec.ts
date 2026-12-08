@@ -39,7 +39,7 @@ test("Ask, signed in: only the words go to parse-search, and the results say who
   await expect(results).toContainText("London Pride under £10");
   await expect(results.getByRole("link", { name: /The Scout's Rest \(test\)/ })).toBeVisible();
   await expect(results.getByTestId("understood-by")).toHaveText("Understood by Pint Trader's AI (Claude).");
-  expect(body).toEqual({ text: "cheap london pride" });
+  expect(body).toEqual({ text: "cheap london pride", city: "london" });
 
   // The same words again in this visit: answered in the browser, not sent again
   const calls: string[] = [];
@@ -86,4 +86,19 @@ test("the Ask bubble: bottom right on Home, opens Ask in a sheet, never covers t
   await expect(sheet).toHaveCount(0);
   await page.goto("#/map");
   await expect(page.getByRole("button", { name: "Ask Pint Trader" })).toHaveCount(0);
+test("Ask: nothing matches everything, so it leaves one filter out and says which; the city goes with the words", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  let body: Record<string, unknown> = {};
+  await page.route("**/functions/v1/parse-search", async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ json: { query: { drink: "London Pride", drink_type: "Ale", max_price: null, features: ["karaoke"], area: null, open_now: false, sort: "none", summary: "London Pride · karaoke" } } });
+  });
+  await page.goto("#/home/ask");
+  await page.getByRole("button", { name: "📍 Search near me" }).click();
+  await page.getByLabel("Ask in plain English").fill("london pride with karaoke");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByTestId("relaxed")).toHaveText(/^Nothing matched everything, so I left out: karaoke\.$/);
+  await expect(page.getByRole("region", { name: "Results" }).getByRole("link", { name: /The Scout's Rest \(test\)/ })).toBeVisible();
+  expect(body).toEqual({ text: "london pride with karaoke", city: "london" });
+  await context.close();
 });
