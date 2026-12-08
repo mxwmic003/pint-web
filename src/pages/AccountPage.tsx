@@ -1,5 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchIsAdmin } from "../lib/qc";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
@@ -67,7 +66,6 @@ export function AccountPage() {
       )}
       <PreferencesRow />
       <MyPubsCard />
-      <AdminLink />
       <p className="muted small note">Buying pints stays in the iPhone app. Your Wallet tab shows what you hold, with each pint's QR code for the bar.</p>
     </div>
   );
@@ -118,14 +116,6 @@ function PreferencesRow() {
   return (
     <MeCard to="/account/preferences" data-testid="me-preferences" title="🎛 Your preferences" detail="What you like, so Home can show it first. Kept in this browser only." />
   );
-}
-
-/** Only for admins (the server says who is one) */
-function AdminLink() {
-  const { session } = useAuth();
-  const admin = useQuery({ queryKey: ["is_admin", session?.user.id], queryFn: fetchIsAdmin, enabled: !!session, staleTime: 10 * 60_000 });
-  if (!admin.data) return null;
-  return <MeCard to="/admin" title="🛠 Data QC" />;
 }
 
 /** Me > Friends, with a badge for requests waiting and new cheers (the app's FriendsBadge), and My ratings */

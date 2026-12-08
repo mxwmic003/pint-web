@@ -1,28 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "../lib/auth";
 import { serverMessage } from "../lib/sim";
-import { approveLabel, decide, fetchCounts, fetchIsAdmin, fetchQcStatus, fetchQueue, fetchScorecard, KINDS, kindLabel, type QcItem, type ScoreWeek } from "../lib/qc";
+import { approveLabel, decide, fetchCounts, fetchQcStatus, fetchQueue, fetchScorecard, KINDS, kindLabel, type QcItem, type ScoreWeek } from "../lib/qc";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
 
 // The data QC hub (Build Checklist row 133): one review queue, one-tap decisions, the weekly scorecard. Admins only:
 // the page asks the server, and every function behind it refuses anyone who isn't an admin.
-export function AdminPage() {
-  const { session, ready } = useAuth();
-  const admin = useQuery({ queryKey: ["is_admin", session?.user.id], queryFn: fetchIsAdmin, enabled: !!session });
-  if (!ready || (session && admin.isPending)) return <PageHeader title="Data QC" back="/account" backLabel="Me" />;
-  if (!session || !admin.data) {
-    return (
-      <div className="stack">
-        <PageHeader title="Data QC" back="/account" backLabel="Me" />
-        <section className="card empty"><h2>Admins only</h2><p className="muted">This page is for the Pint Trader team.</p></section>
-      </div>
-    );
-  }
-  return <Hub />;
-}
+/** The hub itself: only ever loaded (code-split) after the server has said you're an admin (AdminGate) */
+export default function AdminHub() { return <Hub />; }
+
 
 function Hub() {
   const qc = useQueryClient();

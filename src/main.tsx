@@ -66,7 +66,7 @@ const router = createHashRouter([
         { path: "crawl/:code", lazy: () => import("./pages/CrawlsPage").then((m) => ({ Component: m.CrawlPage })) },
       ] : []),
       ...(LIVE_SQL.passport ? [{ path: "account/passport", lazy: () => import("./pages/PassportPage").then((m) => ({ Component: m.PassportPage })) }] : []),
-      { path: "admin", lazy: () => import("./pages/AdminPage").then((m) => ({ Component: m.AdminPage })) },
+      { path: "admin", lazy: () => import("./pages/AdminGate").then((m) => ({ Component: m.AdminGate })) },   // unlinked
       { path: "prices/best", element: <BestRatedPage /> },
       { path: "friends", element: <FriendsPage /> },
       { path: "friends/add", element: <AddFriendPage /> },
