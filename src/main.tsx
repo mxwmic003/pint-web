@@ -21,7 +21,11 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { BestRatedPage, MyRatingsPage } from "./pages/RatingsPages";
 import { AddFriendPage, CheckInPage, CheckInPickerPage, FriendCodePage, FriendsPage, FriendsPrivacyPage, MyCheckInsPage } from "./pages/FriendsPage";
 import { LIVE_SQL } from "./config";
+import "@fontsource-variable/archivo";
+import "@fontsource/space-mono/400.css";
+import "@fontsource/space-mono/700.css";
 import "./styles.css";
+import "./k.css";
 
 startMonitoring();
 applyAppearance(loadAppearance());

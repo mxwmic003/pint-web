@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { KAskIcon } from "./k/KIcons";
 
 const AskPanel = lazy(() => import("../pages/AskPage").then((m) => ({ default: m.AskPanel })));
 
@@ -15,9 +16,7 @@ export function AskBubble() {
   return (
     <>
       <button type="button" className="ask-bubble" aria-label="Ask Pint Trader" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 5.5h16v10H9l-5 4z" /><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" />
-        </svg>
+        <KAskIcon />
       </button>
       {open && (
         <div className="sheet-backdrop" onClick={() => setOpen(false)}>

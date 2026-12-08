@@ -1,0 +1,205 @@
+/* Design K (approved 8 Dec 2026; design/K_DESIGN.md). Two looks on top of the base styles:
+     glass  (lights on): every screen but the Market. Amber glass with rising bubbles. Follows the system's light/dark.
+     board  (lights off): the Market and trading. Always dark.
+   The page sets <html data-look="glass|board|plain">; "plain" (/admin) keeps the original styles. Every K token is
+   below, and the base tokens are mapped onto them, so screens pick K up without their own colours.
+   Fonts are self-hosted (Archivo, Space Mono: SIL OFL, bundled from npm), never fetched from Google. */
+
+:root {
+  --k-amber: #FFB81C;
+  --k-glass-bg: linear-gradient(180deg, #2A1706 0%, #8A4A08 45%, #E08A12 100%);
+  --k-glass-card: rgba(26, 15, 5, .42);
+  --k-glass-card-line: rgba(255, 255, 255, .25);
+  --k-glass-hero: rgba(255, 255, 255, .18);
+  --k-glass-hero-line: rgba(255, 255, 255, .5);
+  --k-glass-solid: #3A2008;          /* cards when "reduce transparency" is on */
+  --k-on-glass: #FFFFFF;
+  --k-on-glass-2: #FFE7B0;
+  --k-on-glass-3: #F7D9A8;
+  --k-board-bg: #0A0907;
+  --k-board-row: #151310;
+  --k-board-line: #24211B;
+  --k-board-line-2: #2A261F;
+  --k-on-board: #FFF6E0;
+  --k-on-board-muted: #9A9284;
+  --k-up: #FFB066;                   /* ▲ dearer (always with the arrow) */
+  --k-down: #6CB8FF;                 /* ▼ cheaper */
+  /* On glass the same two colours, lighter, so they keep 4.5:1 on a glass card over the brightest amber (checked in
+     src/lib/kContrast.test.ts); the board keeps the spec's values */
+  --k-up-glass: #FFE1C2;
+  --k-down-glass: #D2E9FF;
+  --k-btn-glass-text: #3A1F04;
+  --k-tabbar-glass: rgba(26, 15, 5, .55);
+  --k-tabbar-board: #0E0C09;
+  --k-flap-top: #232019; --k-flap-bottom: #1B1813; --k-flap-seam: #060504; --k-flap-text: #FFF6E0;
+  --k-font: "Archivo Variable", Archivo, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --k-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --k-radius: 24px;
+  --k-fade: 400ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --k-glass-bg: linear-gradient(180deg, #140B03 0%, #4A2805 50%, #8A4A08 100%); }
+}
+:root[data-theme="dark"] { --k-glass-bg: linear-gradient(180deg, #140B03 0%, #4A2805 50%, #8A4A08 100%); }
+
+/* ---- the two looks: the base tokens, mapped ---- */
+html[data-look="glass"], html[data-look="board"] {
+  --sans: var(--k-font); --serif: var(--k-font); --mono: var(--k-mono);
+  --tabbar-height: 66px;
+}
+html[data-look="glass"] {
+  color-scheme: dark;
+  --background: transparent; --card: var(--k-glass-card); --line: var(--k-glass-card-line);
+  --text: var(--k-on-glass); --muted: var(--k-on-glass-2); --accent: var(--k-on-glass-2);
+  --up: var(--k-up-glass); --down: var(--k-down-glass); --practice: var(--k-on-glass-2);
+  --hero: var(--k-glass-hero); --hero-text: var(--k-on-glass); --hero-muted: var(--k-on-glass-2);
+  --hero-accent: var(--k-on-glass-2); --hero-good: var(--k-down-glass);
+  --button: #FFFFFF; --button-text: var(--k-btn-glass-text); --seg-on: rgba(255, 255, 255, .28);
+}
+html[data-look="board"] {
+  color-scheme: dark;
+  --background: var(--k-board-bg); --card: var(--k-board-row); --line: var(--k-board-line);
+  --text: var(--k-on-board); --muted: var(--k-on-board-muted); --accent: var(--k-amber);
+  --up: var(--k-up); --down: var(--k-down); --practice: var(--k-amber);
+  --hero: var(--k-board-row); --hero-text: var(--k-on-board); --hero-muted: var(--k-on-board-muted);
+  --hero-accent: var(--k-amber); --hero-good: var(--k-down);
+  --button: var(--k-amber); --button-text: var(--k-board-bg); --seg-on: #2A261F;
+}
+
+/* ---- backgrounds and the lights-dim fade (400 ms into and out of the Market) ---- */
+html[data-look="glass"] body, html[data-look="board"] body {
+  background: var(--k-glass-bg) fixed; background-color: #2A1706; min-height: 100dvh;
+  font-family: var(--k-font); color: var(--text);
+}
+.k-lights { position: fixed; inset: 0; z-index: -1; background: var(--k-board-bg); opacity: 0; pointer-events: none;
+  transition: opacity var(--k-fade) ease; }
+html[data-look="board"] .k-lights { opacity: 1; }
+html[data-look="plain"] .k-lights { display: none; }
+
+/* ---- type ---- */
+html[data-look="glass"] :is(h1, h2, h3), html[data-look="board"] :is(h1, h2, h3) { font-family: var(--k-font); font-weight: 800; letter-spacing: -0.02em; }
+html[data-look="glass"] h1, html[data-look="board"] h1 { font-size: 1.75rem; }
+html[data-look="glass"] :is(.mono, .number, .label, .hero .label, code), html[data-look="board"] :is(.mono, .number, .label, .hero .label, code) { font-family: var(--k-mono); }
+html[data-look="glass"] .label, html[data-look="board"] .label { letter-spacing: .16em; text-transform: uppercase; }
+html[data-look="glass"] a { color: var(--k-on-glass); }
+html[data-look="board"] a { color: var(--k-amber); }
+
+/* ---- cards: glass-card everywhere, glass-hero for the one key card; board rows ---- */
+html[data-look="glass"] :is(.card, .banner, .hero, .sheet, .install, .notice, .ticket) {
+  border: 1px solid var(--line); border-radius: var(--k-radius); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+}
+html[data-look="glass"] :is(.card, .banner, .install, .notice) { background: var(--k-glass-card); }
+html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: var(--k-glass-hero); border-color: var(--k-glass-hero-line); }
+html[data-look="glass"] .sheet { background: #2A1706; }
+/* loose text on glass sits on a scrim (the bottom of the gradient is too light for white body text) */
+html[data-look="glass"] main :is(.stack, .page-body) > :is(p, .muted, .note, .small) {
+  background: var(--k-glass-card); border-radius: 12px; padding: 6px 10px; align-self: flex-start;
+}
+html[data-look="glass"] footer { background: var(--k-glass-card); border-radius: 16px; padding: 10px 14px; color: var(--k-on-glass-2); }
+html[data-look="board"] :is(.card, .banner, .hero, .ticket) { background: var(--k-board-row); border: 1px solid var(--k-board-line-2); border-radius: 16px; }
+html[data-look="board"] .sheet { background: #120F0C; }
+
+/* ---- buttons ---- */
+html[data-look="glass"] :is(.primary, .button:not(.secondary-button):not(.small)) {
+  min-height: 56px; border-radius: 16px; font-weight: 800; background: #FFFFFF; color: var(--k-btn-glass-text); border: 0;
+}
+html[data-look="glass"] :is(.secondary, .secondary-button) {
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .55); color: #FFFFFF;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 14px; min-height: 44px;
+}
+html[data-look="board"] :is(.primary, .button:not(.secondary-button)) { background: var(--k-amber); color: var(--k-board-bg); border-radius: 12px; font-weight: 800; border: 0; min-height: 48px; }
+html[data-look="board"] :is(.secondary, .secondary-button) { background: transparent; border: 1px solid var(--k-board-line-2); color: var(--k-on-board); border-radius: 12px; min-height: 44px; }
+html[data-look="glass"] :is(input, textarea, select), html[data-look="board"] :is(input, textarea, select) {
+  background: rgba(0, 0, 0, .28); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+}
+html[data-look="glass"] .chip.on, html[data-look="board"] .chip.on { background: var(--button); color: var(--button-text); }
+:is(html[data-look="glass"], html[data-look="board"]) :focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+html[data-look="board"] :focus-visible { outline-color: var(--k-amber); }
+
+/* ---- the floating tab bar ---- */
+html[data-look="glass"] .tabbar, html[data-look="board"] .tabbar {
+  left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 66px; border-radius: 22px;
+  padding: 0 6px; border: 1px solid var(--line); background: var(--k-tabbar-glass);
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) ease;
+}
+html[data-look="board"] .tabbar { background: var(--k-tabbar-board); border-color: var(--k-board-line-2); }
+html[data-look="glass"] .tab, html[data-look="board"] .tab { height: 66px; color: rgba(255, 246, 224, .72); font: 700 12px var(--k-font); }
+html[data-look="glass"] .tab.on { color: #FFFFFF; }
+html[data-look="board"] .tab.on { color: var(--k-amber); }
+html[data-look="glass"] .page, html[data-look="board"] .page { padding-bottom: calc(66px + 40px + env(safe-area-inset-bottom)); }
+html[data-look="glass"] .page.has-bubble, html[data-look="board"] .page.has-bubble { padding-bottom: calc(66px + 110px + env(safe-area-inset-bottom)); }
+
+/* ---- the Ask bubble ---- */
+html[data-look="glass"] .ask-bubble { background: #FFFFFF; color: #3A1F04; right: 20px; bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+html[data-look="board"] .ask-bubble { background: #1B1813; color: var(--k-amber); border: 1px solid var(--k-board-line-2); right: 20px; bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+
+/* ---- split-flap name ---- */
+.k-flap { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.k-flap-row { display: flex; gap: 4px; justify-content: center; }
+.k-tile { display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; color: var(--k-flap-text);
+  font: 700 1em var(--k-mono); background: linear-gradient(var(--k-flap-top) 0 49%, var(--k-flap-seam) 49% 51%, var(--k-flap-bottom) 51% 100%);
+  box-shadow: inset 0 1px 0 #3A342A; width: 1.25em; height: 1.75em; transform-origin: 50% 50%; }
+.k-tile.k-space { background: none; box-shadow: none; width: .5em; }
+.k-flap.k-flipping .k-tile:not(.k-space) { animation: k-flip 600ms cubic-bezier(.5, 0, .5, 1) both; animation-delay: calc(var(--i) * 80ms); }
+@keyframes k-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.k-flap-lg { font-size: 1.5rem; } .k-flap-sm { font-size: .95rem; } .k-flap-sm .k-tile { width: 1.35em; height: 1.8em; }
+
+/* ---- the filling pint (loader and logo) ---- */
+.k-pour { display: grid; justify-items: center; gap: 8px; padding: 24px 0; color: var(--k-on-glass); }
+html[data-look="board"] .k-pour { color: var(--k-amber); }
+.k-pour-label { font: 600 .95rem var(--k-font); } html[data-look="board"] .k-pour-label { font: 700 .8rem var(--k-mono); letter-spacing: .14em; text-transform: uppercase; }
+.k-beer { transform-origin: 50% 100%; animation: k-pour 1.8s ease-out infinite; }
+.k-foam { animation: k-foam 1.8s ease-out infinite; }
+.k-pb { animation: k-pb 1.8s ease-in infinite; }
+.k-pint-still .k-beer, .k-pint-still .k-foam, .k-pint-still .k-pb { animation: none; }
+.k-pint-still .k-pb { opacity: .6; }
+@keyframes k-pour { 0% { transform: scaleY(0); } 65%, 100% { transform: scaleY(1); } }
+@keyframes k-foam { 0%, 50% { opacity: 0; transform: translateY(90px); } 70% { opacity: 1; transform: translateY(-4px); } 80%, 100% { opacity: 1; transform: translateY(0); } }
+@keyframes k-pb { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-90px); opacity: 0; } }
+
+/* ---- rising bubbles (glass only, decorative) ---- */
+.k-bubbles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+html:not([data-look="glass"]) .k-bubbles { display: none; }
+.k-bubble { position: absolute; bottom: -20px; border-radius: 999px; background: rgba(255, 255, 255, .32); animation: k-bub 6s linear infinite; }
+@keyframes k-bub { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-105vh); opacity: 0; } }
+
+/* ---- Market: ticker and price rows ---- */
+.k-ticker { overflow: hidden; border-top: 1px solid var(--k-board-line-2); border-bottom: 1px solid var(--k-board-line-2); padding: 8px 0;
+  color: var(--k-amber); font: 700 13px var(--k-mono); white-space: nowrap; }
+.k-ticker-track { display: inline-flex; gap: 28px; animation: k-tick 18s linear infinite; padding-right: 28px; }
+@keyframes k-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.k-board-head { display: grid; grid-template-columns: 1.4fr 1fr .8fr; padding: 0 16px; color: var(--k-on-board-muted);
+  font: 700 11px var(--k-mono); letter-spacing: .16em; text-transform: uppercase; }
+.k-board-head span:last-child { text-align: right; }
+.k-price-row { display: grid; grid-template-columns: 1.4fr 1fr .8fr; align-items: center; min-height: 46px; padding: 0 16px;
+  background: var(--k-board-row); border: 1px solid var(--k-board-line-2); border-radius: 10px; color: var(--k-on-board);
+  font: 700 15px var(--k-mono); text-decoration: none; text-transform: uppercase; }
+.k-price-row > :last-child { text-align: right; }
+.k-price-row:focus-visible { outline: 3px solid var(--k-amber); }
+.k-rows { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.k-digit { display: inline-block; }
+.k-digit.k-changed { animation: k-digit 280ms ease-out; transform-origin: 50% 50%; }
+@keyframes k-digit { 0% { transform: rotateX(90deg); opacity: .3; } 100% { transform: rotateX(0); opacity: 1; } }
+.k-up { color: var(--up); } .k-down { color: var(--down); }
+.k-practice-note { color: var(--k-on-board-muted); font-size: .85rem; }
+
+/* ---- city chip and the Wallet's 30-second ring ---- */
+html[data-look="glass"] .city-chip { font: 700 .85rem var(--k-mono); letter-spacing: .08em; text-transform: uppercase; color: #FFFFFF;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .55); }
+.k-ring { width: 22px; height: 22px; flex: none; }
+.k-ring circle.k-ring-run { stroke: var(--k-amber); stroke-dasharray: 113; transition: stroke-dashoffset 1s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+/* ---- reduced motion: everything in its final state ---- */
+@media (prefers-reduced-motion: reduce) {
+  .k-lights, .tabbar { transition: none !important; }
+  .k-flap .k-tile, .k-beer, .k-foam, .k-pb, .k-bubble, .k-ticker-track, .k-digit { animation: none !important; }
+  .k-bubbles { display: none; }
+  .k-ticker { overflow-x: auto; }
+  .k-pb { opacity: .6; }
+}
+/* ---- reduce transparency: solid fills instead of blur ---- */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-look="glass"] :is(.card, .banner, .install, .notice, .hero, .ticket, .k-hero, .tabbar, .secondary, .secondary-button, footer,
+    main :is(.stack, .page-body) > :is(p, .muted, .note, .small)) { background: var(--k-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: #5A3510; }
+}

@@ -14,6 +14,8 @@
     "e2e:visitor": "E2E_READ_ONLY=1 caffeinate -d -u playwright test --no-deps --project=iphone e2e/prices.spec.ts e2e/map.spec.ts e2e/screens.spec.ts e2e/market.spec.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/space-mono": "5.3.1",
     "@sentry/react": "10.78.0",
     "@supabase/supabase-js": "2.120.0",
     "@tanstack/react-query": "5.108.4",
