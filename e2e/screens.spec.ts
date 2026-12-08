@@ -145,6 +145,8 @@ test("Add to Home Screen: an in-app browser is told to open Safari first; Chrome
     await expect(card.locator("details[open]").first()).toContainText(text);
     await context.close();
   }
+});
+
 test("after the welcome, the city is the one the device is in (worked out here, the location never sent)", async ({ browser }) => {
   const context = await browser.newContext({ geolocation: { latitude: 51.5, longitude: -0.12 }, permissions: ["geolocation"], viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
