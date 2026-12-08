@@ -36,7 +36,7 @@ test("a menu photo: shrunk to a JPEG, sent to read-menu with the pub, and the po
   await page.unroute("**/functions/v1/read-menu");
   await page.route("**/functions/v1/read-menu", (route) => route.fulfill({ json: { drinks: [], refused: "We can only use receipts from the last 14 days, with the date showing." } }));
   await card.getByRole("button", { name: "Receipt" }).click();
-  await card.getByLabel("Photo of the receipt").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PHOTO });
+  await card.getByLabel("Choose a photo of the receipt").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PHOTO });
   await expect(card.getByTestId("photo-result")).toHaveText("We can only use receipts from the last 14 days, with the date showing.");
   await context.close();
 });

@@ -355,11 +355,20 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         <button type="button" className={kind === "menu" ? "on" : ""} aria-pressed={kind === "menu"} onClick={() => setKind("menu")}>Menu</button>
         <button type="button" className={kind === "receipt" ? "on" : ""} aria-pressed={kind === "receipt"} onClick={() => setKind("receipt")}>Receipt</button>
       </div>
-      <label className={`button ${busy ? "disabled" : ""}`}>
-        {busy ? "Reading the photo…" : kind === "menu" ? "Take a photo of the menu" : "Take a photo of the receipt"}
-        <input type="file" accept="image/*" capture="environment" className="visually-hidden" aria-label={`Photo of the ${kind}`} disabled={busy}
-          onChange={(e) => { picked(e.target.files?.[0]); e.target.value = ""; }} />
-      </label>
+      {busy ? <p className="muted">Reading the photo…</p> : (
+        <div className="button-row start">
+          <label className="button">
+            📷 Take a photo
+            <input type="file" accept="image/*" capture="environment" className="visually-hidden" aria-label={`Photo of the ${kind}`}
+              onChange={(e) => { picked(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          <label className="button secondary-button">
+            🖼 Choose from photos
+            <input type="file" accept="image/*" className="visually-hidden" aria-label={`Choose a photo of the ${kind}`}
+              onChange={(e) => { picked(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
+      )}
       {message && <p className="small strong" role="status" data-testid="photo-result">{message}</p>}
       {drinks.length > 0 && (
         <ul className="rows">{drinks.map((d) => <li key={d.name} className="row-between small"><span>{d.name}</span><span className="mono">{money(d.price, city)}</span></li>)}</ul>
