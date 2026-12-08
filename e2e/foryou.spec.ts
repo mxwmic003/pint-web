@@ -69,3 +69,21 @@ test("Ask as a guest: understood in the browser, nothing sent", async ({ page })
   await expect(page.getByTestId("understood-by")).toHaveText("Understood in this browser.");
   expect(called).toBe(false);
 });
+
+test("the Ask bubble: bottom right on Home, opens Ask in a sheet, never covers the page's last content", async ({ page }) => {
+  await page.goto("#/home");
+  const bubble = page.getByRole("button", { name: "Ask Pint Trader" });
+  await expect(bubble).toBeVisible();
+  // scrolled to the bottom, the last thing on the page ends above the bubble
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const last = await page.locator("main > div > *").last().boundingBox();
+  const b = await bubble.boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual(b!.y);
+  await bubble.click();
+  const sheet = page.getByRole("dialog", { name: "Ask" });
+  await expect(sheet.getByLabel("Ask in plain English")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await page.goto("#/map");
+  await expect(page.getByRole("button", { name: "Ask Pint Trader" })).toHaveCount(0);
+});
