@@ -39,3 +39,15 @@ test("Buy a pint: a practice pint with Pint Credits, through the drink's practic
   await expect(page.getByRole("heading", { name: "Guinness" })).toBeVisible();
   await expect(page.getByTestId("practice-tag")).toBeVisible();
 });
+
+test("Home's practice portfolio card: PC and practice value, the move in green or red, opens the Market", async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); } catch { /* */ } });
+  await page.goto("#/home");
+  const card = page.getByTestId("home-portfolio");
+  await expect(card).toContainText("Practice portfolio");
+  await expect(card).toContainText(/PC \d+\.\d\d/);
+  await expect(card).toContainText(/≈ £\d+\.\d\d practice value, not real money/);
+  await expect(card.locator(".k-hp-move")).toHaveText(/^[▲▼] \d+\.\d%$/);
+  await card.click();
+  await expect(page).toHaveURL(/#\/market$/);
+});

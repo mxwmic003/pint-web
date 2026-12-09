@@ -305,3 +305,18 @@ html[data-look] .pill.up { background: var(--k-up); color: #0A0907; } html[data-
 .k-ticker-item .up { color: var(--k-up); } .k-ticker-item .down { color: var(--k-down); }
 /* the gain/loss beside a big number: ".hero-number small" (muted) used to win over the gain colour */
 html[data-look] .hero-number .hero-good { color: var(--k-up); } html[data-look] .hero-number .hero-bad { color: var(--k-down); }
+
+/* ---------- Home's practice portfolio card (9 Dec, as the app): a small piece of board on glass ---------- */
+html[data-look] a.k-home-portfolio { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px;
+  padding: 14px 16px; background: #0E0C09; border: 1px solid #3A342A; border-radius: 20px; color: #FFF6E0; text-decoration: none; }
+.k-hp-left { display: grid; gap: 2px; min-width: 0; }
+.k-hp-label { font: 700 11px var(--k-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--k-amber); }
+.k-hp-value { font: 700 20px var(--k-mono); color: #FFF6E0; }
+.k-hp-sub { font: 400 11px var(--k-mono); color: #9A9284; }
+html[data-look] .k-home-portfolio .k-hp-move { font: 700 15px var(--k-mono); white-space: nowrap; background: none; padding: 0; }
+.k-home-portfolio .k-hp-move.up { color: var(--k-up); } .k-home-portfolio .k-hp-move.down { color: var(--k-down); }
+.k-hp-start { font: 700 15px var(--k-mono); color: var(--k-amber); white-space: nowrap; }
+html[data-look] a.k-home-portfolio:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+/* change pills: coloured text on a dark pill, the same as the app (were filled green/red) */
+html[data-look] .pill.up { background: var(--k-move-pill); color: var(--k-up); }
+html[data-look] .pill.down { background: var(--k-move-pill); color: var(--k-down); }

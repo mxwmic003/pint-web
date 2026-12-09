@@ -11,6 +11,7 @@ import { Card, PageHeader } from "../components/PageHeader";
 import { CityChip } from "../components/CityChip";
 import { ForYou } from "../components/ForYou";
 import { PintsHere } from "../components/PintsHere";
+import { HomePortfolioCard } from "../components/HomePortfolioCard";
 import { FlapText } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
@@ -48,6 +49,7 @@ export function HomePage() {
       <PageHeader title="Pint Trader" action={<CityChip />}
         display={<span className="k-brand"><Pint size={26} once outline="#fff" /><FlapText text="Pint Trader" size="sm" repeatMs={60_000} /></span>} />
       <IndexCard pubs={nearby} nearMe={!!me.at} />
+      <HomePortfolioCard />
 
       {nearest ? (
         <section aria-label={nearest.metres <= r ? "You're near" : "Nearest pub"}>
