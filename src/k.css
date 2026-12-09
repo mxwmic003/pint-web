@@ -22,12 +22,11 @@
   --k-board-line-2: #2A261F;
   --k-on-board: #FFF6E0;
   --k-on-board-muted: #9A9284;
-  --k-up: #FFB066;                   /* ▲ dearer (always with the arrow) */
-  --k-down: #6CB8FF;                 /* ▼ cheaper */
-  /* On glass the same two colours, lighter, so they keep 4.5:1 on a glass card over the brightest amber (checked in
-     src/lib/kContrast.test.ts); the board keeps the spec's values */
-  --k-up-glass: #FFE1C2;
-  --k-down-glass: #D2E9FF;
+  --k-up: #3DDC84;                   /* ▲ price up: green (9 Dec, Michael). Always with the arrow */
+  --k-down: #FF6B6B;                 /* ▼ price down: red */
+  /* On glass, up/down values sit on this dark pill so they keep 4.5:1 over the brightest amber (kContrast.test.ts) */
+  --k-move-pill: rgba(10, 9, 7, .88);
+  --k-info: #6CB8FF;                 /* the Reliable label (not a price move) */
   --k-btn-glass-text: #3A1F04;
   --k-tabbar-glass: rgba(26, 15, 5, .55);
   --k-tabbar-board: #0E0C09;
@@ -51,9 +50,9 @@ html[data-look="glass"] {
   color-scheme: dark;
   --background: transparent; --card: var(--k-glass-card); --line: var(--k-glass-card-line);
   --text: var(--k-on-glass); --muted: var(--k-on-glass-2); --accent: var(--k-on-glass-2);
-  --up: var(--k-up-glass); --down: var(--k-down-glass); --practice: var(--k-on-glass-2);
+  --up: var(--k-up); --down: var(--k-down); --practice: var(--k-on-glass-2);
   --hero: var(--k-glass-hero); --hero-text: var(--k-on-glass); --hero-muted: var(--k-on-glass-2);
-  --hero-accent: var(--k-on-glass-2); --hero-good: var(--k-down-glass);
+  --hero-accent: var(--k-on-glass-2); --hero-good: var(--k-up);
   --button: #FFFFFF; --button-text: var(--k-btn-glass-text); --seg-on: rgba(255, 255, 255, .28);
 }
 html[data-look="board"] {
@@ -62,7 +61,7 @@ html[data-look="board"] {
   --text: var(--k-on-board); --muted: var(--k-on-board-muted); --accent: var(--k-amber);
   --up: var(--k-up); --down: var(--k-down); --practice: var(--k-amber);
   --hero: var(--k-board-row); --hero-text: var(--k-on-board); --hero-muted: var(--k-on-board-muted);
-  --hero-accent: var(--k-amber); --hero-good: var(--k-down);
+  --hero-accent: var(--k-amber); --hero-good: var(--k-up);
   --button: var(--k-amber); --button-text: var(--k-board-bg); --seg-on: #2A261F;
 }
 
@@ -143,8 +142,9 @@ html[data-look="board"] .ask-bubble { background: #1B1813; color: var(--k-amber)
   font: 700 1em var(--k-mono); background: linear-gradient(var(--k-flap-top) 0 49%, var(--k-flap-seam) 49% 51%, var(--k-flap-bottom) 51% 100%);
   box-shadow: inset 0 1px 0 #3A342A; width: 1.25em; height: 1.75em; transform-origin: 50% 50%; }
 .k-tile.k-space { background: none; box-shadow: none; width: .5em; }
-.k-flap.k-flipping .k-tile:not(.k-space) { animation: k-flip 600ms cubic-bezier(.5, 0, .5, 1) both; animation-delay: calc(var(--i) * 80ms); }
-@keyframes k-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+/* departures board (9 Dec): each flip to a new letter is a short top-half-falling flap */
+.k-tile.k-flapping { animation: k-tick 70ms ease-out; transform-origin: 50% 50%; }
+@keyframes k-tick { 0% { transform: rotateX(80deg); filter: brightness(.6); } 100% { transform: rotateX(0); filter: none; } }
 .k-flap-lg { font-size: 1.5rem; } .k-flap-sm { font-size: .8rem; gap: 2px; } .k-flap-sm .k-flap-row { gap: 2px; } .k-flap-sm .k-tile { width: 1.25em; height: 1.7em; border-radius: 4px; }
 .k-flap-sm .k-tile.k-space { width: .4em; }
 
@@ -183,8 +183,7 @@ html:not([data-look="glass"]) .k-bubbles { display: none; }
 .k-price-row:focus-visible { outline: 3px solid var(--k-amber); }
 .k-rows { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .k-digit { display: inline-block; }
-.k-digit.k-changed { animation: k-digit 280ms ease-out; transform-origin: 50% 50%; }
-@keyframes k-digit { 0% { transform: rotateX(90deg); opacity: .3; } 100% { transform: rotateX(0); opacity: 1; } }
+.k-digit.k-changed { animation: k-tick 60ms ease-out; transform-origin: 50% 50%; }
 .k-up { color: var(--up); } .k-down { color: var(--down); }
 .k-practice-note { color: var(--k-on-board-muted); font-size: .85rem; }
 
@@ -284,8 +283,21 @@ html[data-look="board"] a.k-buy { background: var(--k-amber); color: #0A0907; bo
 html[data-look="board"] .k-board-actions .secondary-button { background: transparent; color: var(--k-on-board); border: 1px solid var(--k-board-line-2); border-radius: 12px; }
 .k-where-right { display: grid; justify-items: end; gap: 2px; font-size: 11px; }
 .k-reliable { font: 700 10px var(--k-mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 6px;
-  background: var(--k-down); color: #0A0907; }
+  background: var(--k-info); color: #0A0907; }
 html[data-look="board"] .k-where-row { grid-template-columns: minmax(0, 1fr) 4.5em 5.5em; gap: 10px; }
 .k-bar-wait { display: block; min-height: 44px; }
 /* scrolling to something (keyboard, find, links) never leaves it under the floating tab bar */
 html[data-look="glass"], html[data-look="board"] { scroll-padding-bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+
+/* ---------- 9 Dec: green up, red down, everywhere a price change or % shows ---------- */
+html[data-look] :is(.hero-bad, .hero-number .up.hero-bad) { color: var(--k-down); }
+html[data-look] .hero-number .up { color: var(--k-up); } html[data-look] .hero-number .down { color: var(--k-down); }
+html[data-look] .bad { color: var(--k-down); }                       /* outbid, rejected: bad news, not a price move */
+html[data-look] .hero-accent-text { color: var(--hero-accent); }
+html[data-look] .depth-bid { fill: color-mix(in srgb, var(--up) 30%, transparent); stroke: var(--up); }   /* buyers green */
+html[data-look] .depth-ask { fill: color-mix(in srgb, var(--down) 30%, transparent); stroke: var(--down); } /* sellers red */
+/* on glass, any up/down value sits on a dark pill so it stays readable over the light amber */
+html[data-look="glass"] :is(.up, .down, .hero-good, .hero-bad, .bad):not(.pill, .up-bg, .down-bg) {
+  background: var(--k-move-pill); border-radius: 6px; padding: 0 .3em; }
+html[data-look] .pill.up { background: var(--k-up); color: #0A0907; } html[data-look] .pill.down { background: var(--k-down); color: #0A0907; }
+.k-ticker-item .up { color: var(--k-up); } .k-ticker-item .down { color: var(--k-down); }

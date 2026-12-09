@@ -19,6 +19,7 @@ const glassHero = over(hex("#FFFFFF"), 0.18, over(DARK, 0.62, GRADIENT_LIGHTEST)
 const tabbarGlass = over(DARK, 0.55, GRADIENT_LIGHTEST);
 const secondaryOnScrim = over(hex("#FFFFFF"), 0.14, over(DARK, 0.5, GRADIENT_LIGHTEST)); // Continue as guest, on the welcome scrim (.5)
 const solid = hex("#3A2008");                                                // reduced transparency
+const movePill = over(hex("#0A0907"), 0.88, GRADIENT_LIGHTEST);                  // up/down values on glass sit on this
 const board = hex("#0A0907"), boardRow = hex("#151310"), tabbarBoard = hex("#0E0C09");
 
 const BODY = 4.5, LARGE = 3;
@@ -28,8 +29,8 @@ const pairs: [string, RGB, RGB, number][] = [
   ["#F7D9A8 on a glass card (large text only)", hex("#F7D9A8"), glassCard, LARGE],
   ["white on the glass hero", hex("#FFFFFF"), glassHero, BODY],
   ["#FFE7B0 on the glass hero", hex("#FFE7B0"), glassHero, BODY],
-  ["glass up #FFE1C2 on a glass card", hex("#FFE1C2"), glassCard, BODY],
-  ["glass down #D2E9FF on a glass card", hex("#D2E9FF"), glassCard, BODY],
+  ["up green on the glass move pill", hex("#3DDC84"), movePill, BODY],
+  ["down red on the glass move pill", hex("#FF6B6B"), movePill, BODY],
   ["white tab on the glass tab bar", hex("#FFFFFF"), tabbarGlass, BODY],
   ["white on Continue as guest", hex("#FFFFFF"), secondaryOnScrim, BODY],
   ["#3A1F04 on the white button", hex("#3A1F04"), hex("#FFFFFF"), BODY],
@@ -42,8 +43,15 @@ const pairs: [string, RGB, RGB, number][] = [
   ["muted on a board row", hex("#9A9284"), boardRow, BODY],
   ["amber on the board", hex("#FFB81C"), board, BODY],
   ["amber on a board row", hex("#FFB81C"), boardRow, BODY],
-  ["up #FFB066 on a board row", hex("#FFB066"), boardRow, BODY],
-  ["down #6CB8FF on a board row", hex("#6CB8FF"), boardRow, BODY],
+  ["up green #3DDC84 on the board", hex("#3DDC84"), board, BODY],
+  ["down red #FF6B6B on the board", hex("#FF6B6B"), board, BODY],
+  ["up green on a board row", hex("#3DDC84"), boardRow, BODY],
+  ["down red on a board row", hex("#FF6B6B"), boardRow, BODY],
+  ["up green on the board tab bar / ticker", hex("#3DDC84"), tabbarBoard, BODY],
+  ["down red on the board tab bar / ticker", hex("#FF6B6B"), tabbarBoard, BODY],
+  ["dark text on the green pill", hex("#0A0907"), hex("#3DDC84"), BODY],
+  ["dark text on the red pill", hex("#0A0907"), hex("#FF6B6B"), BODY],
+  ["the Reliable label: dark on #6CB8FF", hex("#0A0907"), hex("#6CB8FF"), BODY],
   ["amber tab on the board tab bar", hex("#FFB81C"), tabbarBoard, BODY],
   ["#0A0907 on the amber button", hex("#0A0907"), hex("#FFB81C"), BODY],
   ["flap text on a flap tile", hex("#FFF6E0"), hex("#1B1813"), BODY],

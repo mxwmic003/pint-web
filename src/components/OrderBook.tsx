@@ -10,8 +10,8 @@ export function OrderBook({ levels, stats }: { levels: BookLevel[]; stats: Marke
   const bestBid = bids[0]?.price;
   const row = (l: BookLevel) => (
     <div key={`${l.side}-${l.price}`} className="book-row">
-      <span className={`bar ${l.side === "ask" ? "up-bg" : "down-bg"}`} style={{ width: `${(l.quantity / max) * 100}%` }} />
-      <span className={`mono strong ${l.side === "ask" ? "up" : "down"}`}>{pc(l.price)}</span>
+      <span className={`bar ${l.side === "ask" ? "down-bg" : "up-bg"}`} style={{ width: `${(l.quantity / max) * 100}%` }} />
+      <span className={`mono strong ${l.side === "ask" ? "down" : "up"}`}>{pc(l.price)}</span>
       <span className="muted small">{l.side === "ask" ? "selling" : "buying"}</span>
       {l.issuer && <span className="tag">ISSUER</span>}
       <span className="mono qty">{l.quantity}</span>

@@ -28,3 +28,17 @@ for (const scheme of ["light", "dark"] as const) {
     });
   }
 }
+
+// The departures-board name mid-flip (light, motion): Home a moment after it opens, before the tiles have landed
+test.describe("flapping", () => {
+  test.use({ viewport: { width: 390, height: 844 }, colorScheme: "light", reducedMotion: "no-preference" });
+  test("home mid-flip", async ({ page }) => {
+    test.skip(!!process.env.K_EXTRA || (!!only && !only.includes("home")));
+    await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); localStorage.setItem("installHintDismissed", "1"); } catch { /* */ } });
+    await signIn(page, "A");
+    await page.goto("#/home");
+    await page.getByTestId("flap-text").first().waitFor();
+    await page.waitForTimeout(450);
+    await page.screenshot({ path: `${process.env.K_OUT ?? "e2e/results/k-shots"}/home-mid-flip.png`, clip: { x: 0, y: 0, width: 390, height: 120 } });
+  });
+});

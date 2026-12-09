@@ -1,20 +1,63 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { prefersLessMotion } from "./FlapText";
 
-/** A number whose changed characters flip (split-flap style, under 300 ms) when the value changes. Only the
- *  characters that differ from last time (lined up from the right) flip; the rest stay still. No flip with reduced motion. */
+/** How each character ticks from `from` to `to` (lined up from the right): a changed digit counts up through the
+ *  numbers to its new value (wrapping 9 → 0), any other changed character flips once, the rest stay still. */
+export function tickSteps(from: string, to: string): number[] {
+  const pad = from.padStart(to.length, " ");
+  const offset = pad.length - to.length;
+  return [...to].map((ch, i) => {
+    const was = pad[i + offset];
+    if (was === ch) return 0;
+    const a = Number(was), b = Number(ch);
+    return /\d/.test(was) && /\d/.test(ch) ? (b - a + 10) % 10 : 1;
+  });
+}
+
+/** The characters showing `frame` steps into a tick-over from `from` to `to` */
+export function tickFrame(from: string, to: string, frame: number): string[] {
+  const steps = tickSteps(from, to);
+  const pad = from.padStart(to.length, " ");
+  const offset = pad.length - to.length;
+  return [...to].map((ch, i) => {
+    if (frame >= steps[i]) return ch;
+    const was = pad[i + offset];
+    return /\d/.test(was) && /\d/.test(ch) ? String((Number(was) + frame) % 10) : was;
+  });
+}
+
+const MAX_MS = 900;   // the whole tick-over stays under 1 s
+
+/** A number that, when its value changes, ticks only the changed digits over through the numbers to the new value
+ *  (split-flap style, under 1 s; 9 Dec). Nothing moves on first load, and nothing with reduced motion. */
 export function FlipDigits({ value }: { value: string }) {
-  const last = useRef(value);
-  const prev = last.current;
-  const turn = useRef(0);
-  if (prev !== value) { turn.current++; last.current = value; }
-  const pad = prev.padStart(value.length, " ");
-  const offset = pad.length - value.length;
+  const target = useRef(value);
+  const [run, setRun] = useState<{ from: string; to: string; frame: number } | null>(null);
+
+  useEffect(() => {
+    if (value === target.current) return;
+    const from = target.current;
+    target.current = value;
+    const longest = Math.max(0, ...tickSteps(from, value));
+    if (prefersLessMotion() || longest === 0) { setRun(null); return; }
+    const stepMs = Math.min(70, MAX_MS / longest);
+    let frame = 0;
+    setRun({ from, to: value, frame });
+    const timer = window.setInterval(() => {
+      frame += 1;
+      if (frame >= longest) { window.clearInterval(timer); setRun(null); } else setRun({ from, to: value, frame });
+    }, stepMs);
+    return () => window.clearInterval(timer);
+  }, [value]);
+
+  const chars = run && run.to === value ? tickFrame(run.from, value, run.frame) : [...value];
+  const moving = run && run.to === value ? tickSteps(run.from, value).map((s) => run.frame < s) : [];
   return (
     <span className="k-digits">
-      {[...value].map((ch, i) => {
-        const changed = prev !== value && pad[i + offset] !== ch;
-        return <span key={changed ? `${i}-${turn.current}` : i} className={changed ? "k-digit k-changed" : "k-digit"}>{ch === " " ? "\u00A0" : ch}</span>;   // a space alone in an inline-block would collapse ("6.64PC")
-      })}
+      {chars.map((ch, i) => (
+        // a new key on every step replays the short flap; a lone space in an inline-block would collapse ("6.64PC")
+        <span key={moving[i] ? `${i}-${run!.frame}` : i} className={moving[i] ? "k-digit k-changed" : "k-digit"}>{ch === " " ? " " : ch}</span>
+      ))}
     </span>
   );
 }

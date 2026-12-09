@@ -129,7 +129,7 @@ export function IndexCard({ pubs, nearMe }: { pubs: Pub[]; nearMe: boolean }) {
     <section className="hero">
       <div className="label">PINT INDEX · {nearMe ? "NEAR YOU" : city.name.toUpperCase()}</div>
       <div className="hero-number"><span>{money(avg, city)}</span>
-        <small className={gap > 0.005 ? "hero-good" : ""}>{gap > 0.005 ? `▼ ${money(gap, city)} below normal` : "At normal prices"}</small>
+        <small className={gap > 0.005 ? "hero-accent-text" : ""}>{gap > 0.005 ? `▼ ${money(gap, city)} below normal` : "At normal prices"}</small>
       </div>
       <p className="hero-muted small">Average featured {servingLabel(city)} across {priced.length} pubs · {deals.length} {deals.length === 1 ? "deal" : "deals"} live</p>
       {best && <p className="hero-muted small strong">▼ Best deal right now: {featured(best)!.name} at {best.name}, {money(livePrice(featured(best)!), city)}</p>}

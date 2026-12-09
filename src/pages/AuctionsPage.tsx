@@ -28,7 +28,7 @@ export function AuctionsPage() {
       <span>
         <strong className="block">{a.quantity} × {a.drink_name}</strong>
         <span className="muted small block">{a.seller} · {a.bids} {a.bids === 1 ? "bid" : "bids"}</span>
-        {myLine(a) && <span className={`small strong block ${a.my_status === "outbid" ? "up" : "practice-text"}`} data-testid="auction-mine">{myLine(a)}</span>}
+        {myLine(a) && <span className={`small strong block ${a.my_status === "outbid" ? "bad" : "practice-text"}`} data-testid="auction-mine">{myLine(a)}</span>}
       </span>
       <span className="row-right">
         <span className="mono strong practice-text">{pc(a.final_price ?? a.top_bid ?? a.start_price)}</span>

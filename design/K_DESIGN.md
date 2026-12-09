@@ -25,7 +25,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 | `board-bg` | `#0A0907` | Market background (always dark, in both modes) |
 | `board-row` | `#151310`, border `#24211B`/`#2A261F`, radius 10 (rows), 16 (cards) | Market rows and cards |
 | `on-board` | `#FFF6E0`; muted `#9A9284` | text in the Market |
-| `up` / `down` | up `#FFB066` ▲, down `#6CB8FF` ▼ | price moves. **Always with the arrow**, never colour alone |
+| `up` / `down` | up **green `#3DDC84`** ▲, down **red `#FF6B6B`** ▼ *(9 Dec, Michael; replaces amber/blue)* | every price change or %: Market rows, ticker, portfolio, Home's portfolio card. **Always with the arrow**, never colour alone. On glass screens an up/down value sits on a dark pill (`rgba(10,9,7,.88)`) or a dark card so it stays readable; every pair is in the contrast test. Bad news that isn't a price move (outbid, rejected) uses the red on its own; order books show buyers green and sellers red |
 | `primary-btn` (glass) | white fill, text `#3A1F04`, height 56, radius 16, weight 800 | Sign up, I'm here, Use at the bar |
 | `primary-btn` (board) | amber fill, text `#0A0907`, radius 12 | Buy a pint |
 | `secondary-btn` (glass) | `rgba(255,255,255,.14)` + white 1px border `.55` + blur | Continue as guest |
@@ -41,9 +41,9 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 
 **Split-flap name (`FlapText`)**
 - Each letter is a tile: radius 5, background split top `#232019` / a 2% black seam / bottom `#1B1813`, text `#FFF6E0` in Space Mono 700.
-- Tiles flip on rotateX (0 → 90° → 0), staggered 80 ms per letter.
+- **Departures board (9 Dec, Michael):** each tile cycles through random letters before landing on its own, staggered left to right, like an old airport board (concept G). Tile number *n* (0 = the first letter) flips about **6 + 2 × n** times at **~70 ms** a flip, so "PINT TRADER" lands in under 2 s.
 - Use it for "PINT TRADER" on Welcome (two rows, large) and in the Home header (one row, small), and for "MARKET" on the Market header.
-- It flips **once when it appears**. On a looping page (the reference screens loop, the app doesn't), flip again at most every ~30 s, or not at all.
+- It runs **when the screen opens**, and on Home **again every 60 seconds** while Home is open (not while the app/tab is in the background). Welcome and Market run it once.
 - For screen readers, it's ordinary text ("Pint Trader"). The individual tiles are hidden from them.
 
 **Filling pint (`PourLoader` / logo)**
@@ -69,11 +69,12 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 
 **Ticker (Market only)**
 - A single-line strip of Space Mono 13 in amber, scrolling slowly (~18 s a loop), with thin `#2A261F` rules above and below.
+- Each item's move is green ▲ / red ▼, and its price ticks over like the price rows when it changes (9 Dec).
 - With reduced motion it doesn't scroll; it shows the first items, and you can scroll it by hand.
 
 **Price rows (Market)**
-- Three columns, DRINK · LOW TONIGHT · 24H, each row 46 px high, all in Space Mono.
-- When a price changes, flip just the changed digits (split-flap style, ≤ 300 ms).
+- Three columns, DRINK · MARKET · TODAY (see section 5), each row 46 px high, all in Space Mono.
+- **When a price updates (9 Dec):** only the changed digits tick over through the numbers to the new value (counting up, 9 wraps to 0; the same flap effect), the whole change **under 1 s**; the % beside it updates in green/red. Same on the ticker. **Never on first load**, only on a real change.
 
 ## 4. Which screens get which look
 
@@ -112,7 +113,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 ## 6. Accessibility (non-negotiable)
 
 - **Contrast:** body text needs 4.5:1, and large text and icons need 3:1. The bottom of the glass gradient (`#E08A12`) is too light for white body text. Text there must sit on a `glass-card` scrim, or the gradient must be darker behind it. **Add an automated contrast check** for the token pairs.
-- **Reduced motion:** with reduced motion on (both platforms), there's no flipping, pouring, bubbles, ticker scroll or fade. Everything shows in its final state.
+- **Reduced motion:** with reduced motion on (both platforms), there's no flipping, ticking, cycling letters, pouring, bubbles, ticker scroll or fade. The final letters and numbers show at once.
 - **Glass blur:** if "Reduce transparency" is on (iOS, and the `prefers-reduced-transparency` setting on the web), use solid fills (`#3A2008` for cards) instead of blur.
 - All buttons are at least 44×44, and the focus styles show on glass and board.
 - Colour is never the only signal (arrows on prices, text on badges).

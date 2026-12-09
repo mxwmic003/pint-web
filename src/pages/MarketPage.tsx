@@ -165,7 +165,7 @@ export function MarketPage() {
               <Link key={h.drink_name} to={`/market/drink/${encodeURIComponent(h.drink_name)}`} className="row link-row">
                 <div><div className="strong">{h.drink_name}</div><div className="muted small">{h.quantity} at avg {pc(h.avg_cost)}</div></div>
                 <div className="row-right"><span className="number">{pc(h.price * h.quantity)}</span>
-                  <span className={`mono strong small ${g >= 0 ? "down" : "up"}`}>{g >= 0 ? "+" : "−"}{pc(Math.abs(g))}</span></div>
+                  <span className={`mono strong small ${g >= 0 ? "up" : "down"}`}>{g >= 0 ? "+" : "−"}{pc(Math.abs(g))}</span></div>
               </Link>
             );
           })}

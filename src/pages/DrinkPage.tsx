@@ -105,7 +105,7 @@ export function DrinkPage() {
           {waiting.map((o) => (
             <div key={o.id} className="row">
               <div>
-                <div className={`mono strong ${o.side === "bid" ? "down" : "up"}`}>
+                <div className={`mono strong ${o.side === "bid" ? "up" : "down"}`}>
                   {o.side === "bid" ? "Buy" : "Sell"} {o.quantity - o.filled} at {pc(o.price ?? 0)}
                 </div>
                 {o.filled > 0 && <div className="muted small">{o.filled} of {o.quantity} already filled</div>}

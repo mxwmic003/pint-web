@@ -62,7 +62,7 @@ export function DepthChart({ instrument }: { instrument: number }) {
       <div className="label-accent">DEPTH</div>
       {body ?? (isPending ? <PourLoader label="Loading the order book…" /> : <p className="muted small">No orders waiting right now.</p>)}
       {body && (
-        <p className="legend small"><span className="dot down-bg" />Waiting to buy <span className="dot up-bg" />Waiting to sell</p>
+        <p className="legend small"><span className="dot up-bg" />Waiting to buy <span className="dot down-bg" />Waiting to sell</p>
       )}
     </section>
   );

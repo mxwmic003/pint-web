@@ -97,7 +97,7 @@ export function PriceScoutPage() {
                 <span className="muted small block">{r.pub_name}</span>
                 {r.reason && r.status !== "pending" && <span className="muted tiny block">{r.reason}</span>}
               </span>
-              <span className={`strong ${r.status === "verified" ? "accent" : r.status === "rejected" ? "up" : "muted"}`}>{statusText(r)}</span>
+              <span className={`strong ${r.status === "verified" ? "accent" : r.status === "rejected" ? "bad" : "muted"}`}>{statusText(r)}</span>
             </li>
           ))}
         </ul>

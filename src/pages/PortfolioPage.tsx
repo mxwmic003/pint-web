@@ -196,7 +196,7 @@ function WhereYourPcWent() {
         {shown.map((x, i) => (
           <li key={i} className="row-between"><span><span className="block">{x.text}</span>
             <span className="muted tiny">{new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></span>
-            <span className="row-right"><span className={`mono strong ${x.amount < 0 ? "up" : "down"}`}>{x.amount < 0 ? "−" : "+"}{pc(Math.abs(x.amount))}</span>
+            <span className="row-right"><span className={`mono strong ${x.amount < 0 ? "down" : "up"}`}>{x.amount < 0 ? "−" : "+"}{pc(Math.abs(x.amount))}</span>
               <span className="muted tiny">{pc(x.balance)}</span></span></li>
         ))}
       </ul>

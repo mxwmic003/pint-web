@@ -46,7 +46,7 @@ export function HomePage() {
   return (
     <div className="stack">
       <PageHeader title="Pint Trader" action={<CityChip />}
-        display={<span className="k-brand"><Pint size={26} once outline="#fff" /><FlapText text="Pint Trader" size="sm" /></span>} />
+        display={<span className="k-brand"><Pint size={26} once outline="#fff" /><FlapText text="Pint Trader" size="sm" repeatMs={60_000} /></span>} />
       <IndexCard pubs={nearby} nearMe={!!me.at} />
 
       {nearest ? (
