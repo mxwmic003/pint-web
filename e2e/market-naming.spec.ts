@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { authFile } from "./helpers";
+import { accounts, authFile, testValue } from "./helpers";
 
 // Michael's 9 Dec decisions on the TEST project (38a): the MARKET column reads "5.12 PC", balances "≈ £… practice value,
 // not real money", the bar price line opens "Where to get <drink>" (each row opens the pub page), and Buy a pint opens
@@ -41,6 +41,9 @@ test("Buy a pint: a practice pint with Pint Credits, through the drink's practic
 });
 
 test("Home's practice portfolio card: PC and practice value, the move in green or red, opens the Market", async ({ page }) => {
+  // A needs a practice account (test project only; other tests usually open it first, but not when this runs alone)
+  testValue(`insert into sim_accounts (user_id, cash) select id, 100 from auth.users where email = :'a'
+             on conflict (user_id) do nothing`, { a: accounts.A.email });
   await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); } catch { /* */ } });
   await page.goto("#/home");
   const card = page.getByTestId("home-portfolio");
