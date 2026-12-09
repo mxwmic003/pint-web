@@ -294,12 +294,11 @@ html[data-look="glass"], html[data-look="board"] { scroll-padding-bottom: calc(6
 /* ---------- 9 Dec: green up, red down, everywhere a price change or % shows ---------- */
 html[data-look] :is(.hero-bad, .hero-number .up.hero-bad) { color: var(--k-down); }
 html[data-look] .hero-number .up { color: var(--k-up); } html[data-look] .hero-number .down { color: var(--k-down); }
-html[data-look] .bad { color: var(--k-down); }                       /* outbid, rejected: bad news, not a price move */
 html[data-look] .hero-accent-text { color: var(--hero-accent); }
 html[data-look] .depth-bid { fill: color-mix(in srgb, var(--up) 30%, transparent); stroke: var(--up); }   /* buyers green */
 html[data-look] .depth-ask { fill: color-mix(in srgb, var(--down) 30%, transparent); stroke: var(--down); } /* sellers red */
 /* on glass, any up/down value sits on a dark pill so it stays readable over the light amber */
-html[data-look="glass"] :is(.up, .down, .hero-good, .hero-bad, .bad):not(.pill, .up-bg, .down-bg) {
+html[data-look="glass"] :is(.up, .down, .hero-good, .hero-bad):not(.pill, .up-bg, .down-bg) {
   background: var(--k-move-pill); border-radius: 6px; padding: 0 .3em; }
 html[data-look] .pill.up { background: var(--k-up); color: #0A0907; } html[data-look] .pill.down { background: var(--k-down); color: #0A0907; }
 .k-ticker-item .up { color: var(--k-up); } .k-ticker-item .down { color: var(--k-down); }
@@ -320,3 +319,14 @@ html[data-look] a.k-home-portfolio:focus-visible { outline: 3px solid #FFFFFF; o
 /* change pills: coloured text on a dark pill, the same as the app (were filled green/red) */
 html[data-look] .pill.up { background: var(--k-move-pill); color: var(--k-up); }
 html[data-look] .pill.down { background: var(--k-move-pill); color: var(--k-down); }
+
+/* ---------- status colours (9 Dec, agreed with the app): bad and good news are not price moves ----------
+   Red on glass always means "the price went down", so bad news on glass is cream #FFE1C2 (no pill: these are often
+   whole sentences), red #FF6B6B on the board. Good news is blue. The old styles used the price colours for these. */
+html:root[data-look="glass"] { --k-bad: #FFE1C2; --k-good: #D2E9FF; }
+html:root[data-look="board"] { --k-bad: #FF6B6B; --k-good: #6CB8FF; }
+html[data-look] :is(.error, .danger-text, .secondary.danger, .bad, .notice.bad) { color: var(--k-bad); }
+html[data-look] .notice.bad { border-color: var(--k-bad); }
+html[data-look] :is(.danger-button, .badge) { background: var(--k-bad); color: #1A0F05; }
+html[data-look] :is(.good, .here-now) { color: var(--k-good); }
+html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color: #0A0907; }
