@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { accounts, ensureDeleteAccount, scraperDir } from "./env";
@@ -15,13 +15,22 @@ const STALE_MS = 60 * 60_000; // the app's full UI suite takes about 35 minutes
 
 function sleep(ms: number) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 
+/** A lock is stale only when it's old AND its owner (the "pid 123" in it, if any) is no longer running: a Mac that
+ *  slept for an hour mid-run leaves an old lock whose run is still going (9 Dec, agreed with the app's runner) */
+function lockIsStale(): boolean {
+  if (Date.now() - statSync(LOCK).mtimeMs <= STALE_MS) return false;
+  const pid = Number(/pid (\d+)/.exec(readFileSync(LOCK, "utf8"))?.[1]);
+  if (!pid) return true;
+  try { process.kill(pid, 0); return false; } catch { return true; }   // signal 0 only checks the process exists
+}
+
 function takeLock() {
   for (let waited = 0; existsSync(LOCK); waited += 10_000) {
-    if (Date.now() - statSync(LOCK).mtimeMs > STALE_MS) { rmSync(LOCK, { force: true }); break; }
+    if (lockIsStale()) { rmSync(LOCK, { force: true }); break; }
     if (waited === 0) console.log(`The test project is in use (${readFileSync(LOCK, "utf8").trim()}): waiting…`);
     sleep(10_000);
   }
-  writeFileSync(LOCK, `pint-web e2e, started ${new Date().toISOString()}\n`);
+  writeFileSync(LOCK, `pint-web e2e, started ${new Date().toISOString()}, pid ${process.pid}\n`);
 }
 
 export default async function globalSetup() {
@@ -35,6 +44,11 @@ export default async function globalSetup() {
   testPsql(["-q", "-X", "-v", "ON_ERROR_STOP=1", "-v", `a_email=${accounts.A.email}`, "-v", `o_email=${accounts.OWNER.email}`,
     "-f", join(dirname(fileURLToPath(import.meta.url)), "seed-web.sql")]);
 
+  // Keep the lock fresh while this run goes (every 5 minutes), so a long run never looks stale
+  const keepFresh = setInterval(() => { try { const now = new Date(); utimesSync(LOCK, now, now); } catch { /* gone */ } }, 5 * 60_000);
+  keepFresh.unref();
+
   // Playwright runs this when everything has finished: free the test project
-  return () => { if (existsSync(LOCK) && readFileSync(LOCK, "utf8").startsWith("pint-web")) rmSync(LOCK, { force: true }); };
+  return () => {
+    clearInterval(keepFresh); if (existsSync(LOCK) && readFileSync(LOCK, "utf8").startsWith("pint-web")) rmSync(LOCK, { force: true }); };
 }
