@@ -49,6 +49,8 @@ const router = createHashRouter([
       { path: "market", element: <MarketPage /> },
       // Pages with charts load on demand, so the market list opens quickly
       { path: "market/drink/:name", lazy: () => import("./pages/DrinkPage").then((m) => ({ Component: m.DrinkPage })) },
+      { path: "market/buy", lazy: () => import("./pages/BuyPracticePage").then((m) => ({ Component: m.BuyPracticePage })) },
+      { path: "market/where/:drink", lazy: () => import("./pages/WhereToGetPage").then((m) => ({ Component: m.WhereToGetPage })) },
       { path: "market/portfolio", lazy: () => import("./pages/PortfolioPage").then((m) => ({ Component: m.PortfolioPage })) },
       { path: "market/news", element: <NewsPage /> },
       ...(LIVE_SQL.auctions ? [{ path: "market/auctions", lazy: () => import("./pages/AuctionsPage").then((m) => ({ Component: m.AuctionsPage })) }] : []),

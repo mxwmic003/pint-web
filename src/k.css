@@ -271,3 +271,21 @@ html[data-look] :is(.deal-tag, .badge) { color: #1A0F05; }
 html[data-look] .toast { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */
 /* Welcome: the tagline and the city note sit on the card scrim (straight on the mid-orange gradient they're ~3:1) */
 html[data-look="glass"] :is(.welcome-text, .welcome-city-note) { background: var(--k-glass-card); border-radius: 12px; padding: 6px 12px; color: #FFFFFF; }
+
+/* ---------- Market, 9 Dec: the bar price line, Buy a pint / Auctions, Where to get ---------- */
+.k-row-wrap { display: grid; gap: 2px; }
+html[data-look] a.k-bar-line { display: block; min-height: 44px; line-height: 44px; padding: 0 16px; font: 700 12px var(--k-mono); color: var(--k-amber);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+html[data-look="glass"] a.k-bar-line { color: var(--k-on-glass-2); }
+.k-board-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.k-board-actions > :only-child { grid-column: 1 / -1; }
+html[data-look] .k-board-actions .button { min-height: 52px; display: flex; align-items: center; justify-content: center; font: 800 1.05rem var(--k-font); }
+html[data-look="board"] a.k-buy { background: var(--k-amber); color: #0A0907; border-radius: 12px; border: 0; }
+html[data-look="board"] .k-board-actions .secondary-button { background: transparent; color: var(--k-on-board); border: 1px solid var(--k-board-line-2); border-radius: 12px; }
+.k-where-right { display: grid; justify-items: end; gap: 2px; font-size: 11px; }
+.k-reliable { font: 700 10px var(--k-mono); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 6px;
+  background: var(--k-down); color: #0A0907; }
+html[data-look="board"] .k-where-row { grid-template-columns: minmax(0, 1fr) 4.5em 5.5em; gap: 10px; }
+.k-bar-wait { display: block; min-height: 44px; }
+/* scrolling to something (keyboard, find, links) never leaves it under the floating tab bar */
+html[data-look="glass"], html[data-look="board"] { scroll-padding-bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }

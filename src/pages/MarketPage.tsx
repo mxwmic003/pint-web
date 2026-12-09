@@ -6,7 +6,7 @@ import { CityChip } from "../components/CityChip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { fetchHoldings, fetchNewsFeed, fetchSimAccount, fetchSimMarket, joinSimMarket, serverMessage, STARTING_CREDITS } from "../lib/sim";
-import { changePercent, gbp, pc } from "../lib/format";
+import { changePercent, pc } from "../lib/format";
 import { loadTypeFilter, matchesType, saveTypeFilter } from "../lib/drinkTypes";
 import { useAuth } from "../lib/auth";
 import { TypeFilterBar } from "../components/TypeFilterBar";
@@ -17,7 +17,9 @@ import { LeaderboardCard } from "../components/LeaderboardCard";
 import { WeekendCupCard } from "../components/WeekendCupCard";
 import { TradeFeed } from "../components/TradeFeed";
 import { FlapText } from "../components/k/FlapText";
-import { FlipDigits } from "../components/k/FlipDigits";
+import { MarketRows } from "../components/MarketRows";
+import { marketPrice, practiceValue, usePcRate } from "../lib/barPrice";
+import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
 import { PourLoader } from "../components/k/PourLoader";
 
@@ -31,6 +33,8 @@ export function MarketPage() {
   const searching = search.trim().length > 0;
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const rate = usePcRate(city);
+  const me = useMyLocation();   // only if the browser already knows; never asked here, never sent
 
   const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 10_000 });
   const news = useQuery({ queryKey: ["news", 10], queryFn: () => fetchNewsFeed(10), refetchInterval: 60_000 });
@@ -45,8 +49,8 @@ export function MarketPage() {
     .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)), [market.data, typeFilter, search, catalogue.data]);
 
   // The ticker: the biggest moves today, whatever the filter
-  const moves = useMemo(() => (market.data ?? []).map((d) => ({ name: d.drink_name, price: d.price.toFixed(2), change: changePercent(d.price, d.open_price) }))
-    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 8), [market.data]);
+  const moves = useMemo(() => (market.data ?? []).map((d) => ({ name: d.drink_name, price: marketPrice(d.price, rate, city), change: changePercent(d.price, d.open_price) }))
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 8), [market.data, rate, city]);
 
   const holdingsValue = (holdings.data ?? []).reduce((sum, h) => sum + h.price * h.quantity, 0);
   const total = (account.data?.cash ?? 0) + holdingsValue;
@@ -73,7 +77,7 @@ export function MarketPage() {
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
           <div className="hero-number">
-            <span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">· practice {city.currency_symbol}</span>
+            <span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span>
             <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
           <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>
@@ -100,6 +104,13 @@ export function MarketPage() {
       )}
       {error && <p className="error">{error}</p>}
 
+      {/* above the list, so it never moves while the rows and bar lines load */}
+      <div className="k-board-actions">
+        {!rate.live && <Link to="/market/buy" className="button k-buy" data-testid="market-buy-pint">Buy a pint</Link>}
+        {LIVE_SQL.auctions && <Link to="/market/auctions" className="button secondary-button">Auctions</Link>}
+      </div>
+
+
       <input type="search" className="search" placeholder="Search drinks or breweries" aria-label="Search drinks or breweries"
         value={search} onChange={(e) => setSearch(e.target.value)} />
       <TypeFilterBar selected={typeFilter} available={(market.data ?? []).map((d) => d.drink_type)}
@@ -113,19 +124,7 @@ export function MarketPage() {
           <p className="muted" role="status">{searching ? noMatchText(search, typeFilter)
             : typeFilter ? `No ${typeFilter.toLowerCase()} on the practice market yet.` : "No drinks on the practice market yet."}</p>
         )}
-        {shown.length > 0 && <div className="k-board-head" aria-hidden="true"><span>Drink</span><span>PC</span><span>Today</span></div>}
-        <ul className="k-rows">
-          {shown.map((d) => (
-            <li key={d.drink_name}>
-              <Link to={`/market/drink/${encodeURIComponent(d.drink_name)}`} className="k-price-row"
-                aria-label={`${d.drink_name}, ${pc(d.price)}, ${d.change >= 0 ? "up" : "down"} ${Math.abs(d.change).toFixed(1)}% today, real price ${gbp(d.real_price)}`}>
-                <span className="k-drink">{d.drink_name}<span className="k-sub">real {gbp(d.real_price)} · {d.trades_today} trades</span></span>
-                <span><FlipDigits value={d.price.toFixed(2)} /></span>
-                <span className={d.change >= 0 ? "up" : "down"}>{d.change >= 0 ? "▲" : "▼"} <FlipDigits value={`${Math.abs(d.change).toFixed(1)}%`} /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <MarketRows rows={shown} city={city} rate={rate} at={me.at} />
       </Card>
 
       {LIVE_SQL.auctions && (

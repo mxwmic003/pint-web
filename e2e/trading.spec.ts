@@ -100,7 +100,7 @@ test("live trades show your own trade as You", async ({ page }) => {
 
 test("Where your PC went: start, buys, sales and fees add up to today's cash; PC shows the city's currency", async ({ page }) => {
   await page.goto("#/market");
-  await expect(page.getByTestId("pc-currency")).toHaveText("· practice £");
+  await expect(page.getByTestId("pc-currency")).toHaveText(/^≈ £\d+\.\d\d practice value, not real money$/);   // 9 Dec, 38a pc_rate 1.00
   await page.goto("#/market/portfolio");
   const card = page.getByRole("region", { name: "Where your PC went" });
   await expect(card.getByTestId("pc-ledger")).toContainText("You started with");

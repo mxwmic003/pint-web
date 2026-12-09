@@ -93,7 +93,19 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - The city chip ("LONDON ▾") is picked on the device, with the note "Picked on your phone. Your location is never sent."
 - Home has the **"You have N pints here"** line on the "You're near" card.
 - The Wallet pint card has the QR, a **tap-to-copy code** with a 30-second ring, "Tap the code to copy · new code every 30 s", and a big **Use at the bar** button.
-- Practice money always shows as **"PC 88.30 · practice £"** (the city's currency), with a **Where it went** link. "Practice money, worth nothing in real £" stays visible in the Market.
+- Practice money always shows as **"PC 88.30 ≈ £88.30 practice value, not real money"** (the city's currency, at the
+  server's `pc_rate`, 1.00 for now; from `pc_rates()`), with a **Where it went** link. "Practice money, worth nothing in
+  real £" stays visible in the Market. *(Updated 9 Dec, Michael: replaces "PC 88.30 · practice £".)*
+- **Market price column (9 Dec):** the middle column header is **"MARKET"** and its values read **"5.12 PC"**. At launch
+  (`real_money_live` = 1 in `pc_rates()`) the same column shows **"£5.12"** (PC are 1:1 with the city's currency), so the
+  layout never changes.
+- **Bar price line (9 Dec)** under each Market drink: **"At the bar from £4.95 · The Lamplighter ›"** (the pub name
+  truncates if long; never "tonight"). The price is the cheapest **confirmed** price near you (worked out on the device
+  from `cheapest_pubs_for_drink(p_drink_name, p_city_id, p_limit)`; the location is never sent), falling back to the
+  whole city. Tapping it opens **"Where to get <drink>"**: the cheapest pubs for that drink with price, distance, last
+  confirmed and the Reliable label; each row opens the pub page. Same screen on app and web.
+- **Parity (9 Dec):** the app and the web are identical, same features and same screens (including "Buy a pint" with
+  practice credits). Real-money buying and using pints go live on both together at launch, behind one switch.
 - PRACTICE badges stay on practice pints and auctions.
 - Me panels can be tapped anywhere on the whole card.
 

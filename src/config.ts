@@ -60,6 +60,7 @@ export const LIVE_SQL = {
   matchDay: true,      // 30a-match-day.sql (Match on now)
   // Not live yet: on only in the browser tests (the test project has it). Set true once Michael has run it on live.
   simFixes: true, // 37a-sim-fixes.sql, live 8 Dec (Plan it for me with editable stops, Where your PC went)
+  marketNaming: IS_TEST_PROJECT, // 38a-market-naming.sql (the bar price line, Where to get, pc_rates); off until Michael runs it on live
 };
 
 // Where people write to for help (shown on Delete my account)

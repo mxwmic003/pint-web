@@ -1,3 +1,4 @@
+import { practiceValue, usePcRate } from "../lib/barPrice";
 import { LIVE_SQL } from "../config";
 import { useCity } from "../lib/city";
 import { useEffect, useState } from "react";
@@ -30,6 +31,7 @@ function DrillHeader({ title, open, onBack }: { title: string; open: boolean; on
 
 export function PortfolioPage() {
   const { city } = useCity();
+  const rate = usePcRate(city);
   const [ringType, setRingType] = useState<string | null>(null);
   const [profitType, setProfitType] = useState<string | null>(null);
   const { session } = useAuth();
@@ -75,7 +77,7 @@ export function PortfolioPage() {
       <PracticeTag />
       <section className="hero">
         <div className="label">TOTAL VALUE</div>
-        <div className="hero-number"><span>{pc(total)}</span><span className="pc-currency">· practice {city.currency_symbol}</span></div>
+        <div className="hero-number"><span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span></div>
         <div className="metrics">
           {metric("All time", allTime)}
           {rangeReturn != null && metric(`This ${label}`, rangeReturn)}
