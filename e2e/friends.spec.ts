@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { personOnIPhone } from "./helpers";
+// Taps, not clicks, like on an iPhone: WebKit's phone mode sometimes ignores a mouse click on a switch or link (9 Dec).
 
 // Friends and check-ins (session 11), as A and B on their own iPhones. The reset before every run clears both.
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -21,8 +22,8 @@ async function setUp(page: Page, username: string) {
   await page.getByLabel("Choose a username").fill(username);
   const button = page.getByRole("button", { name: "Set up Friends" });
   await expect(button).toBeDisabled(); // 18+ first
-  await page.locator("label.toggle", { hasText: "I'm 18 or over" }).click();
-  await button.click();
+  await page.locator("label.toggle", { hasText: "I'm 18 or over" }).tap();
+  await button.tap();
   await expect(page.getByRole("link", { name: "📍 Check in at a pub" })).toBeVisible();
 }
 
@@ -35,29 +36,29 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
   await setUp(b.page, nameB);
 
   // A finds B by exact username only
-  await a.page.getByRole("link", { name: "＋ Add a friend" }).click();
+  await a.page.getByRole("link", { name: "＋ Add a friend" }).tap();
   await a.page.getByLabel("Exact username").fill(nameB.slice(0, -1));
-  await a.page.getByRole("button", { name: "Find" }).click();
+  await a.page.getByRole("button", { name: "Find" }).tap();
   await expect(a.page.getByText("No one found with that username.")).toBeVisible();
   await a.page.getByLabel("Exact username").fill(nameB);
-  await a.page.getByRole("button", { name: "Find" }).click();
-  await a.page.getByLabel(`Found ${nameB}`).getByRole("button", { name: "Add" }).click();
+  await a.page.getByRole("button", { name: "Find" }).tap();
+  await a.page.getByLabel(`Found ${nameB}`).getByRole("button", { name: "Add" }).tap();
   await expect(a.page.getByRole("status")).toHaveText("Request sent.");
 
   // B accepts
   await b.page.goto("#/friends");
-  await b.page.getByRole("button", { name: "Requests (1)" }).click();
-  await b.page.getByRole("listitem", { name: `Request from ${nameA}` }).getByRole("button", { name: "Accept" }).click();
-  await b.page.getByRole("button", { name: "Friends", exact: true }).click();
+  await b.page.getByRole("button", { name: "Requests (1)" }).tap();
+  await b.page.getByRole("listitem", { name: `Request from ${nameA}` }).getByRole("button", { name: "Accept" }).tap();
+  await b.page.getByRole("button", { name: "Friends", exact: true }).tap();
   await expect(b.page.getByRole("listitem", { name: nameA })).toBeVisible();
 
   // B checks in at The Scout's Rest from its pub page, with a note, for friends
   await b.page.goto("#/prices");
   await b.page.getByRole("searchbox", { name: "Search pubs by name" }).fill("Scout");
-  await b.page.getByRole("link", { name: /^The Scout's Rest \(test\)/ }).click();
-  await b.page.getByRole("link", { name: "📍 Check in here" }).click();
+  await b.page.getByRole("link", { name: /^The Scout's Rest \(test\)/ }).tap();
+  await b.page.getByRole("link", { name: "📍 Check in here" }).tap();
   await b.page.getByLabel("Add a note (optional)").fill("In the garden");
-  await b.page.getByRole("button", { name: "Check in", exact: true }).click();
+  await b.page.getByRole("button", { name: "Check in", exact: true }).tap();
   await expect(b.page.getByRole("heading", { name: "My check-ins" })).toBeVisible();
   await expect(b.page.getByRole("listitem", { name: "My check-in at The Scout's Rest (test)" })).toContainText("here now");
 
@@ -66,7 +67,7 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
   const item = a.page.getByRole("listitem", { name: `${nameB} at The Scout's Rest (test)` });
   await expect(item).toContainText("HERE NOW");
   await expect(item).toContainText("In the garden");
-  await item.getByRole("button", { name: /Cheers/ }).click();
+  await item.getByRole("button", { name: /Cheers/ }).tap();
   await expect(item.getByRole("button", { name: /Cheers sent/ })).toBeVisible();
 
   // B sees who raised a glass
@@ -75,13 +76,13 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
 
   // A shows friends on the Map: B's username at the pub
   await a.page.goto("#/friends/privacy");
-  await a.page.locator("label.toggle", { hasText: "Show friends on the Map" }).click();
+  await a.page.locator("label.toggle", { hasText: "Show friends on the Map" }).tap();
   await a.page.goto("#/map");
   await expect(a.page.getByRole("button", { name: `Friends at The Scout's Rest (test): ${nameB}` })).toBeVisible({ timeout: 20_000 });
 
   // B pauses sharing: A no longer sees the check-in
   await b.page.goto("#/friends/privacy");
-  await b.page.locator("label.toggle", { hasText: "Pause sharing" }).click();
+  await b.page.locator("label.toggle", { hasText: "Pause sharing" }).tap();
   await expect(b.page.locator("label.toggle", { hasText: "Pause sharing" }).locator("input")).toBeChecked();
   await a.page.goto("#/friends");
   await expect(a.page.getByText("None of your friends are sharing a check-in right now.")).toBeVisible();
@@ -93,56 +94,56 @@ test("A and B become friends, B checks in, A cheers, privacy and block", async (
 
   // Privacy page: "Only with my friend code" hides A from a username search
   await a.page.goto("#/friends/privacy");
-  await a.page.getByRole("button", { name: "Only with my friend code" }).click();
+  await a.page.getByRole("button", { name: "Only with my friend code" }).tap();
   await expect(a.page.getByRole("button", { name: "Only with my friend code" })).toHaveAttribute("aria-pressed", "true");
   const o = await personOnIPhone(browser, "OWNER"); // someone who isn't A's friend
   await setUp(o.page, `web_o${tag}`);
   await o.page.goto("#/friends/add");
   await o.page.getByLabel("Exact username").fill(nameA);
-  await o.page.getByRole("button", { name: "Find" }).click();
+  await o.page.getByRole("button", { name: "Find" }).tap();
   await expect(o.page.getByText("No one found with that username.")).toBeVisible();
-  await a.page.getByRole("button", { name: "Anyone with my username" }).click();
+  await a.page.getByRole("button", { name: "Anyone with my username" }).tap();
   await expect(a.page.getByRole("button", { name: "Anyone with my username" })).toHaveAttribute("aria-pressed", "true");
-  await o.page.getByRole("button", { name: "Find" }).click();
+  await o.page.getByRole("button", { name: "Find" }).tap();
   await expect(o.page.getByLabel(`Found ${nameA}`)).toBeVisible();
   await o.context.close();
 
   // B shares again, then checks in somewhere for "Only me": A sees the first check-in but never the second
   await b.page.goto("#/friends/privacy");
-  await b.page.locator("label.toggle", { hasText: "Pause sharing" }).click();
+  await b.page.locator("label.toggle", { hasText: "Pause sharing" }).tap();
   await expect(b.page.locator("label.toggle", { hasText: "Pause sharing" }).locator("input")).not.toBeChecked();
   await b.page.goto("#/friends/check-in");
   await b.page.getByLabel("Search pubs").fill("Old Bell");
-  await b.page.getByRole("link", { name: /The Old Bell \(test\)/ }).click();
-  await b.page.getByRole("button", { name: "🔒 Only me" }).click();
-  await b.page.getByRole("button", { name: "Check in", exact: true }).click();
+  await b.page.getByRole("link", { name: /The Old Bell \(test\)/ }).tap();
+  await b.page.getByRole("button", { name: "🔒 Only me" }).tap();
+  await b.page.getByRole("button", { name: "Check in", exact: true }).tap();
   await expect(b.page.getByRole("listitem", { name: "My check-in at The Old Bell (test)" })).toContainText("Only me");
   await a.page.goto("#/friends");
-  await a.page.getByRole("button", { name: "Recent" }).click();
+  await a.page.getByRole("button", { name: "Recent" }).tap();
   await expect(a.page.getByRole("listitem", { name: `${nameB} at The Scout's Rest (test)` })).toBeVisible();
   await expect(a.page.getByRole("listitem", { name: `${nameB} at The Old Bell (test)` })).toHaveCount(0);
 
   // A blocks B: they stop being friends, and B isn't told
   await a.page.goto("#/friends");
-  await a.page.getByRole("button", { name: "Friends", exact: true }).click();
-  await a.page.getByRole("listitem", { name: nameB }).getByRole("button", { name: "Block" }).click();
+  await a.page.getByRole("button", { name: "Friends", exact: true }).tap();
+  await a.page.getByRole("listitem", { name: nameB }).getByRole("button", { name: "Block" }).tap();
   await expect(a.page.getByRole("alertdialog", { name: `Block ${nameB}?` })).toBeVisible();
-  await a.page.getByRole("alertdialog").getByRole("button", { name: "Block" }).click();
+  await a.page.getByRole("alertdialog").getByRole("button", { name: "Block" }).tap();
   await expect(a.page.getByText("No friends yet.")).toBeVisible();
   await b.page.goto("#/friends");
-  await b.page.getByRole("button", { name: "Friends", exact: true }).click();
+  await b.page.getByRole("button", { name: "Friends", exact: true }).tap();
   await expect(b.page.getByText("No friends yet.")).toBeVisible();
 
   // B deletes all their check-ins, then leaves Friends (username, friends, requests, check-ins and cheers go)
   await b.page.goto("#/friends/privacy");
-  await b.page.getByRole("button", { name: "Delete all my check-ins" }).click();
-  await b.page.getByRole("alertdialog", { name: "Delete all your check-ins?" }).getByRole("button", { name: "Delete all" }).click();
+  await b.page.getByRole("button", { name: "Delete all my check-ins" }).tap();
+  await b.page.getByRole("alertdialog", { name: "Delete all your check-ins?" }).getByRole("button", { name: "Delete all" }).tap();
   await expect(b.page.getByRole("status")).toHaveText("All your check-ins are deleted.");
   await b.page.goto("#/friends/check-ins");
   await expect(b.page.getByText("No check-ins yet.")).toBeVisible();
   await b.page.goto("#/friends/privacy");
-  await b.page.getByRole("button", { name: "Leave Friends" }).click();
-  await b.page.getByRole("alertdialog", { name: "Leave Friends?" }).getByRole("button", { name: "Leave and delete everything" }).click();
+  await b.page.getByRole("button", { name: "Leave Friends" }).tap();
+  await b.page.getByRole("alertdialog", { name: "Leave Friends?" }).getByRole("button", { name: "Leave and delete everything" }).tap();
   await expect(b.page.getByRole("heading", { name: "Me", exact: true })).toBeVisible();
   await b.page.goto("#/friends");
   await expect(b.page.getByRole("heading", { name: "See which friends are at the pub" })).toBeVisible();
