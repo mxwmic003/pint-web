@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from "react-router";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useAuth } from "../lib/auth";
 import { InstallHint } from "./InstallHint";
 import { AskBubble } from "./AskBubble";
@@ -16,12 +16,27 @@ const TABS = [
   { to: "/account", label: "Me", Icon: KMeIcon, also: ["/friends", "/admin", "/crawl"] },
 ];
 
+/** "Lights dim" (9 Dec): moving between the Market's board and the glass screens is a real 400 ms crossfade (the View
+ *  Transitions API, via react-router), never a blank frame. Browsers without it, and reduced motion, keep the plain
+ *  fade of the dark layer (.k-lights). */
+export function lightsDim(from: string, to: string): { viewTransition: boolean; onClick?: () => void } {
+  const crossfade = lookFor(from) !== lookFor(to) && typeof document !== "undefined" && "startViewTransition" in document;
+  if (!crossfade) return { viewTransition: false };
+  // while the crossfade runs, the dark layer switches at once (its own fade would show a glass frame in the "after" picture)
+  return { viewTransition: true, onClick: () => {
+    const root = document.documentElement;
+    root.dataset.vt = "1";
+    window.setTimeout(() => { delete root.dataset.vt; }, 600);
+  } };
+}
+
 export function Layout() {
   const { linkProblem } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  // Design K: glass (lights on) or board (lights off, the Market); the CSS fades between them in 400 ms
-  useEffect(() => {
+  // Design K: glass (lights on) or board (lights off, the Market). Set before the browser paints (a layout effect), so a
+  // view transition's "after" picture already has the new look; see lightsDim() for the 400 ms crossfade.
+  useLayoutEffect(() => {
     document.documentElement.dataset.look = lookFor(pathname);
     const group = groupFor(pathname);
     if (group) document.documentElement.dataset.group = group; else delete document.documentElement.dataset.group;
@@ -47,7 +62,7 @@ export function Layout() {
       {bubble && <AskBubble />}
       <nav className="tabbar" aria-label="Main">
         {TABS.map(({ to, label, Icon, also }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive || also.some((a) => pathname.startsWith(a)) ? "tab on" : "tab")}>
+          <NavLink key={to} to={to} {...lightsDim(pathname, to)} className={({ isActive }) => (isActive || also.some((a) => pathname.startsWith(a)) ? "tab on" : "tab")}>
             <Icon />
             <span>{label}</span>
           </NavLink>

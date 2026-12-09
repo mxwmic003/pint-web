@@ -1,4 +1,4 @@
-import { ExplorePill } from "../components/ExplorePill";
+import { ExploreBar } from "../components/ExplorePill";
 import { isBounty } from "../lib/pubs";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -187,7 +187,7 @@ export function MapPage() {
   return (
     <div className="map-page">
       <h1 className="visually-hidden">Explore: map</h1>
-      <ExplorePill showing="map" />
+      <ExploreBar showing="map" />
       <div ref={box} className="map" role="region" aria-label={`Map of ${city.name} pubs`} />
       {failed && <p className="notice map-note">This browser can't draw the map (WebGL is off). The Prices tab has every pub.</p>}
       <div className="map-controls">
@@ -195,10 +195,10 @@ export function MapPage() {
         {showSunChip && (
           <button type="button" className="fchip sun" onClick={() => setFilters({ ...filters, selected: [...filters.selected, SUN_OUT] })}>☀️ Sun's out · {outsideOnScreen}</button>
         )}
+        <button type="button" className="map-locate secondary" onClick={findMe} disabled={me.asking} aria-label="Find me">📍</button>
       </div>
       {zoom === "city" && filters.selected.length > 0 && <p className="map-note notice small">Zoom in to use filters</p>}
       {zoom !== "city" && filters.selected.length > 0 && pubs.data && matching.length === 0 && <p className="map-note notice small">No pubs here match your filters</p>}
-      <button type="button" className="map-locate secondary" onClick={findMe} disabled={me.asking} aria-label="Find me">📍</button>
       {me.problem && <p className="map-note notice small">{me.problem}</p>}
       {showSunChip && credit && <p className="map-credit tiny">{credit}</p>}
 

@@ -22,6 +22,19 @@ const solid = hex("#3A2008");                                                // 
 const movePill = over(hex("#0A0907"), 0.88, GRADIENT_LIGHTEST);                  // up/down values on glass sit on this
 const board = hex("#0A0907"), boardRow = hex("#151310"), tabbarBoard = hex("#0E0C09");
 
+// STOUT (dark mode, 9 Dec): checked over its lightest part, the bottom #4A2412
+const STOUT_LIGHTEST = hex("#4A2412");
+const CREAM = hex("#FFECCD");
+const stoutCard = over(CREAM, 0.08, STOUT_LIGHTEST);                                   // rgba(255,236,205,.08)
+const stoutHero = over(CREAM, 0.12, over(DARK, 0.62, STOUT_LIGHTEST));                 // the hero's cream .12 on the .62 tint
+const stoutTabbar = over(hex("#0E0806"), 0.72, STOUT_LIGHTEST);
+const stoutMovePill = over(hex("#0A0907"), 0.88, STOUT_LIGHTEST);
+const stoutSolid = hex("#24120A"), stoutSheet = hex("#1A0D07");
+const stoutScrim = over(CREAM, 0.08, STOUT_LIGHTEST);                                  // Welcome's buttons panel
+// The map's chips (Plan a crawl, Filters) sit over the light map tiles, on a dark .94 fill
+const MAP_LIGHT = hex("#F2EFE9");
+const mapChip = over(DARK, 0.94, MAP_LIGHT);
+
 const BODY = 4.5, LARGE = 3;
 const pairs: [string, RGB, RGB, number][] = [
   ["white on a glass card", hex("#FFFFFF"), glassCard, BODY],
@@ -68,6 +81,27 @@ const pairs: [string, RGB, RGB, number][] = [
   ["focus ring white on the glass gradient", hex("#FFFFFF"), GRADIENT_LIGHTEST, 2.2],   // outline also sits on cards; see note
   ["amber pin border on white", hex("#FFB81C"), hex("#FFFFFF"), 1.5],                   // the pin's text carries it (#2A1706 on white)
   ["pin text #2A1706 on white", hex("#2A1706"), hex("#FFFFFF"), BODY],
+  // STOUT (dark mode)
+  ["stout: text #FFF3E0 on a card", hex("#FFF3E0"), stoutCard, BODY],
+  ["stout: muted #E8CBA0 on a card", hex("#E8CBA0"), stoutCard, BODY],
+  ["stout: text #FFF3E0 straight on the gradient bottom", hex("#FFF3E0"), STOUT_LIGHTEST, BODY],
+  ["stout: muted #E8CBA0 straight on the gradient bottom", hex("#E8CBA0"), STOUT_LIGHTEST, BODY],
+  ["stout: text on the hero", hex("#FFF3E0"), stoutHero, BODY],
+  ["stout: muted on the hero", hex("#E8CBA0"), stoutHero, BODY],
+  ["stout: tab text on the tab bar", hex("#FFF6E0"), stoutTabbar, BODY],
+  ["stout: up green on the move pill", hex("#3DDC84"), stoutMovePill, BODY],
+  ["stout: down red on the move pill", hex("#FF6B6B"), stoutMovePill, BODY],
+  ["stout: bad news #FFE1C2 on a card", hex("#FFE1C2"), stoutCard, BODY],
+  ["stout: good news #D2E9FF on a card", hex("#D2E9FF"), stoutCard, BODY],
+  ["stout: text on the solid card", hex("#FFF3E0"), stoutSolid, BODY],
+  ["stout: muted on the solid card", hex("#E8CBA0"), stoutSolid, BODY],
+  ["stout: text on a sheet", hex("#FFF3E0"), stoutSheet, BODY],
+  ["stout: white on the Welcome buttons panel", hex("#FFFFFF"), stoutScrim, BODY],
+  ["stout: white on Continue as guest", hex("#FFFFFF"), over(hex("#FFFFFF"), 0.14, stoutScrim), BODY],
+  ["stout: amber flap text area / the Home portfolio card sits on it", hex("#FFB81C"), hex("#0E0C09"), BODY],
+  // Explore chips (9 Dec)
+  ["map chip: white on the dark fill over the map", hex("#FFFFFF"), mapChip, BODY],
+  ["map chip (stout): #FFF3E0 on the dark fill over the map", hex("#FFF3E0"), mapChip, BODY],
 ];
 
 describe("Design K contrast", () => {

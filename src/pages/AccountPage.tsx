@@ -132,14 +132,15 @@ function FriendsCard() {
   );
 }
 
-/** One Me panel: the whole card is one link (it opens a page), with a clear focus ring */
+/** One Me panel: the whole card is one link (it opens a page): no underlined words, the chevron on the right, a
+ *  highlight on hover and a press on tap, and a clear focus ring (9 Dec, Michael) */
 function MeCard({ to, title, detail, badge, "data-testid": testid }: {
   to: string; title: React.ReactNode; detail?: string; badge?: React.ReactNode; "data-testid"?: string;
 }) {
   return (
-    <Link to={to} className="card card-link" data-testid={testid}>
-      <span className="row-between"><span className="strong">{title}</span><span>{badge} <span className="muted" aria-hidden="true">›</span></span></span>
-      {detail && <span className="muted small block">{detail}</span>}
+    <Link to={to} className="card card-link me-card" data-testid={testid}>
+      <span className="me-card-body"><span className="strong">{title}</span>{detail && <span className="muted small block">{detail}</span>}</span>
+      <span className="me-card-end">{badge}<span className="chev" aria-hidden="true">›</span></span>
     </Link>
   );
 }

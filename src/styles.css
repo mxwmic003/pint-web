@@ -81,7 +81,6 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .row-between { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .rows { list-style: none; margin: 4px 0 0; padding: 0; }
 .link-row { color: inherit; text-decoration: none; }
-.link-row:hover .row-title, .link-row:hover .strong { text-decoration: underline; }
 .row-title { font: 600 17px var(--serif); }
 .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 .grow { flex: 1; min-width: 0; } .grow-right { margin-left: auto; } .block { display: block; }
@@ -315,9 +314,8 @@ body.sheet-open { overflow: hidden; }
 .practice-tag { display: inline-block; align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 1px;
   color: var(--practice); border: 1.2px solid var(--practice); border-radius: 999px; padding: 3px 8px; }
 
-/* Explore: the List / Map switch floating above the tab bar (remembered on this device) */
-.explore-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 30; border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 15px;
+/* Explore: the List / Map switch (in the header row since 9 Dec, see k.css; this is the plain look) */
+.explore-chip { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 15px;
   background: var(--button, var(--accent)); color: var(--button-text, #fff); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 
 /* Me: the Settings gear in the header */
@@ -399,7 +397,6 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .area-list li.on, .area-list li:hover { background: var(--line); }
 /* A whole card that's one link (Me's panels): tap anywhere on it */
 .card-link { display: block; color: inherit; text-decoration: none; cursor: pointer; }
-.card-link:hover .strong { text-decoration: underline; }
 .card-link:active { background: var(--line); }
 .card-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Using a pint: the Wallet's big button, "You have N pints here", tap-to-copy code */

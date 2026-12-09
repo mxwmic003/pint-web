@@ -12,7 +12,7 @@ import { CityChip } from "../components/CityChip";
 import { ForYou } from "../components/ForYou";
 import { PintsHere } from "../components/PintsHere";
 import { HomePortfolioCard } from "../components/HomePortfolioCard";
-import { FlapText } from "../components/k/FlapText";
+import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
@@ -47,7 +47,7 @@ export function HomePage() {
   return (
     <div className="stack">
       <PageHeader title="Pint Trader" action={<CityChip />}
-        display={<span className="k-brand"><Pint size={26} once outline="#fff" /><FlapText text="Pint Trader" size="sm" repeatMs={60_000} /></span>} />
+        display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
       <IndexCard pubs={nearby} nearMe={!!me.at} />
       <HomePortfolioCard />
 
@@ -73,7 +73,6 @@ export function HomePage() {
         <p className="muted small">The best pints and pubs near you, rated by people who've been.</p>
       </Card>
       <Link to="/market/stats" className="banner">
-        <span aria-hidden="true">📈</span>
         <span className="grow"><strong>Pint Stats</strong><span className="muted small block">Prices, areas and trading, to share</span></span>
         <span className="muted" aria-hidden="true">›</span>
       </Link>

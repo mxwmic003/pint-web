@@ -164,3 +164,21 @@ test("Me: the whole panel is tappable, not just its title, with a focus ring", a
   await page.getByText("What you like, so Home can show it first.").click();   // the description, not the title
   await expect(page.getByRole("heading", { level: 1, name: "Your preferences" })).toBeVisible();
 });
+
+// 9 Dec feedback: Explore's header has List / Map and Plan a crawl side by side; the map has no Ask bubble and its own
+// buttons are one column on the right, below the header chips
+test("Explore: Plan a crawl sits next to the List / Map switch; on the map nothing floats over anything else", async ({ page }) => {
+  await page.goto("#/prices");
+  const bar = page.locator(".explore-bar");
+  await expect(bar.getByTestId("explore-toggle")).toBeVisible();
+  await expect(bar.getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
+  await bar.getByTestId("explore-toggle").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Explore: map" })).toBeAttached();
+  await expect(page.locator(".ask-bubble")).toHaveCount(0);
+  const boxes = await page.evaluate(() => [".explore-bar", ".map-controls"].map((s) => document.querySelector(s)!.getBoundingClientRect().toJSON()));
+  expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom);       // the column starts below the header chips
+  const find = await page.getByRole("button", { name: "Find me" }).boundingBox();
+  const filters = await page.getByRole("button", { name: /Filters/ }).boundingBox();
+  expect(find!.y).toBeGreaterThan(filters!.y);                         // one column: Filters, then Find me under it
+  expect(Math.abs((find!.x + find!.width) - (filters!.x + filters!.width))).toBeLessThan(2);
+});

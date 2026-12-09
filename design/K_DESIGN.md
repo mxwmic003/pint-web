@@ -17,11 +17,13 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 | Token | Value | Use |
 |---|---|---|
 | `amber` | `#FFB81C` | THE accent everywhere: Market buttons, ticker, active tab in Market, loader beer, QR ring |
-| `glass-bg` (light) | gradient 180°: `#2A1706` 0% → `#8A4A08` 45% → `#E08A12` 100% | background of all glass screens |
-| `glass-bg` (dark mode) | gradient 180°: `#140B03` 0% → `#4A2805` 50% → `#8A4A08` 100% | glass screens when the system is in dark mode |
-| `glass-card` | fill `rgba(26,15,5,.42)`, 1px border `rgba(255,255,255,.25)`, blur 22, radius 24 | normal cards on glass |
-| `glass-hero` | fill `rgba(255,255,255,.18)`, 1px border `rgba(255,255,255,.5)`, blur 22, radius 24–26 | the one key card per screen ("You're near", the Wallet pint) |
-| `on-glass` | `#FFFFFF`; secondary `#FFE7B0` / `#F7D9A8` | text on glass |
+| **LAGER** (light mode) `glass-bg` | gradient 180°: `#2A1706` 0% → `#8A4A08` 45% → `#E08A12` 100% | background of all glass screens in light mode |
+| **STOUT** (dark mode, 9 Dec) `glass-bg` | gradient 180°: `#0E0806` 0% → `#2B140A` 50% → `#4A2412` 100% | glass screens in dark mode. **The Market stays the board in both modes** |
+| `glass-card` | LAGER: fill `rgba(26,15,5,.42)`, 1px border `rgba(255,255,255,.25)`. STOUT: fill `rgba(255,236,205,.08)`, border `rgba(255,236,205,.18)`. Blur 22, radius 24 | normal cards on glass |
+| `glass-hero` | LAGER: fill `rgba(255,255,255,.18)`, border `rgba(255,255,255,.5)`. STOUT: fill `rgba(255,236,205,.12)`, border `rgba(255,236,205,.32)`. Both on a `rgba(26,15,5,.62)` tint, blur 22, radius 24–26 | the one key card per screen ("You're near", the Wallet pint) |
+| `on-glass` | LAGER: `#FFFFFF`; secondary `#FFE7B0` / `#F7D9A8`. STOUT: `#FFF3E0`; muted `#E8CBA0` | text on glass |
+| STOUT extras | tab bar `rgba(14,8,6,.72)`; sheets `#1A0D07`; solid cards (reduce transparency) `#24120A`; Welcome's button panel `rgba(255,236,205,.08)` | dark mode only |
+| page behind (overscroll, 9 Dec) | the gradient's **top** colour: LAGER `#2A1706`, STOUT `#0E0806`, board `#0A0907`. The gradient is a layer **fixed to the screen**, so pulling down past the top (or up past the bottom) shows the same colour run, never a band of another colour. The browser/status-bar colour (theme-color) matches: `#2A1706` light, `#0E0806` dark | `html`/window background |
 | `board-bg` | `#0A0907` | Market background (always dark, in both modes) |
 | `board-row` | `#151310`, border `#24211B`/`#2A261F`, radius 10 (rows), 16 (cards) | Market rows and cards |
 | `on-board` | `#FFF6E0`; muted `#9A9284` | text in the Market |
@@ -43,17 +45,20 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - Each letter is a tile: radius 5, background split top `#232019` / a 2% black seam / bottom `#1B1813`, text `#FFF6E0` in Space Mono 700.
 - **Departures board (9 Dec, Michael):** each tile cycles through random letters before landing on its own, staggered left to right, like an old airport board (concept G). Tile number *n* (0 = the first letter) flips about **6 + 2 × n** times at **~70 ms** a flip, so "PINT TRADER" lands in under 2 s.
 - Use it for "PINT TRADER" on Welcome (two rows, large) and in the Home header (one row, small), and for "MARKET" on the Market header.
-- It runs **when the screen opens**, and on Home **again every 60 seconds** while Home is open (not while the app/tab is in the background). Welcome and Market run it once.
+- It runs **when the screen opens**, and on **Home and Welcome again every 20 seconds** while the screen is showing (9 Dec; paused while the app/tab is in the background; never with reduced motion). Market runs it once.
 - For screen readers, it's ordinary text ("Pint Trader"). The individual tiles are hidden from them.
 
 **Filling pint (`PourLoader` / logo)**
 - An SVG glass (path in the references, viewBox 104×140), white outline on glass and amber outline on the board.
 - Amber beer rises (scaleY 0→1, ~1.8 s), the white foam head settles, and 3 small bubbles rise.
 - It's used as **the only loading indicator** (it replaces every spinner), the Welcome hero, and the small logo before the name on Home.
+- The Welcome hero and the Home logo pour once when the screen opens and **again every 20 seconds** with the name (9 Dec; same rules: only while showing, never with reduced motion).
 - With reduced motion it shows a full pint, still.
 
-**Rising bubbles**
-- 3–4 white circles at 32% opacity, 6–11 px, drifting up over ~6 s at staggered times, behind the content on glass screens only. Never in the Market.
+**Bubbles**
+- LAGER (light mode): 3–4 white circles at 32% opacity, 6–11 px, **rising** over ~6 s at staggered times.
+- STOUT (dark mode, 9 Dec): the same circles in cream `rgba(255,236,205,.28)`, **drifting slowly down** over ~14 s (the Guinness surge).
+- Behind the content on glass screens only. Never in the Market.
 - They're decorative only: hidden from screen readers and paused for reduced motion and low power mode.
 
 **Ask bubble**
@@ -66,6 +71,15 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - A floating bar with radius 22, height 66, 12 px from the sides.
 - On glass: `rgba(26,15,5,.55)` + blur, with the active tab white.
 - In the Market: `#0E0C09`, with the active tab amber.
+- **"Lights dim" (9 Dec):** moving between a glass screen and the Market is a real **400 ms crossfade** (ease): the old screen fades out while the board fades in, in one go, **never a blank frame**. If the Market's data is still loading, the board shows at once with the pour loader. Web: the View Transitions API (fallback: the dark layer fades on its own); iOS: a crossfade transition. Reduced motion: an instant switch.
+- **While typing** (the phone keyboard is up), the tab bar and the Ask bubble step aside (9 Dec).
+
+**Me panels (9 Dec)**
+- Every Me panel that opens something is **one tappable card**: the whole card is the link, **no underlined words**, the chevron `›` on the right (vertically centred), a light highlight on hover (mouse only, so it never sticks after a tap) and a press (scale .98) when tapped.
+
+**Explore header and the map (9 Dec)**
+- Under the "Explore" title: the **List / Map switch** (white chip) and **"🍻 Plan a crawl"** (glass chip), side by side, in the page, not floating. 44 px high, fully rounded.
+- On the map the same two chips sit across the top. The map's own buttons (**Filters, Sun's out, Find me 📍**) are **one column on the right**, below the chips, solid dark (`rgba(26,15,5,.94)`, white text) over the light map. **No Ask bubble on the map.** The map stops above the floating tab bar, so nothing floating covers anything else.
 
 **Ticker (Market only)**
 - A single-line strip of Space Mono 13 in amber, scrolling slowly (~18 s a loop), with thin `#2A261F` rules above and below.
@@ -110,6 +124,10 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - PRACTICE badges stay on practice pints and auctions.
 - Me panels can be tapped anywhere on the whole card.
 
+- **After signing in or signing up, you land on Home**, not Me (9 Dec). (Sign-up that needs an email confirmation stays
+  on the "check your email" message.)
+- Home's **Pint Stats** row has one chevron `›` only, no 📈 (9 Dec).
+
 ## 6. Accessibility (non-negotiable)
 
 - **Contrast:** body text needs 4.5:1, and large text and icons need 3:1. The bottom of the glass gradient (`#E08A12`) is too light for white body text. Text there must sit on a `glass-card` scrim, or the gradient must be darker behind it. **Add an automated contrast check** for the token pairs.
@@ -120,6 +138,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 
 ## 7. App icon
 
-- The amber gradient tile (160°, `#8A4A08` → `#E08A12`) with the white-outline filling pint, full, with its foam head.
-- On iOS there are three versions: **default** (amber), **dark** (`#0A0907` tile with an amber outline) and **tinted** (a single-colour version of the pint).
-- On the web: apple-touch-icon at 180, manifest icons at 192 and 512, plus a 512 maskable version (pint inside the safe zone), with `theme_color #2A1706` and `background_color #2A1706`.
+- **9 Dec (Michael):** a **plain amber tile `#FFB81C`** with a big full pint filling most of it (the glass is ~80% of the tile's height): outline `#2A1706`, beer `#E08A12`, white foam head, three `#FFE7A8` bubbles. Source: `design/icon/k-icon.svg`.
+- **Dark version:** the same pint with a **transparent background** (outline `#FFF3E0`, beer `#FFB81C`), for iOS dark icons, where the system adds its own dark tile: `design/icon/k-icon-dark.svg` / `k-icon-dark-1024.png`. On the web it's the browser-tab icon in dark mode (web Home Screen icons can't switch with dark mode).
+- iOS also has a **tinted** version (a single-colour version of the pint).
+- On the web: apple-touch-icon at 180, manifest icons at 192 and 512, plus a 512 maskable version (a smaller pint, inside Android's round safe zone), with `theme_color #2A1706` and `background_color #2A1706`. Made by `node scripts/make-icons.mjs`.

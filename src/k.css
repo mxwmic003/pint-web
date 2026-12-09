@@ -36,10 +36,27 @@
   --k-radius: 24px;
   --k-fade: 400ms;
 }
+/* LAGER (light mode) is the look above. STOUT (dark mode, 9 Dec, Michael): a dark-brown pint with cream bubbles
+   drifting slowly DOWN (the Guinness surge). Glass screens only: the Market stays the board in both. */
+:root { --k-glass-top: #2A1706; --k-bubble: rgba(255, 255, 255, .32); --k-glass-sheet: #2A1706; --k-welcome-scrim: rgba(26, 15, 5, .5); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --k-glass-bg: linear-gradient(180deg, #140B03 0%, #4A2805 50%, #8A4A08 100%); }
+  :root:not([data-theme="light"]) {
+    --k-glass-bg: linear-gradient(180deg, #0E0806 0%, #2B140A 50%, #4A2412 100%); --k-glass-top: #0E0806;
+    --k-glass-card: rgba(255, 236, 205, .08); --k-glass-card-line: rgba(255, 236, 205, .18);
+    --k-on-glass: #FFF3E0; --k-on-glass-2: #E8CBA0; --k-on-glass-3: #E8CBA0;
+    --k-glass-hero: rgba(255, 236, 205, .12); --k-glass-hero-line: rgba(255, 236, 205, .32);
+    --k-glass-solid: #24120A; --k-glass-sheet: #1A0D07; --k-tabbar-glass: rgba(14, 8, 6, .72);
+    --k-bubble: rgba(255, 236, 205, .28); --k-welcome-scrim: rgba(255, 236, 205, .08);
+  }
 }
-:root[data-theme="dark"] { --k-glass-bg: linear-gradient(180deg, #140B03 0%, #4A2805 50%, #8A4A08 100%); }
+:root[data-theme="dark"] {
+  --k-glass-bg: linear-gradient(180deg, #0E0806 0%, #2B140A 50%, #4A2412 100%); --k-glass-top: #0E0806;
+  --k-glass-card: rgba(255, 236, 205, .08); --k-glass-card-line: rgba(255, 236, 205, .18);
+  --k-on-glass: #FFF3E0; --k-on-glass-2: #E8CBA0; --k-on-glass-3: #E8CBA0;
+  --k-glass-hero: rgba(255, 236, 205, .12); --k-glass-hero-line: rgba(255, 236, 205, .32);
+  --k-glass-solid: #24120A; --k-glass-sheet: #1A0D07; --k-tabbar-glass: rgba(14, 8, 6, .72);
+  --k-bubble: rgba(255, 236, 205, .28); --k-welcome-scrim: rgba(255, 236, 205, .08);
+}
 
 /* ---- the two looks: the base tokens, mapped ---- */
 html:root[data-look="glass"], html:root[data-look="board"] {
@@ -68,9 +85,15 @@ html:root[data-look="board"] {
 }
 
 /* ---- backgrounds and the lights-dim fade (400 ms into and out of the Market) ---- */
+/* Pulling down (or up) past the end shows the same colour run, never a different band (9 Dec): html is the gradient's top
+   colour, and the gradient itself is a layer fixed to the screen (iPhone Safari ignores "background-attachment: fixed") */
+html[data-look="glass"] { background: var(--k-glass-top); }
+html[data-look="board"] { background: var(--k-board-bg); }
 html[data-look="glass"] body, html[data-look="board"] body {
-  background: var(--k-glass-bg) fixed; background-color: #2A1706; min-height: 100dvh;
-  font-family: var(--k-font); color: var(--text);
+  background: transparent; min-height: 100dvh; font-family: var(--k-font); color: var(--text);
+}
+html[data-look="glass"] body::before, html[data-look="board"] body::before {
+  content: ""; position: fixed; inset: -2px; z-index: -2; pointer-events: none; background: var(--k-glass-bg);
 }
 .k-lights { position: fixed; inset: 0; z-index: -1; background: var(--k-board-bg); opacity: 0; pointer-events: none;
   transition: opacity var(--k-fade) ease; }
@@ -93,7 +116,7 @@ html[data-look="glass"] :is(.card, .banner, .install, .notice) { background: var
 /* the hero's white .18 sits on a .62 dark tint so white text keeps 4.5:1 even over the light bottom (#E08A12): see kContrast.test.ts */
 html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: linear-gradient(var(--k-glass-hero), var(--k-glass-hero)), rgba(26, 15, 5, .62);
   border-color: var(--k-glass-hero-line); }
-html[data-look="glass"] .sheet { background: #2A1706; }
+html[data-look="glass"] .sheet { background: var(--k-glass-sheet); }
 /* loose text on glass sits on a scrim (the bottom of the gradient is too light for white body text) */
 html[data-look="glass"] main :is(.stack, .page-body) > :is(p, .muted, .note, .small),
 html[data-look="glass"] main p:is(.muted, .note, .small, .tiny):not(:is(.card, .hero, .banner, .sheet, .ticket, .k-hero, .notice, .install, .welcome) p) {
@@ -167,14 +190,15 @@ html[data-look="board"] .k-pour { color: var(--k-amber); }
 /* ---- rising bubbles (glass only, decorative) ---- */
 .k-bubbles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 html:not([data-look="glass"]) .k-bubbles { display: none; }
-.k-bubble { position: absolute; bottom: -20px; border-radius: 999px; background: rgba(255, 255, 255, .32); animation: k-bub 6s linear infinite; }
+.k-bubble { position: absolute; bottom: -20px; border-radius: 999px; background: var(--k-bubble); animation: k-bub 6s linear infinite; }
 @keyframes k-bub { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-105vh); opacity: 0; } }
 
 /* ---- Market: ticker and price rows ---- */
 .k-ticker { overflow: hidden; border-top: 1px solid var(--k-board-line-2); border-bottom: 1px solid var(--k-board-line-2); padding: 8px 0;
   color: var(--k-amber); font: 700 13px var(--k-mono); white-space: nowrap; }
-.k-ticker-track { display: inline-flex; gap: 28px; animation: k-tick 18s linear infinite; padding-right: 28px; }
-@keyframes k-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.k-ticker-track { display: inline-flex; gap: 28px; animation: k-scroll 18s linear infinite; padding-right: 28px; }
+/* its own name: sharing "k-tick" with the tile flap made the board's letters slide sideways instead of flipping */
+@keyframes k-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .k-board-head { display: grid; grid-template-columns: 1.4fr 1fr .8fr; padding: 0 16px; color: var(--k-on-board-muted);
   font: 700 11px var(--k-mono); letter-spacing: .16em; text-transform: uppercase; }
 .k-board-head span:last-child { text-align: right; }
@@ -214,17 +238,17 @@ html[data-look="glass"] .welcome { background: none; color: #FFFFFF; position: r
 html[data-look="glass"] .welcome-body { margin-top: 4vh; display: grid; justify-items: center; gap: 10px; position: relative; z-index: 1; }
 .welcome-hero { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: var(--k-glass-hero);
   border: 1px solid rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); margin-bottom: 14px; }
-html[data-look="glass"] .welcome-kicker { font: 700 .8rem var(--k-mono); letter-spacing: .22em; text-transform: uppercase; color: #FFE7B0; margin: 0; }
+html[data-look="glass"] .welcome-kicker { font: 700 .8rem var(--k-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--k-on-glass-2); margin: 0; }
 html[data-look="glass"] .welcome-title { display: block; margin: 0; font-size: inherit; }
 html[data-look="glass"] .welcome-text { color: #FFFFFF; font: 500 1.15rem/1.4 var(--k-font); max-width: 22em; margin: 8px 0 4px; }
-.welcome-city-note { margin: 0; color: #FFE7B0; font-size: .85rem; }
+.welcome-city-note { margin: 0; color: var(--k-on-glass-2); font-size: .85rem; }
 html[data-look="glass"] .welcome-actions { position: relative; z-index: 1; gap: 12px; padding: 14px; border-radius: 24px;
-  background: rgba(26, 15, 5, .5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }   /* the scrim: the gradient bottom is too light for white text */
+  background: var(--k-welcome-scrim); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }   /* the scrim: the gradient bottom is too light for white text */
 html[data-look="glass"] .welcome-primary { min-height: 56px; border-radius: 16px; background: #FFFFFF; color: #3A1F04; font: 800 1.1rem var(--k-font); }
 html[data-look="glass"] .welcome-guest { min-height: 56px; border-radius: 16px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.55);
   color: #FFFFFF; font: 800 1.1rem var(--k-font); }
 html[data-look="glass"] .welcome-signin { min-height: 48px; border-radius: 16px; border: 0; background: rgba(42,23,6,.6); color: #FFFFFF; font: 700 1rem var(--k-font); }
-html[data-look="glass"] .welcome-note { color: #FFE7B0; }
+html[data-look="glass"] .welcome-note { color: var(--k-on-glass-2); }
 @media (prefers-reduced-transparency: reduce) {
   .welcome-hero, html[data-look="glass"] .welcome-actions { background: #3A2008; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -335,5 +359,58 @@ html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color:
    and cover the form (9 Dec, as the app). Text fields only: switches, checkboxes and buttons don't open a keyboard. */
 @media (pointer: coarse) {
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select):focus)
-    :is(.tabbar, .ask-bubble, .explore-pill) { display: none; }
+    :is(.tabbar, .ask-bubble) { display: none; }
 }
+
+/* ---------- 9 Dec feedback (Michael) ---------- */
+
+/* STOUT: the bubbles drift slowly down instead of rising (the surge settling); none with reduced motion (above) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
+}
+:root[data-theme="dark"] .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
+@keyframes k-bub-down { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(105vh); opacity: 0; } }
+
+/* Me: each panel is one tappable card: no underlined words, the chevron on the right, a highlight on hover (mouse
+   only, so it never sticks after a tap on a phone) and a press on tap */
+html[data-look] :is(a.card-link, a.banner, a.link-row) { text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .15s ease, transform .1s ease; }
+html[data-look] :is(a.card-link, a.banner, a.link-row) * { text-decoration: none; }
+a.me-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; }
+.me-card-body { display: grid; gap: 4px; min-width: 0; }
+.me-card-end { display: inline-flex; align-items: center; gap: 8px; }
+.chev { font-size: 1.4rem; line-height: 1; opacity: .8; }
+@media (hover: hover) {
+  html[data-look] :is(a.card-link, a.banner):hover { box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .07); }
+}
+html[data-look] :is(a.card-link, a.banner):active { transform: scale(.98); box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .12); }
+@media (prefers-reduced-motion: reduce) { html[data-look] :is(a.card-link, a.banner):active { transform: none; } }
+
+/* Explore: List / Map and Plan a crawl as chips in the header row; on the map they sit across the top and the map's
+   own buttons (Filters, Sun's out, Find me) are one column on the right. Nothing floats over anything else. */
+.explore-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+html[data-look] .explore-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font: 800 .95rem var(--k-font); text-decoration: none; cursor: pointer;
+  background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line); color: var(--k-on-glass);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html[data-look] .explore-chip.explore-toggle { background: #FFFFFF; color: var(--k-btn-glass-text); border-color: #FFFFFF; }
+html[data-look] .map-page .explore-bar { position: absolute; z-index: 2; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; }
+html[data-look] .map-page .explore-chip:not(.explore-toggle) { background: rgba(26, 15, 5, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look] .map-page .map-controls { top: calc(64px + env(safe-area-inset-top)); left: auto; right: 10px;
+  flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
+html[data-look] .map-page .map-locate { position: static; }
+html[data-look] .map-page .map-note { top: calc(64px + env(safe-area-inset-top)); left: 10px; transform: none; max-width: calc(100% - 140px); white-space: normal; }
+/* the map stops above the floating tab bar, so the tab bar never covers the map's credit or the bottom pins */
+html[data-look] .map-page { bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+
+/* "Lights dim": a 400 ms crossfade between glass screens and the Market board (View Transitions; see Layout.tsx) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 400ms; animation-timing-function: ease; }
+html[data-vt] :is(.k-lights, .tabbar) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* the map's pins stay under its buttons (the map is its own layer), and the buttons are solid over the light tiles */
+html[data-look] .map-page .map { z-index: 0; }
+html[data-look] .map-page :is(.explore-bar, .map-controls) { z-index: 3; }
+html[data-look] .map-page .map-controls :is(.secondary, .fchip) { background: rgba(26, 15, 5, .94); color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: none; backdrop-filter: none; }

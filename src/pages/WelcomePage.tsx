@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlapText } from "../components/k/FlapText";
+import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { Bubbles } from "../components/k/Bubbles";
 import { Navigate, useNavigate } from "react-router";
@@ -40,9 +40,9 @@ export function WelcomePage() {
     <div className="welcome" data-testid="welcome">
       <Bubbles />
       <div className="welcome-body">
-        <div className="welcome-hero" aria-hidden="true"><Pint size={96} once outline="#fff" /></div>
+        <div className="welcome-hero" aria-hidden="true"><Pint size={96} once outline="#fff" repeatMs={REPLAY_MS} /></div>
         <p className="welcome-kicker">Welcome to</p>
-        <h1 className="welcome-title"><FlapText text="Pint Trader" rows={["PINT", "TRADER"]} /></h1>
+        <h1 className="welcome-title"><FlapText text="Pint Trader" rows={["PINT", "TRADER"]} repeatMs={REPLAY_MS} /></h1>
         <p className="welcome-text">Find the cheapest pint, catch the deal, beat your mates on the market.</p>
         <CityChip light />
         <p className="welcome-city-note">Picked on your phone. Your location is never sent.</p>

@@ -34,3 +34,56 @@ test("Welcome: PINT / TRADER lands the same way", async ({ page }) => {
   await expect(flap).toHaveAttribute("data-settled", "true", { timeout: 4000 });
   await expect(tiles(page)).toHaveText(["P", "I", "N", "T", "T", "R", "A", "D", "E", "R"]);
 });
+
+// 9 Dec feedback: the name and the pint replay every 20 s while on screen (paused in a background tab, none with reduced motion)
+test("Home: the name flips again 20 s later", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto("#/home");
+  const flap = page.getByTestId("flap-text").first();
+  await page.clock.runFor(4000);
+  await expect(flap).toHaveAttribute("data-settled", "true");
+  await page.clock.runFor(16_500);                                   // 20 s after it appeared
+  await expect(flap).toHaveAttribute("data-settled", "false");
+  await page.clock.runFor(4000);
+  await expect(flap).toHaveAttribute("data-settled", "true");
+});
+
+test("reduced motion: no replay either", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("#/home");
+  const flap = page.getByTestId("flap-text").first();
+  await page.clock.runFor(21_000);
+  await expect(flap).toHaveAttribute("data-settled", "true");
+  await expect(page.locator(".k-flapping")).toHaveCount(0);
+});
+
+// Pulling past the top or bottom shows the same colour run: the page behind is the gradient's top colour
+test("overscroll: html is the gradient's top colour (lager in light mode, stout in dark mode)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("#/home");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(42, 23, 6)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(14, 8, 6)");
+  await page.goto("#/market");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(10, 9, 7)");
+});
+
+// "Lights dim": going to the Market is a view transition (a real crossfade), and the board shows at once
+test("Market: the tab crossfades into the board, which shows straight away", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!d.startViewTransition) return;
+    const real = d.startViewTransition.bind(d);
+    (window as unknown as { vtCount: number }).vtCount = 0;
+    d.startViewTransition = (cb) => { (window as unknown as { vtCount: number }).vtCount++; return real(cb); };
+  });
+  await page.goto("#/home");
+  const supported = await page.evaluate(() => "startViewTransition" in document);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Market" }).tap();
+  await expect(page.locator("html")).toHaveAttribute("data-look", "board");
+  await expect(page.getByTestId("flap-text").first()).toBeVisible();   // the board's MARKET name, never a blank screen
+  if (supported) expect(await page.evaluate(() => (window as unknown as { vtCount: number }).vtCount)).toBe(1);
+});

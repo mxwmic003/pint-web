@@ -1,5 +1,6 @@
 import { PasswordInput } from "./PasswordInput";
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { sendPasswordReset, supabase } from "../lib/supabase";
 import { friendlyAuthError } from "../lib/auth";
 import { report } from "../lib/monitoring";
@@ -22,6 +23,7 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
   const [checkEmail, setCheckEmail] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [resetSent, setResetSent] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const emailOK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const passwordOK = password.length >= 6;
@@ -53,9 +55,11 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
         });
         if (error) throw error;
         if (!data.session) setCheckEmail(true);
+        else navigate("/home", { replace: true });   // signed up and in: land on Home (9 Dec, as the app)
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: captcha });
         if (error) throw error;
+        navigate("/home", { replace: true });   // signed in: land on Home, not Me (9 Dec, as the app)
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
