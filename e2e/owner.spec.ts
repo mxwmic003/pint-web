@@ -41,17 +41,17 @@ test("prices: limits, then save", async ({ page }) => {
   await expect(guinness).toHaveValue(/^\d+(\.\d+)?$/); // loaded (reading it too early gave "")
   const before = await guinness.inputValue();
   await guinness.fill("25");
-  await page.getByRole("button", { name: "Save prices" }).click();
+  await page.getByRole("button", { name: "Save prices" }).tap();   // a tap: WebKit's phone mode sometimes drops a mouse click
   await expect(page.getByRole("status")).toHaveText("Guinness: prices are between £1.00 and £20.00.");
   const changed = (Number(before) + 0.1).toFixed(2);
   await guinness.fill(changed);
-  await page.getByRole("button", { name: "Save prices" }).click();
+  await page.getByRole("button", { name: "Save prices" }).tap();   // a tap: WebKit's phone mode sometimes drops a mouse click
   await expect(page.getByRole("status")).toHaveText("Saved ✓");
   await page.reload();
   await expect(page.getByLabel("Guinness price")).toHaveValue(changed);
   // put it back
   await page.getByLabel("Guinness price").fill(before);
-  await page.getByRole("button", { name: "Save prices" }).click();
+  await page.getByRole("button", { name: "Save prices" }).tap();   // a tap: WebKit's phone mode sometimes drops a mouse click
   await expect(page.getByRole("status")).toHaveText("Saved ✓");
 });
 
