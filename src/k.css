@@ -42,11 +42,13 @@
 :root[data-theme="dark"] { --k-glass-bg: linear-gradient(180deg, #140B03 0%, #4A2805 50%, #8A4A08 100%); }
 
 /* ---- the two looks: the base tokens, mapped ---- */
-html[data-look="glass"], html[data-look="board"] {
+html:root[data-look="glass"], html:root[data-look="board"] {
   --sans: var(--k-font); --serif: var(--k-font); --mono: var(--k-mono);
   --tabbar-height: 66px;
 }
-html[data-look="glass"] {
+/* :root + the attribute beats the old dark-mode rules (:root:not([data-theme="light"])), which used to win for a few
+   colours in dark mode (the PRACTICE tag purple, the "All" chip green) */
+html:root[data-look="glass"] {
   color-scheme: dark;
   --background: transparent; --card: var(--k-glass-card); --line: var(--k-glass-card-line);
   --text: var(--k-on-glass); --muted: var(--k-on-glass-2); --accent: var(--k-on-glass-2);
@@ -55,7 +57,7 @@ html[data-look="glass"] {
   --hero-accent: var(--k-on-glass-2); --hero-good: var(--k-up);
   --button: #FFFFFF; --button-text: var(--k-btn-glass-text); --seg-on: rgba(255, 255, 255, .28);
 }
-html[data-look="board"] {
+html:root[data-look="board"] {
   color-scheme: dark;
   --background: var(--k-board-bg); --card: var(--k-board-row); --line: var(--k-board-line);
   --text: var(--k-on-board); --muted: var(--k-on-board-muted); --accent: var(--k-amber);
@@ -301,3 +303,5 @@ html[data-look="glass"] :is(.up, .down, .hero-good, .hero-bad, .bad):not(.pill, 
   background: var(--k-move-pill); border-radius: 6px; padding: 0 .3em; }
 html[data-look] .pill.up { background: var(--k-up); color: #0A0907; } html[data-look] .pill.down { background: var(--k-down); color: #0A0907; }
 .k-ticker-item .up { color: var(--k-up); } .k-ticker-item .down { color: var(--k-down); }
+/* the gain/loss beside a big number: ".hero-number small" (muted) used to win over the gain colour */
+html[data-look] .hero-number .hero-good { color: var(--k-up); } html[data-look] .hero-number .hero-bad { color: var(--k-down); }
