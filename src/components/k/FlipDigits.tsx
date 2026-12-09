@@ -13,7 +13,7 @@ export function FlipDigits({ value }: { value: string }) {
     <span className="k-digits">
       {[...value].map((ch, i) => {
         const changed = prev !== value && pad[i + offset] !== ch;
-        return <span key={changed ? `${i}-${turn.current}` : i} className={changed ? "k-digit k-changed" : "k-digit"}>{ch}</span>;
+        return <span key={changed ? `${i}-${turn.current}` : i} className={changed ? "k-digit k-changed" : "k-digit"}>{ch === " " ? "\u00A0" : ch}</span>;   // a space alone in an inline-block would collapse ("6.64PC")
       })}
     </span>
   );
