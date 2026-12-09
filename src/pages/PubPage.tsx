@@ -7,12 +7,13 @@ import { useAuth } from "../lib/auth";
 import { money, servingLabel, useCity, type City } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
-  fetchMyAnswers, fetchMyPubIds, fetchPub, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
+  fetchMyAnswers, fetchMyPubIds, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
   reportPrice, reportPub, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
 } from "../lib/pubs";
 import { featureIcon } from "../lib/filters";
 import { useFeatureList } from "../lib/pubHooks";
-import { serverMessage } from "../lib/sim";
+import { fetchSimMarket, serverMessage } from "../lib/sim";
+import { marketPrice, usePcRate } from "../lib/barPrice";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { LIVE_SQL } from "../config";
 import { PubRatings } from "../components/PubRatings";
@@ -27,7 +28,8 @@ import { Chip } from "../components/FilterSheet";
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
 
-// A pub's page (the app's PubDetailView), minus buying: pubs on Pint Trader say "buy in the iPhone app"
+// A pub's page (the app's PubDetailView), minus buying: pubs on Pint Trader say "buy in the iPhone app".
+// Laid out as KPub (design/k-reference-2, 9 Dec): header with I'm here, chips, Wallet card, Prices at the bar, Seen a price here?
 export function PubPage() {
   const id = Number(useParams().id);
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
@@ -37,6 +39,7 @@ export function PubPage() {
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
+  const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
 
   if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
@@ -48,20 +51,23 @@ export function PubPage() {
   const directions = isIOS ? `https://maps.apple.com/?daddr=${p.latitude},${p.longitude}`
     : `https://www.openstreetmap.org/directions?route=%3B${p.latitude}%2C${p.longitude}`;
 
-  return (
-    <div className="stack">
-      <NudgeTaste pub={p} />
-      <PageHeader title={p.name} back="/explore" backLabel="Explore" />
-      <PintsHere pubId={p.id} />
-      <section className="card row-between">
-        <span className="muted small">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}</span>
-        <a className="strong small" href={directions} target="_blank" rel="noreferrer">Directions</a>
-      </section>
-      {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
+  const allDrinks = pint ? [pint, ...p.drinks.filter((d) => d.id !== pint.id)] : p.drinks;
+  const bounty = LIVE_SQL.rewardsPhotos && !p.on_pint_trader && isBounty(p);
 
-      {/* Rating comes first on the pub page (the ratings redesign, 2 Dec) */}
-      <PubRatings pub={p} openRating={params.get("rate") === "1"} />
-      <CheckInHere pubId={p.id} />
+  return (
+    <div className="stack k-pub">
+      <NudgeTaste pub={p} />
+      {/* KPub (k-reference-2): the name with "I'm here" on the right, where/open, the score, then what's on as chips */}
+      <PageHeader title={p.name} back="/explore" backLabel="Explore"
+        action={session ? <button type="button" className="k-here-button" onClick={() => setHere((n) => n + 1)}>I'm here</button> : undefined} />
+      <div className="k-pub-facts">
+        <p className="k-pub-where">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}
+          {" · "}<a className="strong" href={directions} target="_blank" rel="noreferrer">Directions</a></p>
+        <PubScoreLine pubId={p.id} />
+      </div>
+      <PubChips pub={p} />
+      <PintsHere pubId={p.id} />
+      {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
 
       {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
       {p.on_pint_trader
@@ -76,36 +82,110 @@ export function PubPage() {
         </Card>
       )}
 
-      {pint ? (
-        <>
-          <Card title={`Featured ${servingLabel(city)}`}><DrinkLine drink={pint} city={city} /></Card>
-          <Card title="Full menu">
-            <ul className="rows">{p.drinks.map((d) => <li key={d.id}><DrinkLine drink={d} city={city} /></li>)}</ul>
-          </Card>
-        </>
-      ) : (
+      {pint ? <PricesAtTheBar drinks={allDrinks} featuredId={pint.id} city={city} /> : (
         <section className="card empty">
           <h2>No prices yet</h2>
           <p className="muted">Been to {p.name}? Be the first to add a price.</p>
         </section>
       )}
 
-      {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && isBounty(p) && (
+      {bounty && (
         <p className="notice bounty-banner" data-testid="bounty">🎯 <strong>Bounty:</strong> no price checked here for 30 days. Report a price or photograph the menu for double Price Scout points.</p>
       )}
       {session && LIVE_SQL.rewards && !p.on_pint_trader && <StillThePrice pub={p} city={city} onChanged={(name) => setReporting(name)} />}
 
+      {/* "Seen a price here?": report it, or photograph the menu or a receipt */}
       {session ? (
-        reporting != null ? <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />
-          : <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>
+        <section className="card k-seen" aria-label="Seen a price here?">
+          <div className="row-between"><h2>Seen a price here?</h2>{bounty && <span className="k-bounty-badge">BOUNTY ×2</span>}</div>
+          {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
+          {reporting == null && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
+        </section>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
+      {session && reporting != null && <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />}
 
-      {session && LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
+      {/* Ratings: the score is in the header; "Rate" from Home or a map pin (?rate=1) still opens the drink list here */}
+      <PubRatings pub={p} openRating={params.get("rate") === "1"} hereSignal={here} />
+      <CheckInHere pubId={p.id} />
 
       {LIVE_SQL.matchDay && <Showing pubId={p.id} city={city} />}
       <WhatsHere pub={p} />
       {session && <ReportPubProblem pubId={p.id} />}
     </div>
+  );
+}
+
+/** The score line under the name (KPub): "7.8 / 10 · 214 ratings · 120 verified", or how many ratings it still needs */
+function PubScoreLine({ pubId }: { pubId: number }) {
+  const scores = useQuery({ queryKey: ["pub_scores", pubId], queryFn: () => fetchPubScores(pubId) });
+  const s = scores.data;
+  if (!s) return null;
+  if (s.pub?.score == null) return <p className="k-pub-score">No score yet</p>;
+  return (
+    <p className="k-pub-score" data-testid="pub-score"><b className="mono">{s.pub.score.toFixed(1)} / 10</b> · {s.pub.raters} ratings · {s.pub.verified} verified</p>
+  );
+}
+
+/** What's on, as chips under the name (KPub): a game showing now, then what the pub has (confirmed first, up to 4).
+ *  The full list, with unconfirmed ones dashed, stays in "What's here" further down. */
+function PubChips({ pub }: { pub: Pub }) {
+  const { data: list = [] } = useFeatureList();
+  const states = useQuery({ queryKey: ["features-one", pub.id], queryFn: () => fetchFeatureStates([pub.id]) });
+  const games = useScreenings().get(pub.id) ?? [];
+  const on = LIVE_SQL.matchDay ? games.find((g) => isOn(g)) : undefined;
+  const mineState = states.data?.[pub.id] ?? {};
+  const has = list.filter((f) => mineState[f.key]?.value === true && isConfirmed(mineState[f.key])).sort((a, b) => a.sort - b.sort).slice(0, on ? 3 : 4);
+  if (!on && has.length === 0) return null;
+  return (
+    <ul className="k-pub-chips" aria-label="At this pub">
+      {on && <li>{sportIcon(on.sport)} Showing now</li>}
+      {has.map((f) => <li key={f.key}>{featureIcon(f.key)} {f.label}</li>)}
+    </ul>
+  );
+}
+
+/** "Prices at the bar" (KPub): every drink with its price, where it stands (Reliable, Likely, Unconfirmed, or "Needs a
+ *  check" when it's old) and when it was checked; on the right the practice market price and today's move when the drink
+ *  trades there. Tapping a drink that trades opens it on the Market. The featured pint comes first. */
+function PricesAtTheBar({ drinks, featuredId, city }: { drinks: DrinkRow[]; featuredId: number; city: City }) {
+  const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 30_000 });
+  const rate = usePcRate(city);
+  const byName = new Map((market.data ?? []).map((m) => [m.drink_name.toLowerCase(), m]));
+  const anyTrades = drinks.some((d) => byName.has(d.name.toLowerCase()));
+  return (
+    <section className="card k-bar-prices" aria-label="Prices at the bar">
+      <div className="row-between"><h2 className="k-label">Prices at the bar</h2>{anyTrades && <span className="k-hint">tap a drink</span>}</div>
+      <ul className="k-bar-rows">
+        {drinks.map((d) => {
+          const m = byName.get(d.name.toLowerCase());
+          const level = confidenceLevel(d);
+          const stale = isStale(d);
+          const change = m && m.open_price ? ((m.price - m.open_price) / m.open_price) * 100 : 0;
+          const body = (
+            <>
+              <span className="k-bar-name">{d.name}{d.id === featuredId && <span className="k-featured"> · Featured</span>}</span>
+              <span className="k-bar-price">{money(livePrice(d), city)}{isDeal(d) && <s className="muted tiny mono"> {money(d.price, city)}</s>}</span>
+              <span className={`k-bar-trust ${stale ? "bad" : ""}`}>
+                {d.available === false && <span className="bad strong">✕ Out of stock · </span>}
+                {stale ? "Needs a check" : <span className={`confidence ${level.toLowerCase()}`}>{level}</span>}
+                {d.price_checked_at && <> · <Ago iso={d.price_checked_at} /></>}
+                <span className="visually-hidden"> {trustLine(d)}</span>
+              </span>
+              <span className="k-bar-market">{m && <>
+                <span className="k-bar-pc">MARKET {marketPrice(m.price, rate, city)}</span>
+                <span className={`k-move ${change >= 0 ? "up" : "down"}`}>{change >= 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%</span>
+              </>}</span>
+            </>
+          );
+          return (
+            <li key={d.id}>
+              {m ? <Link className="k-bar-row" to={`/market/drink/${encodeURIComponent(m.drink_name)}`}>{body}</Link>
+                 : <div className="k-bar-row">{body}</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -140,28 +220,6 @@ function ReportPubProblem({ pubId }: { pubId: number }) {
         </div>
       )}
     </section>
-  );
-}
-
-/** One drink: name, type, where the price came from and when, the price (deal crossed out), Reliable/Likely/Unconfirmed */
-function DrinkLine({ drink, city }: { drink: DrinkRow; city: City }) {
-  const level = confidenceLevel(drink);
-  return (
-    <div className="row">
-      <span className="grow">
-        <span className="row-title block">{drink.name}</span>
-        <span className="muted small block">{drink.type}</span>
-        {drink.available === false && <span className="error small strong block">✕ Out of stock</span>}
-        <span className={`tiny block ${isStale(drink) ? "stale" : "muted"}`}>
-          {isStale(drink) ? "⏰ " : ""}{trustLine(drink)}{drink.price_checked_at && <> · <Ago iso={drink.price_checked_at} /></>}
-        </span>
-      </span>
-      <span className="row-right">
-        <span className="number">{money(livePrice(drink), city)}</span>
-        {isDeal(drink) && <s className="muted tiny mono">{money(drink.price, city)}</s>}
-        <span className={`confidence ${level.toLowerCase()}`}>{level}</span>
-      </span>
-    </div>
   );
 }
 
@@ -353,14 +411,15 @@ function MenuPhoto({ pubId }: { pubId: number }) {
   }
 
   return (
-    <Card title="📷 Photograph the menu or a receipt" subtitle="15 Price Scout points a photo once one of its prices is confirmed. Up to 5 photos a day earn points.">
+    <div className="stack-s" role="group" aria-label="Photograph the menu or a receipt">
+      <p className="muted small">📷 Photograph the menu or a receipt: 15 Price Scout points a photo once one of its prices is confirmed. Up to 5 photos a day earn points.</p>
       <div className="segmented" role="group" aria-label="Photo of" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <button type="button" className={kind === "menu" ? "on" : ""} aria-pressed={kind === "menu"} onClick={() => setKind("menu")}>Menu</button>
         <button type="button" className={kind === "receipt" ? "on" : ""} aria-pressed={kind === "receipt"} onClick={() => setKind("receipt")}>Receipt</button>
       </div>
       {busy ? <p className="muted">Reading the photo…</p> : (
         <div className="button-row start">
-          <label className="button">
+          <label className="button secondary-button">
             📷 Take a photo
             <input type="file" accept="image/*" capture="environment" className="visually-hidden" aria-label={`Photo of the ${kind}`}
               onChange={(e) => { picked(e.target.files?.[0]); e.target.value = ""; }} />
@@ -377,7 +436,7 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         <ul className="rows">{drinks.map((d) => <li key={d.name} className="row-between small"><span>{d.name}</span><span className="mono">{money(d.price, city)}</span></li>)}</ul>
       )}
       <p className="muted tiny">A real menu or receipt at this pub (receipts from the last 14 days, with the date showing), not a screen. Only the prices are kept, never the photo.</p>
-    </Card>
+    </div>
   );
 }
 

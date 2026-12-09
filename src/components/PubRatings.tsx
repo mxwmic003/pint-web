@@ -28,7 +28,8 @@ function whereAmI(): Promise<{ lat: number; lng: number }> {
 }
 
 /** openRating: "Rate" from Home, Rate where you've been or a map pin opens the drink list straight away (2 Dec) */
-export function PubRatings({ pub, openRating = false }: { pub: Pub; openRating?: boolean }) {
+/** hereSignal: the pub header's "I'm here" button (KPub) counts up; each new value runs the same check as the button here */
+export function PubRatings({ pub, openRating = false, hereSignal = 0 }: { pub: Pub; openRating?: boolean; hereSignal?: number }) {
   const { session } = useAuth();
   const qc = useQueryClient();
   const scores = useQuery({ queryKey: ["pub_scores", pub.id], queryFn: () => fetchPubScores(pub.id) });
@@ -62,12 +63,18 @@ export function PubRatings({ pub, openRating = false }: { pub: Pub; openRating?:
       setMessage(e instanceof Error && !("code" in e) ? e.message : serverMessage(e));
     } finally { setChecking(false); }
   }
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!hereSignal) return;
+    box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    imHere();
+  }, [hereSignal]); // eslint-disable-line react-hooks/exhaustive-deps
   const hereButton = <button className="secondary" onClick={imHere} disabled={checking}>{checking ? "Checking…" : "📍 I'm here"}</button>;
   const refresh = () => { qc.invalidateQueries({ queryKey: ["ratings_status", pub.id] }); qc.invalidateQueries({ queryKey: ["pub_scores", pub.id] }); qc.invalidateQueries({ queryKey: ["my_recent_visits"] }); };
   const done = () => { setForm(null); refresh(); };
 
   return (
-    <Card title="Ratings" subtitle="From people who've been here">
+    <Card title="Ratings" subtitle="From people who've been here" boxRef={box} label="Ratings">
       {s?.pub?.score != null ? (
         <div className="row-between">
           <span><span className="big-score">{one(s.pub.score)}</span><span className="muted small"> / 10</span></span>

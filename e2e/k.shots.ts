@@ -6,7 +6,7 @@ import { signIn } from "./helpers";
 const MAIN = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
 // K_EXTRA=1 also shoots other screens (light, motion only) to check the reskin didn't break them
 const EXTRA = [["me", "#/account"], ["explore", "#/explore"], ["portfolio", "#/market/portfolio"], ["plan", "#/crawl/plan"],
-               ["pub", "#/prices/pub/1"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"]] as const;
+               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"]] as const;
 const SCREENS: readonly (readonly [string, string])[] = process.env.K_EXTRA ? EXTRA : MAIN;
 const only = process.env.K_ONLY?.split(",");
 

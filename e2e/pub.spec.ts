@@ -16,10 +16,15 @@ test("a visitor sees the menu, deals, trust badges and What's here", async ({ pa
   await expect(page.getByText(/On Pint Trader\./)).toBeVisible();
   await expect(page.getByText("🏷️ Happy hour: 20% off")).toBeVisible();
   await expect(page.getByText("Every day · 00:00–23:59")).toBeVisible();
-  const menu = page.locator("section", { has: page.getByRole("heading", { name: "Full menu" }) });
+  const menu = page.getByRole("region", { name: "Prices at the bar" });   // KPub (9 Dec): one list, the featured pint first
   await expect(menu.locator("li")).toHaveCount(5);
   await expect(menu).toContainText("Lucky Saint");
   await expect(menu.getByText("Unconfirmed").first()).toBeVisible();   // sample prices score low, like the app
+  // KPub: a drink that trades on the practice market shows its market price and today's move, and opens it there
+  const guinness = menu.getByRole("link", { name: /Guinness/ });
+  await expect(guinness).toContainText(/MARKET \d+\.\d\d PC/);
+  await expect(guinness.locator(".k-move")).toHaveText(/^[▲▼] \d+\.\d%$/);
+  await expect(page.getByRole("button", { name: "I'm here" })).toHaveCount(0);   // signed out: no I'm here
   const here = page.locator("section", { has: page.getByRole("heading", { name: "What's here" }) });
   await expect(here).toContainText("Beer garden");
   await expect(here).toContainText("Dog-friendly");
@@ -30,6 +35,8 @@ test("a visitor sees the menu, deals, trust badges and What's here", async ({ pa
 test("A reports a price and answers a quick question", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A");
   await openPub(page, "The Copper Kettle (test)");
+  await expect(page.getByRole("button", { name: "I'm here", exact: true })).toBeVisible();   // KPub: next to the name
+  await expect(page.getByRole("region", { name: "Seen a price here?" })).toBeVisible();
   await page.getByRole("button", { name: /Report a price/ }).click();
   const form = page.getByRole("region", { name: "Report a price" });
   await form.getByLabel("Drink").fill("Guinness");

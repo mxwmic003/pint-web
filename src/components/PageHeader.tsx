@@ -13,11 +13,11 @@ export function PageHeader({ title, back, backLabel = "Back", action, display }:
 }
 
 /** A titled card like the app's */
-export function Card({ title, subtitle, children, className = "" }: {
-  title?: string; subtitle?: string; children: React.ReactNode; className?: string;
+export function Card({ title, subtitle, children, className = "", boxRef, label }: {
+  title?: string; subtitle?: string; children: React.ReactNode; className?: string; boxRef?: React.Ref<HTMLElement>; label?: string;
 }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card ${className}`} ref={boxRef} aria-label={label}>
       {title && <h2>{title}</h2>}
       {subtitle && <p className="muted small">{subtitle}</p>}
       {children}

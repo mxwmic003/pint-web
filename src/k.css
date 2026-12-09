@@ -414,3 +414,48 @@ html[data-look] .map-page .map { z-index: 0; }
 html[data-look] .map-page :is(.explore-bar, .map-controls) { z-index: 3; }
 html[data-look] .map-page .map-controls :is(.secondary, .fchip) { background: rgba(26, 15, 5, .94); color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, .45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- KPub (design/k-reference-2, 9 Dec): the pub page ---------- */
+html[data-look] .k-here-button { min-height: 44px; padding: 0 16px; border-radius: 14px; border: 0; background: #FFFFFF; color: var(--k-btn-glass-text);
+  font: 800 15px var(--k-font); flex: none; cursor: pointer; }
+.k-pub-facts { display: grid; gap: 2px; margin-top: -6px; }
+.k-pub-facts p { margin: 0; font-size: 14px; }
+html[data-look="glass"] .k-pub-where { color: var(--k-on-glass-2); }
+.k-pub-score b { font-family: var(--k-mono); }
+.k-pub-chips { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+html[data-look] .k-pub-chips li { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; border-radius: 999px;
+  background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line); font: 700 13px var(--k-font); color: var(--k-on-glass); }
+/* "In your Wallet · You have 1 pint here" with a white Use at the bar button */
+html[data-look] a.k-wallet-here { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px;
+  border-radius: 24px; background: var(--k-glass-card); border: 1px solid var(--k-glass-hero-line); color: var(--k-on-glass); text-decoration: none;
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.k-wh-text { display: grid; gap: 0; min-width: 0; }
+.k-wh-label { font-size: 13px; color: var(--k-on-glass-2); }
+.k-wh-main { font-size: 18px; font-weight: 800; }
+html[data-look] .k-wh-button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 14px; background: #FFFFFF;
+  color: var(--k-btn-glass-text); font: 800 15px var(--k-font); white-space: nowrap; flex: none; }
+/* Prices at the bar */
+html[data-look] .k-bar-prices { border-radius: 22px; padding: 14px 16px; }
+html[data-look] .k-bar-prices h2.k-label { margin: 0; font: 700 11px var(--k-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--k-on-glass-2); }
+.k-hint { font-size: 12px; color: var(--k-on-glass-2); }
+.k-bar-rows { list-style: none; margin: 6px 0 0; padding: 0; }
+html[data-look] .k-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 0;
+  border-top: 1px solid var(--k-glass-card-line); color: var(--k-on-glass); text-decoration: none; min-height: 44px; }
+.k-bar-name { font-size: 16px; font-weight: 700; min-width: 0; }
+.k-featured { font-size: 12px; font-weight: 600; color: var(--k-on-glass-2); }
+.k-bar-price { font: 700 20px var(--k-mono); text-align: right; white-space: nowrap; }
+html[data-look] .k-bar-trust { font-size: 12px; color: var(--k-on-glass-2); }
+html[data-look] .k-bar-trust.bad { color: var(--k-bad); }
+html[data-look] .k-bar-trust .confidence { all: unset; }
+.k-bar-market { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.k-bar-pc { font: 700 11px var(--k-mono); color: var(--k-on-glass-2); white-space: nowrap; }
+html[data-look] .k-move { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: #0E0C09;
+  font: 700 12px var(--k-mono); white-space: nowrap; }
+html[data-look] .k-move.up { color: var(--k-up); } html[data-look] .k-move.down { color: var(--k-down); }
+/* Seen a price here? */
+html[data-look] .k-seen { border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+html[data-look] .k-seen h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.k-bounty-badge { font: 700 11px var(--k-mono); padding: 5px 9px; border-radius: 999px; background: var(--k-amber); color: #1A0F05; white-space: nowrap; }
+html[data-look] .k-seen .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html[data-look] .k-seen .button-row .button { min-height: 44px; border-radius: 12px; font: 700 14px var(--k-font); display: flex; align-items: center; justify-content: center; }
+.k-bar-price s { margin-left: 6px; font-size: 12px; }

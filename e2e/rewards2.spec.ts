@@ -23,7 +23,7 @@ test("a menu photo: shrunk to a JPEG, sent to read-menu with the pub, and the po
     await route.fulfill({ json: { drinks: [{ name: "Guinness", price: 6.2 }, { name: "Camden Hells", price: 6.5 }], saved: { saved: 2, points: 15, status: "pending", reason: null } } });
   });
   await openPub(page, "Night Owl", "The Night Owl (test)");
-  const card = page.locator("section", { has: page.getByRole("heading", { name: "📷 Photograph the menu or a receipt" }) });
+  const card = page.getByRole("region", { name: "Seen a price here?" });   // KPub (9 Dec): the photo buttons live here
   await card.getByLabel("Photo of the menu", { exact: true }).setInputFiles({ name: "menu.png", mimeType: "image/png", buffer: PHOTO });
   await expect(card.getByTestId("photo-result")).toHaveText("2 prices saved. +15 points, pending until one of them is confirmed.");
   await expect(card).toContainText("Camden Hells");
