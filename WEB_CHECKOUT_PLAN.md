@@ -159,5 +159,5 @@ These are outside this plan:
 - pub owners' payments (Stripe sign-up for pubs);
 - "I'd buy here";
 - menu and receipt scanning;
-- spending Price Scout credit. This plan covers it if that credit is the same Pint Trader credit that "Use Pint
-  Trader credit" spends. Chat 2 is to confirm.
+Spending Price Scout credit is **covered by this plan**, not a gap. Chat 2 confirmed that reward credit is in the
+same balance "Use Pint Trader credit" spends, and earned credit is spent first.
