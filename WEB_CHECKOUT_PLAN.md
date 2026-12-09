@@ -1,6 +1,7 @@
 # Web real-money checkout: plan (9 Dec)
 
-**Status: PLAN ONLY. Nothing here is built until Michael has read it and said go.**
+**Status: APPROVED 9 Dec (decisions in section 9). Built after the 9 Dec feedback fixes and the k-reference-2 screens,
+at High effort.**
 
 This closes the PARITY GAP: the web can't buy a real pint today. The goal is that buying a pint on the web feels like
 the app's **Buy at a pub**: same screens, same wording, same prices, same rules, same Wallet ticket at the end. It goes
@@ -140,16 +141,18 @@ The server decides.
 
 So about **3 working days** end to end, plus however long the Stripe test setup and the lawyer take.
 
-## 9. Decisions for Michael
+## 9. Decisions (Michael, 9 Dec)
 
-1. **Go ahead with this plan?** (Nothing is built until you say so.)
-2. **Server switch check** (section 4, item 2): refuse live card payments while `real_money_live` is off. Recommended:
-   yes.
-3. **Age question before buying** (section 7): add "Are you 18 or over?" on both app and web? Recommended: yes, once
-   per account.
-4. **Pub-page Buy in the app while the switch is off:** today the app's pub screen can still buy in Stripe test mode.
-   Keep that (useful for testing), or hide it until launch like the Market button? Whatever you choose, the web does
-   the same.
+1. **Approved.** Build after the feedback fixes and the k-reference-2 screens, at High.
+2. **Yes:** the server refuses live card payments while `real_money_live` is off (test-mode payments still work).
+3. **Yes: "Are you 18 or over?"** once per account before the first purchase, on app and web, with "The pub may ask for
+   ID at the bar (Challenge 25)." The lawyer gets the question "is a self-declared 18+ check enough for online alcohol
+   vouchers?" (ROADMAP.md).
+4. **The app's Buy at a pub is hidden on LIVE while the switch is off, and still shown on TEST.** The web does the
+   same.
+
+The remaining gaps are in pint-scraper's PARITY.md, in build order, all due before launch. Cape Town real money needs
+multi-currency first (PRE_LAUNCH.md section 4).
 
 ## Still not on the web after this (other PARITY GAPs, separate plans)
 
