@@ -330,3 +330,10 @@ html[data-look] .notice.bad { border-color: var(--k-bad); }
 html[data-look] :is(.danger-button, .badge) { background: var(--k-bad); color: #1A0F05; }
 html[data-look] :is(.good, .here-now) { color: var(--k-good); }
 html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color: #0A0907; }
+
+/* While typing on a phone, the floating tab bar and the Ask bubble step aside, so they never ride up with the keyboard
+   and cover the form (9 Dec, as the app). Text fields only: switches, checkboxes and buttons don't open a keyboard. */
+@media (pointer: coarse) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select):focus)
+    :is(.tabbar, .ask-bubble, .explore-pill) { display: none; }
+}
