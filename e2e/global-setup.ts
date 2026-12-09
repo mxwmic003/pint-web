@@ -19,7 +19,7 @@ function sleep(ms: number) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4
  *  slept for an hour mid-run leaves an old lock whose run is still going (9 Dec, agreed with the app's runner) */
 function lockIsStale(): boolean {
   if (Date.now() - statSync(LOCK).mtimeMs <= STALE_MS) return false;
-  const pid = Number(/pid (\d+)/.exec(readFileSync(LOCK, "utf8"))?.[1]);
+  const pid = Number(/pid[ =](\d+)/.exec(readFileSync(LOCK, "utf8"))?.[1]);
   if (!pid) return true;
   try { process.kill(pid, 0); return false; } catch { return true; }   // signal 0 only checks the process exists
 }
