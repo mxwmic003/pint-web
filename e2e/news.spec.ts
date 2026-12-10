@@ -20,7 +20,10 @@ test("A cheers, B sees the cheer; A takes it back", async ({ browser }) => {
   const storyA = await openStory(a.page);
   const cheerA = storyA.getByRole("button", { name: /👏/ });
   await expect(cheerA).toHaveText("👏 0");
+  // the count moves on A's screen at once; wait until the server has saved it before B looks (10 Dec race)
+  const saved = a.page.waitForResponse((r) => r.url().includes("/rpc/set_news_cheer") && r.ok());
   await cheerA.click();
+  await saved;
   await expect(cheerA).toHaveText("👏 1");
   await expect(cheerA).toHaveAttribute("aria-pressed", "true");
 

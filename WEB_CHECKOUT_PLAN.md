@@ -1,7 +1,11 @@
 # Web real-money checkout: plan (9 Dec)
 
-**Status: APPROVED 9 Dec (decisions in section 9). Built after the 9 Dec feedback fixes and the k-reference-2 screens,
-at High effort.**
+**Status: BUILT 10 Dec (web, section 5), behind `real_money_live`; open on TEST only. Tested with stand-ins for
+Stripe and the two money functions (e2e/checkout.spec.ts). Still to do: real Stripe test-card runs once TEST has its
+Stripe test keys, confirm-purchase and stripe-webhook deployed, and a test payments account for pub 165 (Michael's
+steps), then checkout-stripe.spec.ts. Approved 9 Dec (decisions in section 9).**
+
+Known PARITY GAP left: the web's Buy at a pub drink page has no price chart (the app's DrinkMarketView has one).
 
 This closes the PARITY GAP: the web can't buy a real pint today. The goal is that buying a pint on the web feels like
 the app's **Buy at a pub**: same screens, same wording, same prices, same rules, same Wallet ticket at the end. It goes
