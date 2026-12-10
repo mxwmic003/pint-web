@@ -1,4 +1,10 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchStamps } from "../lib/passport";
+import { fetchMyRewards } from "../lib/rewards";
+import { fetchMyMonth, londonMonthStart } from "../lib/reports";
+import { fetchMyCrawls } from "../lib/crawls";
+import { fetchIous, tally } from "../lib/rounds";
+import { money } from "../lib/city";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
@@ -39,36 +45,100 @@ export function AccountPage() {
   }
 
   const name = (session.user.user_metadata?.display_name as string | undefined) || "—";
+  return <MeSignedIn name={name} email={session.user.email ?? ""} />;
+}
+
+/** Me, signed in, laid out as KMe (design/k-reference-2, 9 Dec): your initials, name and (once it exists) your own
+ *  credibility band; three tiles (pubs, prices, points); then one card per place, each with a live one-line summary. */
+function MeSignedIn({ name, email }: { name: string; email: string }) {
+  const sum = useMeSummaries();
+  const shown = name !== "—" ? name : email.split("@")[0];
+  const initials = shown.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
   return (
-    <div className="stack">
-      <PageHeader title="Me" action={gear} />
+    <div className="stack k-me">
+      <header className="pagehead k-me-head">
+        <span className="k-avatar" aria-hidden="true">{initials}</span>
+        <span className="k-me-who">
+          <h1 className="visually-hidden">Me</h1>
+          <span className="k-me-name">{shown}</span>
+          {/* Only on your own Me page: your credibility band. Waits for the credibility score (RECOMMENDATIONS_PLAN 1b, on hold). */}
+          {sum.band && <span className="k-me-band" data-testid="me-band">{sum.band}</span>}
+        </span>
+        {gear}
+      </header>
+      <div className="k-me-tiles">
+        <Tile label="Pubs" value={sum.pubs} />
+        <Tile label="Prices" value={sum.prices} />
+        <Tile label="Points" value={sum.points} />
+      </div>
+      {LIVE_SQL.passport && (
+        <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail={sum.passport ?? "A stamp for every pub you've been to. Only you can see it."}
+          right={sum.passportCount} />
+      )}
+      {LIVE_SQL.reports && (
+        <MeCard to="/account/month" data-testid="account-month" title="📅 Your month" detail={sum.month ?? "Pubs explored, money saved and more. Only you can see it."} />
+      )}
+      {LIVE_SQL.crawls && (
+        <MeCard to="/account/crawls" data-testid="account-crawls" title="🍻 My crawls" detail={sum.crawls ?? "Plan an evening with friends: short walks, prices and deals at each stop."} />
+      )}
+      {LIVE_SQL.rewards && (
+        <MeCard to="/account/price-scout" title="🏅 Price Scout" detail={sum.scout ?? "Points for keeping prices right. They count once other visitors confirm them."} />
+      )}
+      {LIVE_SQL.rounds && (
+        <MeCard to="/friends/ious" data-testid="account-ious" title="🍺 Pint IOUs" detail={sum.ious ?? "Who owes whom a pint. Nothing owed right now."} />
+      )}
+      <FriendsCard />
+      <PreferencesRow />
+      <MeCard to="/account/settings" data-testid="account-home-screen" title="📲 Add to Home Screen" detail="Open Pint Trader like an app. The steps are in Settings." />
+      <MyPubsCard />
       <Card title="Signed in as">
         <dl className="pairs">
           <dt>Name</dt><dd>{name}</dd>
-          <dt>Email</dt><dd>{session.user.email}</dd>
+          <dt>Email</dt><dd>{email}</dd>
         </dl>
       </Card>
       <Card title="Leaderboard name">
         <LeaderboardNameControl />
       </Card>
-      <FriendsCard />
-      {LIVE_SQL.rewards && (
-        <MeCard to="/account/price-scout" title="🏅 Price Scout" detail="Points for keeping prices right. They count once other visitors confirm them." />
-      )}
-      {LIVE_SQL.reports && (
-        <MeCard to="/account/month" data-testid="account-month" title="📅 Your month" detail="Pubs explored, money saved and more. Only you can see it." />
-      )}
-      {LIVE_SQL.crawls && (
-        <MeCard to="/account/crawls" data-testid="account-crawls" title="🍻 Pub crawls" detail="Plan an evening with friends: short walks, prices and deals at each stop." />
-      )}
-      {LIVE_SQL.passport && (
-        <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail="A stamp for every pub you've been to. Only you can see it." />
-      )}
-      <PreferencesRow />
-      <MyPubsCard />
       <p className="muted small note">Buying pints stays in the iPhone app. Your Wallet tab shows what you hold, with each pint's QR code for the bar.</p>
     </div>
   );
+}
+
+function Tile({ label, value }: { label: string; value: string | null }) {
+  return <div className="k-tile-stat"><span className="k-ts-label">{label}</span><span className="k-ts-value">{value ?? "–"}</span></div>;
+}
+
+/** 1234 → "1.2k" (the tiles are small) */
+export const short = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
+
+/** The live one-line summaries on Me's cards (KMe), from what each page already loads. Missing data = the card's usual words. */
+function useMeSummaries() {
+  const { session } = useAuth();
+  const { city } = useCity();
+  const uid = session?.user.id;
+  const stamps = useQuery({ queryKey: ["my_passport", uid], queryFn: fetchStamps, enabled: !!uid && LIVE_SQL.passport });
+  const rewards = useQuery({ queryKey: ["my_rewards", uid], queryFn: fetchMyRewards, enabled: !!uid && LIVE_SQL.rewards });
+  const month = useQuery({ queryKey: ["my_month", uid, londonMonthStart(0)], queryFn: () => fetchMyMonth(londonMonthStart(0)), enabled: !!uid && LIVE_SQL.reports });
+  const crawls = useQuery({ queryKey: ["my_crawls", uid], queryFn: fetchMyCrawls, enabled: !!uid && LIVE_SQL.crawls });
+  const ious = useQuery({ queryKey: ["my_ious", uid], queryFn: fetchIous, enabled: !!uid && LIVE_SQL.rounds });
+
+  const st = stamps.data, r = rewards.data, m = month.data, c = crawls.data;
+  const areas = st ? new Set(st.map((x) => x.area).filter(Boolean)).size : 0;
+  const iouLine = tally(ious.data ?? []).slice(0, 2).map((t) => (t.net < 0 ? `You owe ${t.friend} ${-t.net}` : `${t.friend} owes you ${t.net}`)).join(" · ");
+  const next = c?.filter((x) => new Date(x.starts_at).getTime() > Date.now()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  return {
+    band: null as string | null,
+    pubs: st ? String(st.length) : null,
+    prices: r ? short(r.verified + r.pending) : null,
+    points: r ? short(r.points) : null,
+    passport: st ? `${st.length} ${st.length === 1 ? "stamp" : "stamps"} · ${areas} ${areas === 1 ? "area" : "areas"}` : null,
+    passportCount: st ? String(st.length) : undefined,
+    month: m ? `${m.pubs_explored} ${m.pubs_explored === 1 ? "pub" : "pubs"} · ${m.pints_redeemed} ${m.pints_redeemed === 1 ? "pint" : "pints"} · ${money(m.money_saved, city)} saved` : null,
+    crawls: c ? (c.length ? `${c.length} saved${next ? ` · ${next.title}` : ""}` : null) : null,
+    scout: r ? `${r.level_name} · ${short(r.points)} points` : null,
+    ious: iouLine || null,
+  };
 }
 
 /** Settings, behind the gear on Me (the app's SettingsView): the same for everyone, plus Sign out and Delete my account */
@@ -134,13 +204,13 @@ function FriendsCard() {
 
 /** One Me panel: the whole card is one link (it opens a page): no underlined words, the chevron on the right, a
  *  highlight on hover and a press on tap, and a clear focus ring (9 Dec, Michael) */
-function MeCard({ to, title, detail, badge, "data-testid": testid }: {
-  to: string; title: React.ReactNode; detail?: string; badge?: React.ReactNode; "data-testid"?: string;
+function MeCard({ to, title, detail, badge, right, "data-testid": testid }: {
+  to: string; title: React.ReactNode; detail?: string; badge?: React.ReactNode; right?: string; "data-testid"?: string;
 }) {
   return (
     <Link to={to} className="card card-link me-card" data-testid={testid}>
       <span className="me-card-body"><span className="strong">{title}</span>{detail && <span className="muted small block">{detail}</span>}</span>
-      <span className="me-card-end">{badge}<span className="chev" aria-hidden="true">›</span></span>
+      <span className="me-card-end">{badge}{right && <span className="k-me-count">{right}</span>}<span className="chev" aria-hidden="true">›</span></span>
     </Link>
   );
 }

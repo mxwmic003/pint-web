@@ -4,6 +4,8 @@ import { useAuth } from "../lib/auth";
 import { badgeIcon, byArea, fetchBadges, fetchStamps, proofIcon, proofWords, type PassportBadge } from "../lib/passport";
 import { serverMessage } from "../lib/sim";
 import { PageHeader } from "../components/PageHeader";
+import { useCity } from "../lib/city";
+import { fetchAreaLabels } from "../lib/pubs";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -11,7 +13,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 export function PassportPage() {
   const { session, ready } = useAuth();
   const uid = session?.user.id;
+  const { city } = useCity();
   const stamps = useQuery({ queryKey: ["my_passport", uid], queryFn: fetchStamps, enabled: !!session });
+  const labels = useQuery({ queryKey: ["area_labels", city.id], queryFn: () => fetchAreaLabels(city), staleTime: 60 * 60_000, enabled: !!session });
   const badges = useQuery({ queryKey: ["my_passport_badges", uid], queryFn: fetchBadges, enabled: !!session });
 
   if (!ready) return <PageHeader title="Pint passport" back="/account" backLabel="Me" />;
@@ -30,9 +34,32 @@ export function PassportPage() {
   const earned = (badges.data ?? []).filter((b) => b.earned).length;
   const error = stamps.error ?? badges.error;
 
+  // KPassport (design/k-reference-2, 9 Dec): the city's areas as tiles: a pint for each area you've a stamp in, a dashed
+  // "?" for the busiest areas you haven't, and "Next stamp: a pint in …" for the busiest of those
+  const stampedAreas = new Set(list.map((x) => x.area).filter(Boolean) as string[]);
+  const cityAreas = (labels.data ?? []).filter((a) => a.pubs >= 3);
+  const todo = cityAreas.filter((a) => !stampedAreas.has(a.label)).sort((a, b) => b.pubs - a.pubs);
+  const total = Math.max(cityAreas.length, stampedAreas.size);
+  const short = (label: string) => label.split(" · ")[0];
+
   return (
-    <div className="stack">
+    <div className="stack k-passport">
       <PageHeader title="Pint passport" back="/account" backLabel="Me" />
+      <section className="k-passport-city" aria-label={`${city.name}: ${stampedAreas.size} of ${total} areas`} data-testid="passport-city">
+        <span><span className="k-pc-city">{city.name}</span><span className="k-pc-count">{stampedAreas.size} / {labels.data ? total : "–"}</span></span>
+        {todo[0] && <span className="k-pc-next">Next stamp: a pint in {short(todo[0].label)}</span>}
+      </section>
+      <ul className="k-area-grid" aria-label="Areas">
+        {[...stampedAreas].sort().map((a) => (
+          <li key={a} className="k-area stamped" aria-label={`${a}: stamped`}>
+            <svg width="28" height="36" viewBox="0 0 104 140" aria-hidden="true"><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="#FFB81C" stroke="#FFFFFF" strokeWidth="6" /><path d="M12 16 H92 V36 Q78 44 64 36 Q52 30 40 36 Q26 44 12 36 Z" fill="#FFFFFF" /></svg>
+            <span>{short(a)}</span>
+          </li>
+        ))}
+        {todo.slice(0, Math.max(3, 9 - stampedAreas.size)).map((a) => (
+          <li key={a.label} className="k-area todo" aria-label={`${a.label}: no stamp yet`}><span className="k-q" aria-hidden="true">?</span><span>{short(a.label)}</span></li>
+        ))}
+      </ul>
       <section className="card">
         <div className="passport-counts" data-testid="passport-counts">
           <Count n={list.length} label={list.length === 1 ? "pub" : "pubs"} />

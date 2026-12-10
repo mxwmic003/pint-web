@@ -459,3 +459,71 @@ html[data-look] .k-seen h2 { margin: 0; font-size: 15px; font-weight: 800; }
 html[data-look] .k-seen .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 html[data-look] .k-seen .button-row .button { min-height: 44px; border-radius: 12px; font: 700 14px var(--k-font); display: flex; align-items: center; justify-content: center; }
 .k-bar-price s { margin-left: 6px; font-size: 12px; }
+
+/* ---------- KMe (design/k-reference-2, 9 Dec): Me, signed in ---------- */
+.k-me-head { display: flex; align-items: center; gap: 14px; }
+html[data-look] .k-avatar { width: 60px; height: 60px; flex: none; border-radius: 999px; background: #FFFFFF; color: var(--k-btn-glass-text);
+  display: flex; align-items: center; justify-content: center; font: 800 22px var(--k-font); }
+.k-me-who { flex: 1; min-width: 0; display: grid; }
+.k-me-name { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-look] .k-me-band { font-size: 13px; color: var(--k-on-glass-2); }
+html[data-look] .k-me-head .gear { width: 44px; height: 44px; flex: none; border-radius: 999px; padding: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line); color: var(--k-on-glass); font-size: 20px; }
+.k-me-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html[data-look] .k-tile-stat { display: grid; padding: 12px; border-radius: 22px; background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); min-width: 0; }
+.k-ts-label { font-size: 12px; color: var(--k-on-glass-2); }
+.k-ts-value { font: 700 24px var(--k-mono); }
+html[data-look] .k-me a.me-card { border-radius: 22px; padding: 14px 16px; }
+html[data-look] .k-me a.me-card .strong { font-size: 17px; font-weight: 800; }
+html[data-look] .k-me a.me-card .muted { font-size: 13px; color: var(--k-on-glass-2); }
+.k-me-count { font: 700 13px var(--k-mono); }
+html[data-look] .k-me .chev { font-size: 22px; font-weight: 800; color: var(--k-on-glass-2); opacity: 1; }
+
+/* ---------- KPassport (design/k-reference-2, 9 Dec) ---------- */
+html[data-look] .k-passport-city { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px; border-radius: 24px;
+  background: var(--k-glass-card); border: 1px solid var(--k-glass-hero-line); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.k-passport-city > span:first-child { display: grid; }
+.k-pc-city { font-size: 13px; color: var(--k-on-glass-2); }
+.k-pc-count { font: 700 26px var(--k-mono); }
+.k-pc-next { font-size: 13px; max-width: 150px; text-align: right; }
+.k-area-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+html[data-look] .k-area { aspect-ratio: 1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 6px; text-align: center; font-size: 11px; font-weight: 700; overflow: hidden; }
+html[data-look] .k-area.stamped { background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), rgba(26, 15, 5, .62); border: 1px solid rgba(255, 255, 255, .55); color: var(--k-on-glass); }
+html[data-look] .k-area.todo { background: var(--k-glass-card); border: 1px dashed var(--k-glass-card-line); color: var(--k-on-glass-2); }
+.k-q { font: 700 20px var(--k-mono); }
+
+/* ---------- KYourMonth (design/k-reference-2, 9 Dec) ---------- */
+html[data-look] .k-month-pick { display: flex; align-items: center; gap: 10px; margin-top: -6px; font-size: 14px; color: var(--k-on-glass-2); }
+html[data-look] .k-month-pick select { min-height: 36px; padding: 0 10px; font-size: 13px; }
+html[data-look] .k-days { border-radius: 22px; padding: 14px 16px; }
+html[data-look] .k-days h2.k-label, html[data-look] .k-label { margin: 0; font: 700 11px var(--k-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--k-on-glass-2); }
+.k-bars { display: flex; gap: 3px; height: 110px; margin-top: 10px; align-items: flex-end; }
+.k-bar { flex: 1; min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--k-amber); }
+html[data-look] .k-month-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-radius: 22px; padding: 14px 16px; }
+.k-month-row > span:first-child { display: grid; }
+.k-ml { font-size: 13px; color: var(--k-on-glass-2); }
+.k-mv { font: 700 22px var(--k-mono); }
+/* "31p cheaper than Nov" stays neutral amber, never green/red (9 Dec, Michael: it isn't a price move) */
+html[data-look] .k-compare { font: 700 13px var(--k-mono); color: var(--k-on-glass-2); text-align: right; }
+
+/* ---------- KFriends (design/k-reference-2, 9 Dec) ---------- */
+html[data-look] .k-checked-in { padding: 16px; border-radius: 24px; background: var(--k-glass-card); border: 1px solid var(--k-glass-hero-line);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.k-checked-in .row-between > span { display: grid; min-width: 0; }
+.k-ci-label { font-size: 13px; color: var(--k-on-glass-2); }
+html[data-look] a.k-ci-pub { font-size: 20px; font-weight: 800; color: var(--k-on-glass); text-decoration: none; }
+html[data-look] .k-ci-out { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .14);
+  color: #FFFFFF; font: 700 13px var(--k-font); flex: none; }
+html[data-look] .k-ci-note { margin: 8px 0 0; font-size: 12px; color: var(--k-on-glass-2); background: none; padding: 0; }
+.k-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+html[data-look] .k-feed-card { padding: 14px 16px; border-radius: 22px; background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+html[data-look] a.k-feed-top { display: flex; align-items: center; gap: 10px; color: var(--k-on-glass); text-decoration: none; min-height: 44px; }
+html[data-look] .k-initials { width: 38px; height: 38px; flex: none; border-radius: 999px; background: #FFFFFF; color: var(--k-btn-glass-text);
+  display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.k-feed-who { flex: 1; display: grid; min-width: 0; }
+.k-feed-where { font-size: 13px; color: var(--k-on-glass-2); }
+html[data-look] .k-feed-card .chev { font-size: 22px; font-weight: 800; color: var(--k-on-glass-2); }
+html[data-look] a.k-ious { display: flex; flex-direction: column; gap: 8px; border-radius: 22px; padding: 14px 16px; color: var(--k-on-glass); text-decoration: none; }

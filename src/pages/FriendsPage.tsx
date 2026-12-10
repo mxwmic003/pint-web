@@ -1,5 +1,5 @@
 import { PourLoader } from "../components/k/PourLoader";
-import { fetchFriendsSpots, spotWords } from "../lib/rounds";
+import { fetchFriendsSpots, fetchIous, spotWords, tally } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
 import { PintsHere } from "../components/PintsHere";
 import { FriendQrScanner } from "../components/FriendQrScanner";
@@ -133,8 +133,10 @@ function FriendsHome({ me }: { me: FriendsMe }) {
         {LIVE_SQL.rounds && <Link to="/friends/ious" data-testid="friends-ious">Pint IOUs</Link>}
         {LIVE_SQL.rounds && <Link to="/friends/seat" data-testid="friends-save-seat">Save my seat</Link>}
       </nav>
-      <Link className="button primary" to="/friends/check-in">📍 Check in at a pub</Link>
+      {/* KFriends (design/k-reference-2, 9 Dec): where you're checked in (with Check out), then friends here now, then IOUs */}
+      <CheckedInCard act={act} />
       {me.sharing_paused && <p className="notice small">⏸ Sharing is paused: friends can't see your check-ins.</p>}
+      {LIVE_SQL.rounds && <IousSummary />}
 
       <Segmented label="Show" value={part} onChange={setPart} options={[
         { label: "Here now", value: "here" }, { label: "Recent", value: "recent" }, { label: "Friends", value: "friends" },
@@ -213,18 +215,20 @@ function FeedList({ items, loading, empty, act, onBlock }: {
   if (loading) return <PourLoader label="Loading…" />;
   if (items.length === 0) return <p className="muted">{empty}</p>;
   return (
-    <section className="card">
-      <ul className="rows">
+    <section aria-label="Friends' check-ins">
+      <ul className="k-feed">
         {items.map((i) => (
-          <li key={i.check_in_id} className="feed-item" aria-label={`${i.username} at ${i.pub}`}>
-            <div className="row-between">
-              <span><strong>{i.username}</strong> <span className="muted">at</span> <Link className="strong accent" to={`/prices/pub/${i.pub_id}`}>{i.pub}</Link></span>
+          <li key={i.check_in_id} className="feed-item k-feed-card" aria-label={`${i.username} at ${i.pub}`}>
+            <Link className="k-feed-top" to={`/prices/pub/${i.pub_id}`}>
+              <span className="k-initials" aria-hidden="true">{i.username.slice(0, 2).toUpperCase()}</span>
+              <span className="k-feed-who"><strong>{i.username}</strong><span className="k-feed-where">{i.pub}{i.area ? ` · ${i.area}` : ""} · <Ago iso={i.checked_in_at} /></span></span>
               {i.here_now && <span className="here-now">HERE NOW</span>}
-            </div>
+              <span className="chev" aria-hidden="true">›</span>
+            </Link>
             {i.note && <p className="small">{i.note}</p>}
             {i.here_now && (() => { const s = spots.data?.find((x) => x.check_in_id === i.check_in_id); const w = s ? spotWords(s) : ""; return w ? <p className="small accent" data-testid="friend-spot">🪑 {w}</p> : null; })()}
             <div className="row-between small muted">
-              <span><Ago iso={i.checked_in_at} />{i.area ? ` · ${i.area}` : ""}</span>
+              <span />
               <span className="button-row">
                 <button className={`chip ${i.cheered ? "on" : ""}`} aria-pressed={i.cheered} onClick={() => act(() => checkInCheer(i.check_in_id, !i.cheered))}>
                   👏 {i.cheered ? "Cheers sent" : "Cheers"}
@@ -243,6 +247,45 @@ function FeedList({ items, loading, empty, act, onBlock }: {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** "You're checked in · The Crown · Borough" with Check out (KFriends); otherwise the big Check in button */
+function CheckedInCard({ act }: { act: (w: () => Promise<unknown>) => void }) {
+  const mine = useQuery({ queryKey: ["my_check_ins_now"], queryFn: () => fetchMyCheckIns(5), refetchInterval: 60_000 });
+  const now = mine.data?.find((c) => c.here_now);
+  if (!now) return <Link className="button primary" to="/friends/check-in">📍 Check in at a pub</Link>;
+  return (
+    <section className="k-checked-in" aria-label="You're checked in" data-testid="checked-in">
+      <div className="row-between">
+        <span><span className="k-ci-label">You're checked in</span>
+          <Link className="k-ci-pub" to={`/prices/pub/${now.pub_id}`}>{now.pub}{now.area ? ` · ${now.area.split(" · ")[0]}` : ""}</Link></span>
+        <button type="button" className="k-ci-out" onClick={() => act(async () => { await checkInLeave(); await mine.refetch(); })}>Check out</button>
+      </div>
+      <p className="k-ci-note">Checking in somewhere else checks you out here. <Link to="/friends/check-in">Check in somewhere else</Link></p>
+    </section>
+  );
+}
+
+/** "Pint IOUs" (KFriends): who owes whom, from your open IOUs, plus any just declined; taps through to the IOUs page */
+function IousSummary() {
+  const ious = useQuery({ queryKey: ["my_ious"], queryFn: fetchIous, refetchInterval: 60_000 });
+  const rows = tally(ious.data ?? []);
+  const declined = (ious.data ?? []).filter((i) => i.status === "declined" && !i.i_owe).slice(0, 1);
+  if (!rows.length && !declined.length) return null;
+  return (
+    <>
+      <h2 className="k-label">Pint IOUs</h2>
+      <Link className="card k-ious" to="/friends/ious" data-testid="ious-summary">
+        {rows.map((r) => (
+          <span key={r.friend} className="row-between">
+            <span>{r.net < 0 ? <>You owe <b>{r.friend}</b></> : <><b>{r.friend}</b> owes you</>}</span>
+            <span className="mono strong">{Math.abs(r.net)} {Math.abs(r.net) === 1 ? "pint" : "pints"}</span>
+          </span>
+        ))}
+        {declined.map((d) => <span key={d.id} className="bad small">{d.friend} declined your IOU</span>)}
+      </Link>
+    </>
   );
 }
 

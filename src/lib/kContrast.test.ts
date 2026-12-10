@@ -99,6 +99,9 @@ const pairs: [string, RGB, RGB, number][] = [
   ["stout: white on the Welcome buttons panel", hex("#FFFFFF"), stoutScrim, BODY],
   ["stout: white on Continue as guest", hex("#FFFFFF"), over(hex("#FFFFFF"), 0.14, stoutScrim), BODY],
   ["stout: amber flap text area / the Home portfolio card sits on it", hex("#FFB81C"), hex("#0E0C09"), BODY],
+  // KPassport stamped tile: white .2 on the .62 dark tint (k-reference-2)
+  ["passport tile: white on the stamped tile", hex("#FFFFFF"), over(hex("#FFFFFF"), 0.2, over(DARK, 0.62, GRADIENT_LIGHTEST)), BODY],
+  ["passport tile (stout): #FFF3E0 on the stamped tile", hex("#FFF3E0"), over(hex("#FFFFFF"), 0.2, over(DARK, 0.62, STOUT_LIGHTEST)), BODY],
   // Explore chips (9 Dec)
   ["map chip: white on the dark fill over the map", hex("#FFFFFF"), mapChip, BODY],
   ["map chip (stout): #FFF3E0 on the dark fill over the map", hex("#FFF3E0"), mapChip, BODY],
