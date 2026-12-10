@@ -8,8 +8,8 @@ test.describe.configure({ mode: "serial" });
 
 async function openManage(page: import("@playwright/test").Page) {
   await page.goto("#/account");
-  const mine = page.locator("section", { has: page.getByRole("heading", { name: "Your pubs" }) });
-  await mine.getByRole("link", { name: /The Lamplighter \(test\)/ }).click();
+  await page.getByTestId("account-manage-pubs").tap();   // Me > Manage my pubs (39a–c), then the pub
+  await page.getByRole("link", { name: /The Lamplighter \(test\)/ }).tap();
   await expect(page.getByRole("heading", { level: 1, name: "The Lamplighter (test)" })).toBeVisible();
 }
 
@@ -94,7 +94,9 @@ test("features: the owner's Yes shows as confirmed on the pub page", async ({ pa
 test("someone who isn't the owner can't open the owner page", async ({ browser }) => {
   const context = await browser.newContext({ storageState: authFile("A") });
   const page = await context.newPage();
-  await page.goto("#/account");
-  await expect(page.getByRole("heading", { name: "Your pubs" })).toHaveCount(0);
+  await page.goto("#/account/pubs");
+  await expect(page.getByTestId("no-pubs")).toHaveText("This account doesn't manage any pubs.");
+  await page.goto("#/account/pubs/165");
+  await expect(page.getByText("This account doesn't manage that pub.")).toBeVisible();
   await context.close();
 });

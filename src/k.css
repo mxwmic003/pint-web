@@ -527,3 +527,16 @@ html[data-look] .k-initials { width: 38px; height: 38px; flex: none; border-radi
 .k-feed-where { font-size: 13px; color: var(--k-on-glass-2); }
 html[data-look] .k-feed-card .chev { font-size: 22px; font-weight: 800; color: var(--k-on-glass-2); }
 html[data-look] a.k-ious { display: flex; flex-direction: column; gap: 8px; border-radius: 22px; padding: 14px 16px; color: var(--k-on-glass); text-decoration: none; }
+
+/* Pub portal (39a–c, 10 Dec): two-step sign-in, invite codes, staff, backup codes */
+.two-step-suggest { display: block; font-weight: 600; text-decoration: none; }
+.k-code-input { font: 700 22px var(--k-mono); letter-spacing: .12em; text-transform: uppercase; }
+.two-step-qr { display: flex; justify-content: center; }
+.two-step-qr .qr { border-radius: 14px; }
+.backup-codes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font: 700 15px var(--k-mono); user-select: all; }
+.k-invite { align-items: center; text-align: center; }
+.k-invite-code { font: 700 34px var(--k-mono); letter-spacing: .12em; user-select: all; }
+.k-to-serve { margin: 0; font: 700 15px var(--k-mono); }
+.k-staff-hero { display: grid; gap: 8px; }
+label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+label.check input { width: 22px; height: 22px; }

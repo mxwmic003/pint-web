@@ -61,6 +61,7 @@ export const LIVE_SQL = {
   // Run on live after 8 Dec (confirmed by calling each file's functions), so switched on:
   simFixes: true, // 37a-sim-fixes.sql, live 8 Dec (Plan it for me with editable stops, Where your PC went)
   marketNaming: true,  // 38a-market-naming.sql, live 9 Dec (the bar price line, Where to get, pc_rates)
+  pubPortal: true,     // 39a-pub-members + 39b-pub-managers + 39c-two-step, live 10 Dec (staff, managers, two-step sign-in)
 };
 
 // Where people write to for help (shown on Delete my account)

@@ -1,3 +1,4 @@
+import { useMyPubRoles } from "./OwnerPage";
 import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useState } from "react";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
@@ -7,7 +8,7 @@ import { useAuth } from "../lib/auth";
 import { money, servingLabel, useCity, type City } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
-  fetchMyAnswers, fetchMyPubIds, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
+  fetchMyAnswers, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
   reportPrice, reportPub, trustLine, type DrinkRow, type FeatureInfo, type FeatureState, type Pub,
 } from "../lib/pubs";
 import { featureIcon } from "../lib/filters";
@@ -37,7 +38,8 @@ export function PubPage() {
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
-  const mine = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
+  const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
+  const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
 
@@ -67,7 +69,7 @@ export function PubPage() {
       </div>
       <PubChips pub={p} />
       <PintsHere pubId={p.id} />
-      {mine.data?.includes(p.id) && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
+      {manages && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
 
       {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
       {p.on_pint_trader

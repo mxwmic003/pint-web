@@ -6,6 +6,8 @@ const PAGES = [
   { path: "#/home", heading: "Pint Trader" },
   { path: "#/prices", heading: "Explore" },
   { path: "#/account/pubs/1", heading: "Your pub" },
+  { path: "#/account/pubs", heading: "Manage my pubs" },
+  { path: "#/account/work", heading: "Work at a pub" },
   { path: "#/market", heading: "Market" },
   { path: "#/market/drink/Guinness", heading: "Guinness" },
   { path: "#/market/news", heading: "Market news" },

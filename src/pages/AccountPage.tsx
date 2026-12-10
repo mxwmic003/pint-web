@@ -17,7 +17,7 @@ import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { Toggle } from "../components/Toggle";
 import { ReportBug } from "../components/ReportBug";
 import { AddToHomeScreen } from "../components/AddToHomeScreen";
-import { MyPubsCard } from "./OwnerPage";
+import { useMyPubRoles } from "./OwnerPage";
 import { useCity } from "../lib/city";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { LIVE_SQL } from "../config";
@@ -90,7 +90,7 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
       <FriendsCard />
       <PreferencesRow />
       <MeCard to="/account/settings" data-testid="account-home-screen" title="📲 Add to Home Screen" detail="Open Pint Trader like an app. The steps are in Settings." />
-      <MyPubsCard />
+      {LIVE_SQL.pubPortal && <PubCards />}
       <Card title="Signed in as">
         <dl className="pairs">
           <dt>Name</dt><dd>{name}</dd>
@@ -212,6 +212,23 @@ function MeCard({ to, title, detail, badge, right, "data-testid": testid }: {
       <span className="me-card-body"><span className="strong">{title}</span>{detail && <span className="muted small block">{detail}</span>}</span>
       <span className="me-card-end">{badge}{right && <span className="k-me-count">{right}</span>}<span className="chev" aria-hidden="true">›</span></span>
     </Link>
+  );
+}
+
+/** Me > Work at a pub and Manage my pubs (the app's WorkAtAPubSection and MePanel, 39a–c) */
+function PubCards() {
+  const roles = useMyPubRoles();
+  const work = (roles.data ?? []).filter((r) => r.role !== "owner");
+  const managed = (roles.data ?? []).filter((r) => r.role !== "staff");
+  const names = (list: { pub_name: string }[]) => list.map((r) => r.pub_name).join(", ");
+  return (
+    <>
+      <MeCard to="/account/work" data-testid="me-join-team" title="🧑‍🍳 Work at a pub"
+        detail={work.length ? `On the team at ${names(work)}.` : "Work at a pub? Enter your staff code."} />
+      <MeCard to="/account/pubs" data-testid="account-manage-pubs" title="🏪 Manage my pubs"
+        detail={managed.length ? names(managed) : "For pub owners and managers: prices, deals, games shown, staff and your weekly report."}
+        right={managed.length ? String(managed.length) : undefined} />
+    </>
   );
 }
 

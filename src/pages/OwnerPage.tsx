@@ -1,11 +1,11 @@
 import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { cityClock, money, useCity, type City } from "../lib/city";
 import {
-  addDeal, dealSchedule, dealTitle, deleteDeal, FEATURE_GROUPS, fetchDeals, fetchFeatureStates, fetchMyPubIds, fetchPub,
+  addDeal, dealSchedule, dealTitle, deleteDeal, FEATURE_GROUPS, fetchDeals, fetchFeatureStates, fetchPub,
   isClosedTonight, saveDrinkPrice, setDealActive, setDrinkAvailable, setOwnerFeatures, setPubClosed, type PriceRule,
 } from "../lib/pubs";
 import { featureIcon } from "../lib/filters";
@@ -13,33 +13,65 @@ import { useFeatureList } from "../lib/pubHooks";
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { Toggle } from "../components/Toggle";
+import { TwoStepGate } from "../components/TwoStepGate";
+import { LIVE_SQL } from "../config";
+import {
+  addScreening, fetchMyPubRoles, fetchOwnerScreenings, fetchPintsToServe, leavePub, removeScreening, roleName, type PubRole,
+} from "../lib/portal";
+import { SPORTS, sportIcon, when, type Screening } from "../lib/matchday";
 
-/** Account > Your pubs: only for accounts that manage a pub (my_pub_ids; pubs never show whose account owns them) */
-export function MyPubsCard() {
+/** Me > Manage my pubs (the app's MyPubsView, behind the two-step gate): the pubs this account owns or manages */
+export function MyPubsPage() {
   const { session } = useAuth();
-  const ids = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
-  const pubs = useQuery({ queryKey: ["my_pubs", ids.data], queryFn: () => Promise.all((ids.data ?? []).map(fetchPub)), enabled: !!ids.data?.length });
-  if (!ids.data?.length) return null;
+  const roles = useMyPubRoles();
+  const managed = (roles.data ?? []).filter((r) => r.role !== "staff");
   return (
-    <Card title="Your pubs" subtitle="Prices, deals, tonight's stock and your pub's features. Payments and pint sales are in the iPhone app.">
-      <ul className="rows">
-        {(pubs.data ?? []).filter(Boolean).map((p) => (
-          <li key={p!.id}><Link className="row link-row" to={`/account/pubs/${p!.id}`}><span className="row-title">{p!.name}</span><span aria-hidden="true">›</span></Link></li>
-        ))}
-      </ul>
-    </Card>
+    <div className="stack">
+      <PageHeader title="Manage my pubs" back="/account" backLabel="Me" />
+      {!session ? <p><Link to="/account">Sign in</Link> first.</p> : (
+        <TwoStepGate>
+          {roles.isPending ? <PourLoader label="Loading…" /> : managed.length ? (
+            <Card subtitle="For pub owners and managers: prices, deals, games shown, staff and your weekly report.">
+              <ul className="rows">
+                {managed.map((p) => (
+                  <li key={p.pub_id}><Link className="row link-row" to={`/account/pubs/${p.pub_id}`}>
+                    <span className="row-title">{p.pub_name}{p.role === "manager" && <span className="muted small block">Manager</span>}</span>
+                    <span className="chev" aria-hidden="true">›</span></Link></li>
+                ))}
+              </ul>
+            </Card>
+          ) : <p className="muted" data-testid="no-pubs">This account doesn't manage any pubs.</p>}
+        </TwoStepGate>
+      )}
+    </div>
   );
 }
 
-// Manage one pub (the app's ManagePubView, minus Stripe, limited offers and market pricing, which stay in the app)
+export function useMyPubRoles() {
+  const { session } = useAuth();
+  return useQuery({ queryKey: ["my_pub_roles", session?.user.id], queryFn: fetchMyPubRoles, enabled: !!session && LIVE_SQL.pubPortal });
+}
+
+// Manage one pub (the app's ManagePubView, minus Stripe, limited offers, market pricing and app sales, still in the app).
+// Owners and managers get the whole page behind the two-step gate; staff get the bar view.
 export function OwnerPage() {
   const id = Number(useParams().id);
   const { session } = useAuth();
+  const roles = useMyPubRoles();
+  const role = roles.data?.find((r) => r.pub_id === id)?.role;
+  if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
+  if (roles.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><PourLoader label="Loading…" /></>;
+  if (!role) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
+  if (role === "staff") return <StaffPubView pubId={id} />;
+  return <TwoStepGate><ManagePub id={id} role={role} /></TwoStepGate>;
+}
+
+function ManagePub({ id, role }: { id: number; role: PubRole }) {
   const { city } = useCity();
   const queryClient = useQueryClient();
-  const ids = useQuery({ queryKey: ["my_pub_ids", session?.user.id], queryFn: fetchMyPubIds, enabled: !!session });
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id) });
   const rules = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id) });
+  const toServe = useQuery({ queryKey: ["to_serve", id], queryFn: () => fetchPintsToServe(id) });
   const [prices, setPrices] = useState<Record<number, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -49,9 +81,8 @@ export function OwnerPage() {
     if (pub.data) setPrices(Object.fromEntries(pub.data.drinks.map((d) => [d.id, d.price.toFixed(2)])));
   }, [pub.data]);
 
-  if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
-  if (ids.isPending || pub.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><PourLoader label="Loading…" /></>;
-  if (!ids.data?.includes(id) || !pub.data) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
+  if (pub.isPending) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><PourLoader label="Loading…" /></>;
+  if (!pub.data) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><p className="muted">Couldn't load this pub.</p></>;
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };
   const act = async (f: () => Promise<unknown>, done?: string) => {
@@ -72,10 +103,12 @@ export function OwnerPage() {
 
   return (
     <div className="stack">
-      <PageHeader title={p.name} back="/account" backLabel="Me" />
+      <PageHeader title={p.name} back="/account/pubs" backLabel="My pubs" />
       {message && <p className="notice small" role="status">{message}</p>}
+      {role === "manager" && <p className="muted small">You're a manager here: prices, deals, games and staff. Payouts stay with the owner.</p>}
 
       <Card title="Tonight" subtitle="Switch off a pint that's run out, or mark yourself closed. App sales stop straight away, and drinkers holding those pints can swap, take credit or refund themselves in the app. Closing also gives everyone's pints an extra day.">
+        {toServe.data != null && <p className="k-to-serve" data-testid="owner-to-serve">{toServe.data} {toServe.data === 1 ? "pint" : "pints"} to serve</p>}
         <Toggle label="🌙 Closed tonight" checked={isClosedTonight(p)} onChange={(v) => act(() => setPubClosed(p.id, v), v ? "Marked closed tonight." : "Open again.")} />
         {p.drinks.map((d) => (
           <Toggle key={d.id} label={`${d.name} in stock`} checked={d.available !== false} onChange={(v) => act(() => setDrinkAvailable(d.id, v))} />
@@ -83,6 +116,10 @@ export function OwnerPage() {
       </Card>
 
       <OwnerFeatures pubId={p.id} onMessage={setMessage} />
+
+      <Card title="Staff and managers" subtitle="Invite bar staff to scan pints on their own account. They never see sales or payouts.">
+        <Link className="row link-row" to={`/account/pubs/${p.id}/team`} data-testid="manage-team"><span className="row-title">👥 Staff and managers</span><span className="chev" aria-hidden="true">›</span></Link>
+      </Card>
 
       <Card title="Prices" subtitle={`Normal prices, ${money(city.price_min, city)} to ${money(city.price_max, city)}. Deals take their discount off these.`}>
         <div className="form">
@@ -95,6 +132,12 @@ export function OwnerPage() {
           <button className="primary" onClick={savePrices}>Save prices</button>
         </div>
       </Card>
+
+      <Card title="Weekly report" subtitle="Sales, ratings, prices and visitors, week by week. Visitor numbers only from 5 up, so nobody can be picked out.">
+        <Link className="row link-row" to={`/account/pubs/${p.id}/report`} data-testid="owner-week-report"><span className="row-title">📊 Weekly report</span><span className="chev" aria-hidden="true">›</span></Link>
+      </Card>
+
+      <OwnerGames pubId={p.id} />
 
       <Card title="Deals" subtitle="Prices update for everyone within a minute.">
         {(rules.data ?? []).map((r) => (
@@ -113,7 +156,121 @@ export function OwnerPage() {
           : <button className="secondary" onClick={() => setAdding(true)}>＋ Add a deal</button>}
       </Card>
 
-      <p className="muted small note">Limited offers, market pricing and payments (Stripe) are in the iPhone app.</p>
+      {/* PARITY GAP 6 (PARITY.md): Stripe payouts, app sales, limited offers and market pricing are still app-only */}
+      <p className="muted small note">{role === "owner" ? "Getting paid (Stripe), app sales, limited offers and market pricing are in the iPhone app." : "App sales, limited offers and market pricing are in the iPhone app."}</p>
+    </div>
+  );
+}
+
+/** Staff at the bar (the app's Staff mode, minus the scanner): tonight's pints to serve and what's out of stock. Scanning is in the app. */
+function StaffPubView({ pubId }: { pubId: number }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const roles = useMyPubRoles();
+  const row = roles.data?.find((r) => r.pub_id === pubId);
+  const toServe = useQuery({ queryKey: ["to_serve", pubId], queryFn: () => fetchPintsToServe(pubId), refetchInterval: 60_000 });
+  const pub = useQuery({ queryKey: ["pub", pubId], queryFn: () => fetchPub(pubId) });
+  const [message, setMessage] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  async function stock(drinkId: number, on: boolean) {
+    try { await setDrinkAvailable(drinkId, on); setMessage(null); await queryClient.invalidateQueries({ queryKey: ["pub", pubId] }); }
+    catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); }
+  }
+  async function leave() {
+    try { await leavePub(pubId); await queryClient.invalidateQueries({ queryKey: ["my_pub_roles"] }); navigate("/account/work"); }
+    catch (e) { setMessage(serverMessage(e, "Couldn't leave the team. Please try again.")); }
+  }
+
+  return (
+    <div className="stack">
+      <PageHeader title={row?.pub_name ?? "Your pub"} back="/account/work" backLabel="Work at a pub" />
+      <section className="card k-staff-hero" aria-label="Staff">
+        <span className="k-label">STAFF · {roleName(row?.role ?? "staff").toUpperCase()}</span>
+        {toServe.data != null && <p className="k-to-serve" data-testid="staff-to-serve">{toServe.data} {toServe.data === 1 ? "pint" : "pints"} to serve</p>}
+        <p className="muted small">Scan pints in the iPhone app: Me › Work at a pub › Staff mode. Scanning needs a connection: the server checks every pint.</p>
+      </section>
+      <Card title="In stock" subtitle="Switched off = out of stock: drinkers can't buy it, and anyone holding one can swap or get credit.">
+        {(pub.data?.drinks ?? []).map((d) => <Toggle key={d.id} label={`${d.name} in stock`} checked={d.available !== false} onChange={(v) => stock(d.id, v)} />)}
+      </Card>
+      {message && <p className="error" role="alert">{message}</p>}
+      {leaving ? (
+        <p className="confirm-inline"><span>Leave this pub's team? You'll need a new code to come back.</span>
+          <button className="link danger-text" onClick={leave}>Leave</button>
+          <button className="link" onClick={() => setLeaving(false)}>Cancel</button></p>
+      ) : <button className="link danger-text" onClick={() => setLeaving(true)}>Leave this pub's team</button>}
+    </div>
+  );
+}
+
+/** Games you're showing (the app's OwnerScreeningsSection): drinkers see them on your page, the list and the map */
+function OwnerGames({ pubId }: { pubId: number }) {
+  const { city } = useCity();
+  const games = useQuery({ queryKey: ["owner_screenings", pubId], queryFn: () => fetchOwnerScreenings(pubId) });
+  const queryClient = useQueryClient();
+  const [adding, setAdding] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const reload = () => { queryClient.invalidateQueries({ queryKey: ["owner_screenings", pubId] }); queryClient.invalidateQueries({ queryKey: ["screenings"] }); };
+  async function remove(id: number) {
+    try { await removeScreening(id); setMessage(null); reload(); } catch (e) { setMessage(serverMessage(e, "Couldn't remove that game.")); }
+  }
+  return (
+    <Card title="Games you're showing" subtitle="Drinkers see these on your page, in the list and on the map (&quot;Match on now&quot;). A deal during the game starts by itself at kick-off.">
+      <ul className="rows">
+        {(games.data ?? []).map((g) => (
+          <li key={g.id} className="row" data-testid="owner-match-row">
+            <span className="row-title">{sportIcon(g.sport)} {g.title}
+              <span className="muted small block">{when(g as unknown as Screening, city.time_zone)}{g.deal_percent != null ? ` · ${Math.round(g.deal_percent)}% off during the game` : ""}</span></span>
+            <button className="link danger-text" aria-label={`Remove ${g.title}`} onClick={() => remove(g.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
+      {adding ? <AddGame pubId={pubId} onDone={(saved) => { setAdding(false); if (saved) reload(); }} />
+        : <button className="secondary" data-testid="owner-add-match" onClick={() => setAdding(true)}>＋ Add a game you're showing</button>}
+      {message && <p className="error" role="alert">{message}</p>}
+    </Card>
+  );
+}
+
+/** Add a game (the app's AddScreeningView). The time is this device's clock, sent as an exact moment. */
+function AddGame({ pubId, onDone }: { pubId: number; onDone: (saved: boolean) => void }) {
+  const nextHour = () => { const d = new Date(Date.now() + 3600_000); d.setMinutes(0, 0, 0); const z = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:00`; };
+  const [title, setTitle] = useState("");
+  const [sport, setSport] = useState("football");
+  const [starts, setStarts] = useState(nextHour);
+  const [minutes, setMinutes] = useState(120);
+  const [sound, setSound] = useState<"on" | "off" | "unsaid">("on");
+  const [note, setNote] = useState("");
+  const [deal, setDeal] = useState(false);
+  const [percent, setPercent] = useState(10);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  async function save() {
+    setSaving(true);
+    try {
+      await addScreening({ pubId, title, sport, startsAt: new Date(starts), minutes, sound: sound === "unsaid" ? null : sound === "on", note, dealPercent: deal ? percent : null });
+      onDone(true);
+    } catch (e) { setMessage(serverMessage(e, "Couldn't add that game.")); }
+    setSaving(false);
+  }
+  return (
+    <div className="form" aria-label="Add a game">
+      <label>Game<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Arsenal v Spurs" maxLength={80} data-testid="match-title" /></label>
+      <label>Sport<select value={sport} onChange={(e) => setSport(e.target.value)}>
+        {Object.entries(SPORTS).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.name}</option>)}</select></label>
+      <label>Starts<input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} /></label>
+      <label>Lasts {Math.floor(minutes / 60)}h{minutes % 60 ? ` ${minutes % 60}m` : ""}<input type="range" min={30} max={480} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></label>
+      <Segmented label="Sound" value={sound} onChange={setSound} options={[{ label: "On", value: "on" }, { label: "Off", value: "off" }, { label: "Not saying", value: "unsaid" }]} />
+      <label>Note<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Big screen in the garden" maxLength={120} /></label>
+      <Toggle label="A deal during the game" checked={deal} onChange={setDeal} />
+      {deal && <label>{percent}% off<input type="range" min={5} max={50} step={5} value={percent} onChange={(e) => setPercent(Number(e.target.value))} /></label>}
+      <p className="muted small">Starts by itself at kick-off and ends with the game, like your other deals.</p>
+      <div className="actions">
+        <button className="primary inline" data-testid="match-save" disabled={saving || title.trim().length < 3 || !starts} onClick={save}>Add</button>
+        <button className="link" onClick={() => onDone(false)}>Cancel</button>
+      </div>
+      {message && <p className="error" role="alert">{message}</p>}
     </div>
   );
 }

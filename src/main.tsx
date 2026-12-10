@@ -16,7 +16,7 @@ import { ExploreStart } from "./components/ExplorePill";
 import { WalletPage } from "./pages/WalletPage";
 import { PricesPage } from "./pages/PricesPage";
 import { PubPage } from "./pages/PubPage";
-import { OwnerPage } from "./pages/OwnerPage";
+import { MyPubsPage, OwnerPage } from "./pages/OwnerPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { BestRatedPage, MyRatingsPage } from "./pages/RatingsPages";
 import { AddFriendPage, CheckInPage, CheckInPickerPage, FriendCodePage, FriendsPage, FriendsPrivacyPage, MyCheckInsPage } from "./pages/FriendsPage";
@@ -62,6 +62,13 @@ const router = createHashRouter([
       { path: "account/settings", element: <SettingsPage /> },
       { path: "account/preferences", element: <PreferencesPage /> },
       { path: "account/pubs/:id", element: <OwnerPage /> },
+      ...(LIVE_SQL.pubPortal ? [
+        { path: "account/pubs", element: <MyPubsPage /> },
+        { path: "account/pubs/:id/team", lazy: () => import("./pages/PortalPages").then((m) => ({ Component: m.PubTeamPage })) },
+        { path: "account/pubs/:id/report", lazy: () => import("./pages/PortalPages").then((m) => ({ Component: m.PubReportPage })) },
+        { path: "account/work", lazy: () => import("./pages/PortalPages").then((m) => ({ Component: m.WorkPage })) },
+        { path: "account/two-step", lazy: () => import("./pages/PortalPages").then((m) => ({ Component: m.TwoStepPage })) },
+      ] : []),
       // Only once their SQL is run on live (config.ts LIVE_SQL)
       ...(LIVE_SQL.deleteAccount ? [{ path: "account/delete", lazy: () => import("./pages/DeleteAccountPage").then((m) => ({ Component: m.DeleteAccountPage })) }] : []),
       ...(LIVE_SQL.rewards ? [{ path: "account/price-scout", lazy: () => import("./pages/PriceScoutPage").then((m) => ({ Component: m.PriceScoutPage })) }] : []),
