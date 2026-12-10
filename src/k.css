@@ -37,11 +37,17 @@
   --k-fade: 400ms;
 }
 /* LAGER (light mode) is the look above. STOUT (dark mode, 9 Dec, Michael): a dark-brown pint with cream bubbles
-   drifting slowly DOWN (the Guinness surge). Glass screens only: the Market stays the board in both. */
+   drifting slowly DOWN (the Guinness surge). Glass screens only: the Market stays the board in both.
+   10 Dec (Michael): more variety: a deep ruby band mid-gradient (stout held to the light), a creamy head glowing at the
+   top of the screen, and cards in four warm tints (cream, ruby, tan, amber) in turn. Pairs: kContrast.test.ts. */
 :root { --k-glass-top: #2A1706; --k-bubble: rgba(255, 255, 255, .32); --k-glass-sheet: #2A1706; --k-welcome-scrim: rgba(26, 15, 5, .5); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --k-glass-bg: linear-gradient(180deg, #0E0806 0%, #2B140A 50%, #4A2412 100%); --k-glass-top: #0E0806;
+    --k-glass-bg: radial-gradient(130% 42% at 50% 0%, rgba(255, 228, 188, .2) 0%, rgba(255, 228, 188, .07) 45%, transparent 75%),
+      linear-gradient(180deg, #0E0806 0%, #2A0D10 32%, #4A1219 52%, #3A1A10 76%, #4A2412 100%); --k-glass-top: #3E342A;
+    --k-card-ruby: rgba(178, 52, 64, .2); --k-card-ruby-line: rgba(255, 176, 176, .24);
+    --k-card-tan: rgba(214, 164, 108, .16); --k-card-tan-line: rgba(255, 222, 176, .26);
+    --k-card-amber: rgba(196, 112, 48, .16); --k-card-amber-line: rgba(255, 204, 150, .24);
     --k-glass-card: rgba(255, 236, 205, .08); --k-glass-card-line: rgba(255, 236, 205, .18);
     --k-on-glass: #FFF3E0; --k-on-glass-2: #E8CBA0; --k-on-glass-3: #E8CBA0;
     --k-glass-hero: rgba(255, 236, 205, .12); --k-glass-hero-line: rgba(255, 236, 205, .32);
@@ -50,7 +56,11 @@
   }
 }
 :root[data-theme="dark"] {
-  --k-glass-bg: linear-gradient(180deg, #0E0806 0%, #2B140A 50%, #4A2412 100%); --k-glass-top: #0E0806;
+  --k-glass-bg: radial-gradient(130% 42% at 50% 0%, rgba(255, 228, 188, .2) 0%, rgba(255, 228, 188, .07) 45%, transparent 75%),
+      linear-gradient(180deg, #0E0806 0%, #2A0D10 32%, #4A1219 52%, #3A1A10 76%, #4A2412 100%); --k-glass-top: #3E342A;
+    --k-card-ruby: rgba(178, 52, 64, .2); --k-card-ruby-line: rgba(255, 176, 176, .24);
+    --k-card-tan: rgba(214, 164, 108, .16); --k-card-tan-line: rgba(255, 222, 176, .26);
+    --k-card-amber: rgba(196, 112, 48, .16); --k-card-amber-line: rgba(255, 204, 150, .24);
   --k-glass-card: rgba(255, 236, 205, .08); --k-glass-card-line: rgba(255, 236, 205, .18);
   --k-on-glass: #FFF3E0; --k-on-glass-2: #E8CBA0; --k-on-glass-3: #E8CBA0;
   --k-glass-hero: rgba(255, 236, 205, .12); --k-glass-hero-line: rgba(255, 236, 205, .32);
@@ -369,6 +379,15 @@ html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color:
   :root:not([data-theme="light"]) .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
 }
 :root[data-theme="dark"] .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
+/* STOUT cards take turns in four warm tints instead of one brown (10 Dec); special cards keep their own colours */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n+2) { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
+  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n+3) { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
+  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n) { --k-glass-card: var(--k-card-amber); --k-glass-card-line: var(--k-card-amber-line); --line: var(--k-card-amber-line); }
+}
+:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n+2) { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
+:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n+3) { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
+:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n) { --k-glass-card: var(--k-card-amber); --k-glass-card-line: var(--k-card-amber-line); --line: var(--k-card-amber-line); }
 @keyframes k-bub-down { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(105vh); opacity: 0; } }
 
 /* Me: each panel is one tappable card: no underlined words, the chevron on the right, a highlight on hover (mouse
