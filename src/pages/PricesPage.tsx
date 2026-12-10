@@ -8,7 +8,7 @@ import { applyFilters, matchPub, setFilters, useFilters } from "../lib/filters";
 import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { PubRow } from "../components/PubRow";
-import { ExploreBar } from "../components/ExplorePill";
+import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { CityChip } from "../components/CityChip";
 import { ActiveFilterBar, FilterButton, FilterSheet } from "../components/FilterSheet";
 
@@ -60,7 +60,8 @@ export function PricesPage() {
   return (
     <div className="stack">
       <PageHeader title="Explore" action={<CityChip />} />
-      <ExploreBar showing="list" />
+      <ExploreBar />
+      <ExploreSwitch showing="list" />
       {!searching && <IndexCard pubs={nearby} nearMe={!!me.at} />}
 
       <input type="search" className="search" placeholder="Search pubs by name" aria-label="Search pubs by name" value={search}

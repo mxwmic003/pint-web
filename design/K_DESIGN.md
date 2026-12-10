@@ -77,9 +77,15 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 **Me panels (9 Dec)**
 - Every Me panel that opens something is **one tappable card**: the whole card is the link, **no underlined words**, the chevron `›` on the right (vertically centred), a light highlight on hover (mouse only, so it never sticks after a tap) and a press (scale .98) when tapped.
 
-**Explore header and the map (9 Dec)**
-- Under the "Explore" title: the **List / Map switch** (white chip) and **"🍻 Plan a crawl"** (glass chip), side by side, in the page, not floating. 44 px high, fully rounded.
-- On the map the same two chips sit across the top. The map's own buttons (**Filters, Sun's out, Find me 📍**) are **one column on the right**, below the chips, solid dark (`rgba(26,15,5,.94)`, white text) over the light map. **No Ask bubble on the map.** The map stops above the floating tab bar, so nothing floating covers anything else.
+**Explore header and the map (10 Dec, replaces 9 Dec)**
+- **"🍻 Plan a crawl"** is a glass chip under the "Explore" title (44 px, fully rounded). On the map it sits top-left.
+- **The List | Map switch floats bottom-centre, just above the tab bar**, on the list and on the map: a segmented pill,
+  solid dark (`rgba(26,15,5,.94)`, 1 px `rgba(255,255,255,.45)` border, soft shadow), the current side white with
+  `--k-btn-glass-text`, the other side white text; buttons 40 px high inside a 3 px padding. `aria-pressed` marks the
+  current side. The list leaves room for it at the bottom; on the list the Ask bubble sits to its right, never under it.
+- On the map the switch has **its own strip under the map** (the map stops 56 px above the tab bar), so it never covers
+  a pin, a button or the map's credit. The map's own buttons (**Filters, Sun's out, Find me 📍**) are **one column on
+  the right**, below the chip, solid dark with white text. **No Ask bubble on the map.**
 
 **Ticker (Market only)**
 - A single-line strip of Space Mono 13 in amber, scrolling slowly (~18 s a loop), with thin `#2A261F` rules above and below.

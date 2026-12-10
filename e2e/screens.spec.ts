@@ -167,20 +167,34 @@ test("Me: the whole panel is tappable, not just its title, with a focus ring", a
   await expect(page.getByRole("heading", { level: 1, name: "Your preferences" })).toBeVisible();
 });
 
-// 9 Dec feedback: Explore's header has List / Map and Plan a crawl side by side; the map has no Ask bubble and its own
-// buttons are one column on the right, below the header chips
-test("Explore: Plan a crawl sits next to the List / Map switch; on the map nothing floats over anything else", async ({ page }) => {
+// 10 Dec feedback: the List | Map switch floats bottom-centre just above the tab bar; Plan a crawl is a chip under the
+// title; on the map nothing overlaps (the switch has its own strip under the map; the buttons are one column on the right)
+test("Explore: the floating List | Map switch and the Plan a crawl chip; on the map nothing overlaps", async ({ page }) => {
+  const box = (sel: string) => page.locator(sel).first().boundingBox().then((b) => b!);
+  const apart = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+    a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
   await page.goto("#/prices");
-  const bar = page.locator(".explore-bar");
-  await expect(bar.getByTestId("explore-toggle")).toBeVisible();
-  await expect(bar.getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
-  await bar.getByTestId("explore-toggle").click();
+  const sw = page.getByRole("group", { name: "Show the pubs as" });
+  await expect(sw.getByRole("button", { name: "☰ List" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".explore-bar").getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
+  const [s1, tabs, title] = [await box(".explore-switch"), await box("nav.tabbar"), await box("h1")];
+  expect(s1.y + s1.height).toBeLessThanOrEqual(tabs.y);                                   // just above the tab bar
+  expect(tabs.y - (s1.y + s1.height)).toBeLessThan(20);
+  expect(Math.abs(s1.x + s1.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(2);  // centred
+  expect((await box(".explore-bar")).y).toBeGreaterThan(title.y);                          // the chip is under the title
+  if (await page.locator(".ask-bubble").count()) expect(apart(s1, await box(".ask-bubble"))).toBe(true);
+
+  await sw.getByRole("button", { name: "🗺 Map" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Explore: map" })).toBeAttached();
   await expect(page.locator(".ask-bubble")).toHaveCount(0);
-  const boxes = await page.evaluate(() => [".explore-bar", ".map-controls"].map((s) => document.querySelector(s)!.getBoundingClientRect().toJSON()));
-  expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom);       // the column starts below the header chips
+  await expect(sw.getByRole("button", { name: "🗺 Map" })).toHaveAttribute("aria-pressed", "true");
+  const [map, s2, bar, controls] = [await box(".map"), await box(".explore-switch"), await box(".explore-bar"), await box(".map-controls")];
+  expect(s2.y).toBeGreaterThanOrEqual(map.y + map.height);                                 // its own strip, under the map
+  expect(controls.y).toBeGreaterThanOrEqual(bar.y + bar.height);                           // the buttons start below the chip
+  expect(apart(bar, controls)).toBe(true);
   const find = await page.getByRole("button", { name: "Find me" }).boundingBox();
   const filters = await page.getByRole("button", { name: /Filters/ }).boundingBox();
-  expect(find!.y).toBeGreaterThan(filters!.y);                         // one column: Filters, then Find me under it
+  expect(find!.y).toBeGreaterThan(filters!.y);                                             // one column: Filters, then Find me
   expect(Math.abs((find!.x + find!.width) - (filters!.x + filters!.width))).toBeLessThan(2);
+  await expect(page.locator(".maplibregl-ctrl-attrib").first()).toBeInViewport();          // the map's credit isn't covered
 });

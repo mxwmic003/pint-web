@@ -393,15 +393,25 @@ html[data-look] .explore-chip { display: inline-flex; align-items: center; min-h
   font: 800 .95rem var(--k-font); text-decoration: none; cursor: pointer;
   background: var(--k-glass-card); border: 1px solid var(--k-glass-card-line); color: var(--k-on-glass);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-html[data-look] .explore-chip.explore-toggle { background: #FFFFFF; color: var(--k-btn-glass-text); border-color: #FFFFFF; }
 html[data-look] .map-page .explore-bar { position: absolute; z-index: 2; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; }
-html[data-look] .map-page .explore-chip:not(.explore-toggle) { background: rgba(26, 15, 5, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look] .map-page .explore-chip { background: rgba(26, 15, 5, .94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-look] .map-page .map-controls { top: calc(64px + env(safe-area-inset-top)); left: auto; right: 10px;
   flex-direction: column; align-items: flex-end; flex-wrap: nowrap; }
 html[data-look] .map-page .map-locate { position: static; }
 html[data-look] .map-page .map-note { top: calc(64px + env(safe-area-inset-top)); left: 10px; transform: none; max-width: calc(100% - 140px); white-space: normal; }
-/* the map stops above the floating tab bar, so the tab bar never covers the map's credit or the bottom pins */
-html[data-look] .map-page { bottom: calc(66px + 24px + env(safe-area-inset-bottom)); }
+/* the map stops above the List | Map switch, which sits above the floating tab bar: nothing covers the map's credit or
+   the bottom pins */
+html[data-look] .map-page { bottom: calc(66px + 24px + 56px + env(safe-area-inset-bottom)); }
+
+/* The floating List | Map switch (10 Dec, Michael): bottom-centre, just above the tab bar, on the list and the map */
+.explore-switch { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%);
+  bottom: calc(66px + 24px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+  background: rgba(26, 15, 5, .94); border: 1px solid rgba(255, 255, 255, .45); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.explore-switch button { min-height: 40px; min-width: 76px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: #FFFFFF; font: 800 .95rem var(--k-font, inherit); }
+.explore-switch button[aria-pressed="true"] { background: #FFFFFF; color: var(--k-btn-glass-text, #3A1F04); cursor: default; }
+/* the list scrolls clear of it */
+html[data-look] .page:has(.explore-switch) { padding-bottom: calc(66px + 40px + 56px + env(safe-area-inset-bottom)); }
 
 /* "Lights dim": a 400 ms crossfade between glass screens and the Market board (View Transitions; see Layout.tsx) */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 400ms; animation-timing-function: ease; }
