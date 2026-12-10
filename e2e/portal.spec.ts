@@ -37,10 +37,26 @@ test.beforeAll(putBack);
 test.afterAll(putBack);
 
 async function invite(page: Page, role: "staff" | "manager"): Promise<string> {
+  // Notes what reaches the clipboard (the real copy still runs)
+  await page.addInitScript(() => {
+    const w = window as unknown as { copied: string[] }; w.copied = [];
+    const real = navigator.clipboard?.writeText?.bind(navigator.clipboard);
+    if (real) navigator.clipboard.writeText = (t: string) => { w.copied.push(t); return real(t); };
+    const exec = document.execCommand.bind(document);
+    document.execCommand = (c: string, ...rest: unknown[]) => {
+      if (c === "copy") w.copied.push((document.activeElement as HTMLTextAreaElement)?.value ?? "");
+      return exec(c, ...(rest as [boolean, string]));
+    };
+  });
   await page.goto(`#/account/pubs/${PUB}/team`);
   await page.getByTestId(`team-invite-${role}`).tap();
   const code = (await page.getByTestId("invite-code").textContent())!.trim();
   expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  if (role === "staff") {   // Copy code (Michael, 10 Dec: it didn't copy on iPhone Safari): only the code, at once
+    await page.getByTestId("invite-copy").tap();
+    await expect(page.getByTestId("invite-copy")).toHaveText("Copied ✓");
+    expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([code]);
+  }
   await page.getByTestId("invite-done").tap();
   return code;
 }

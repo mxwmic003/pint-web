@@ -536,6 +536,7 @@ html[data-look] a.k-ious { display: flex; flex-direction: column; gap: 8px; bord
 .backup-codes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font: 700 15px var(--k-mono); user-select: all; }
 .k-invite { align-items: center; text-align: center; }
 .k-invite-code { font: 700 34px var(--k-mono); letter-spacing: .12em; user-select: all; }
+.k-invite-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .k-to-serve { margin: 0; font: 700 15px var(--k-mono); }
 .k-staff-hero { display: grid; gap: 8px; }
 label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }

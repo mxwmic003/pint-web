@@ -8,6 +8,7 @@ import {
 import { serverMessage } from "../lib/sim";
 import { PourLoader } from "./k/PourLoader";
 import { QrCode } from "./QrCode";
+import { copyText } from "../lib/copy";
 
 // Two-step sign-in for pub owners and managers (39c; the app's TwoStep.swift, word for word). The server decides what
 // counts: with pub_two_step_required on, an owner or manager who hasn't entered the 6-digit code this session is only
@@ -85,7 +86,7 @@ export function TwoStepSetup({ mustSetUp, onDone }: { mustSetUp: boolean; onDone
           <div className="two-step-qr"><QrCode text={enrollment.uri} label="QR code for your authenticator app" size={190} /></div>
           <div className="row-between small">
             <a href={enrollment.uri}>Open in an authenticator app</a>
-            <button className="link" onClick={() => navigator.clipboard?.writeText(enrollment.secret)}>Copy key</button>
+            <button className="link" onClick={() => copyText(enrollment.secret)}>Copy key</button>
           </div>
           <h2>2. Type the 6-digit code it shows</h2>
           <input className="k-code-input" inputMode="numeric" autoComplete="one-time-code" placeholder="123456" aria-label="6-digit code"
@@ -121,7 +122,7 @@ function BackupCodes({ codes }: { codes: string[] }) {
       <p className="muted small">Each works once if you lose your phone. Keep them somewhere safe (a password manager, or printed). They're shown only now.</p>
       <ul className="backup-codes" data-testid="two-step-backup-codes">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
       <div className="row-between small">
-        <button className="link" onClick={() => navigator.clipboard?.writeText(text)}>Copy all</button>
+        <button className="link" onClick={() => copyText(text)}>Copy all</button>
         <button className="link" onClick={save}>Save…</button>
       </div>
     </div>

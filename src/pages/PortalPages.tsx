@@ -11,6 +11,7 @@ import {
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { PourLoader } from "../components/k/PourLoader";
+import { copyText } from "../lib/copy";
 import { QrCode } from "../components/QrCode";
 import { TwoStepGate, TwoStepSetup, twoStepKey, useTwoStep } from "../components/TwoStepGate";
 import { useMyPubRoles } from "./OwnerPage";
@@ -114,10 +115,12 @@ function Team({ pubId, pubName, myRole }: { pubId: number; pubName: string; myRo
 function InviteCode({ invite, pubName, onDone }: { invite: NewInvite; pubName: string; onDone: () => void }) {
   const code = spacedCode(invite.code);
   const text = `You're invited to ${pubName}'s team on Pint Trader (${roleName(invite.role).toLowerCase()}). In the app or on the website: Me > Work at a pub > enter ${code}. The code works once, for 48 hours.`;
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"code" | "message" | "failed" | null>(null);
+  // Copying starts at once inside the tap (iPhone Safari refuses it after the share sheet)
+  const copy = (what: "code" | "message") => copyText(what === "code" ? code : text).then((ok) => setCopied(ok ? what : "failed"));
   async function send() {
-    if (navigator.share) { try { await navigator.share({ text }); return; } catch { /* cancelled */ } }
-    await navigator.clipboard?.writeText(text); setCopied(true);
+    if (navigator.share) { try { await navigator.share({ text }); } catch { /* closed */ } return; }
+    copy("message");
   }
   return (
     <div className="stack k-invite" aria-label="Invite code">
@@ -125,7 +128,11 @@ function InviteCode({ invite, pubName, onDone }: { invite: NewInvite; pubName: s
       <span className="k-invite-code" data-testid="invite-code">{code}</span>
       <div className="two-step-qr"><QrCode text={invite.code} label="QR code of the invite code" size={180} /></div>
       <p className="muted small">Works once, until {dateTime(invite.expires_at)}. It's shown only now.</p>
-      <button className="primary" onClick={send}>{copied ? "Copied ✓" : "Send the code"}</button>
+      <div className="k-invite-buttons">
+        <button className="primary" onClick={send}>{copied === "message" ? "Message copied ✓" : "Send the code"}</button>
+        <button className="secondary" data-testid="invite-copy" onClick={() => copy("code")}>{copied === "code" ? "Copied ✓" : "Copy code"}</button>
+      </div>
+      {copied === "failed" && <p className="muted small" role="status">Couldn't copy here: the code is on screen to read out or type.</p>}
       <button className="link" data-testid="invite-done" onClick={onDone}>Done</button>
     </div>
   );
@@ -306,7 +313,7 @@ export function TwoStepPage() {
               <>
                 <ul className="backup-codes" data-testid="two-step-backup-codes">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
                 <p className="muted small">Each works once if you lose your phone. They're shown only now; the old ones no longer work.</p>
-                <button className="link" onClick={() => navigator.clipboard?.writeText(codes.join("\n"))}>Copy all</button>
+                <button className="link" onClick={() => copyText(codes.join("\n"))}>Copy all</button>
               </>
             ) : (
               <button className="secondary" onClick={async () => {
