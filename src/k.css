@@ -379,15 +379,17 @@ html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color:
   :root:not([data-theme="light"]) .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
 }
 :root[data-theme="dark"] .k-bubble { bottom: auto; top: -20px; animation: k-bub-down 14s linear infinite; }
-/* STOUT cards take turns in four warm tints instead of one brown (10 Dec); special cards keep their own colours */
+/* STOUT tints (10 Dec, the same as the app): only stand-alone cards get a warm tint (Home's "Cheapest … near you" ruby;
+   Your month's Drinks by day ruby and Average pint tan). Lists and forms keep the one card colour */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n+2) { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
-  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n+3) { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
-  :root:not([data-theme="light"])[data-look="glass"] .stack > .card:nth-child(4n) { --k-glass-card: var(--k-card-amber); --k-glass-card-line: var(--k-card-amber-line); --line: var(--k-card-amber-line); }
+  :root:not([data-theme="light"])[data-look="glass"] .card.k-tint-ruby { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
+  :root:not([data-theme="light"])[data-look="glass"] .card.k-tint-tan { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
 }
-:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n+2) { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
-:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n+3) { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
-:root[data-theme="dark"][data-look="glass"] .stack > .card:nth-child(4n) { --k-glass-card: var(--k-card-amber); --k-glass-card-line: var(--k-card-amber-line); --line: var(--k-card-amber-line); }
+:root[data-theme="dark"][data-look="glass"] .card.k-tint-ruby { --k-glass-card: var(--k-card-ruby); --k-glass-card-line: var(--k-card-ruby-line); --line: var(--k-card-ruby-line); }
+:root[data-theme="dark"][data-look="glass"] .card.k-tint-tan { --k-glass-card: var(--k-card-tan); --k-glass-card-line: var(--k-card-tan-line); --line: var(--k-card-tan-line); }
+.k-cheapest { display: grid; gap: 6px; color: var(--text); text-decoration: none; }
+.k-cheapest-main { align-items: baseline; gap: 8px; font-size: 17px; }
+.k-cheapest-price { font-size: 24px; }
 @keyframes k-bub-down { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(105vh); opacity: 0; } }
 
 /* Me: each panel is one tappable card: no underlined words, the chevron on the right, a highlight on hover (mouse

@@ -10,6 +10,7 @@ import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { CityChip } from "../components/CityChip";
 import { ForYou } from "../components/ForYou";
+import { CheapestNearCard } from "../components/CheapestNearCard";
 import { PintsHere } from "../components/PintsHere";
 import { HomePortfolioCard } from "../components/HomePortfolioCard";
 import { FlapText, REPLAY_MS } from "../components/k/FlapText";
@@ -65,6 +66,7 @@ export function HomePage() {
         </Card>
       )}
 
+      <CheapestNearCard pubs={nearby} at={me.at} city={city} />
       <ForYou pubs={nearby} at={me.at} city={city} />
       <RateWhereYouveBeen />
 

@@ -87,3 +87,19 @@ test("Market: the tab crossfades into the board, which shows straight away", asy
   await expect(page.getByTestId("flap-text").first()).toBeVisible();   // the board's MARKET name, never a blank screen
   if (supported) expect(await page.evaluate(() => (window as unknown as { vtCount: number }).vtCount)).toBe(1);
 });
+
+// Stout tints (10 Dec, the same as the app): only stand-alone cards are tinted; lists and forms keep the one card colour
+test("Stout: Home's Cheapest near you card is ruby; Explore's list cards keep the one card colour", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("#/home");
+  const cheapest = page.getByTestId("home-cheapest");
+  await expect(cheapest).toContainText(/Cheapest .+ near you/);
+  const fill = (el: Element) => getComputedStyle(el).getPropertyValue("--k-glass-card").replace(/\s/g, "");
+  expect(await cheapest.evaluate(fill)).toBe("rgba(178,52,64,.2)");
+  await page.goto("#/prices");
+  const cards = page.locator(".stack > .card");
+  await expect(cards.first()).toBeVisible();
+  const fills = await cards.evaluateAll((els, f) => els.map((e) => getComputedStyle(e).getPropertyValue("--k-glass-card").replace(/\s/g, "")), null);
+  expect(new Set(fills).size).toBe(1);
+  expect(fills[0]).not.toBe("rgba(178,52,64,.2)");
+});

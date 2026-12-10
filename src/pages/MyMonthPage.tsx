@@ -52,7 +52,7 @@ export function MyMonthPage() {
             <div className="k-tile-stat"><span className="k-ts-label">Spent</span><span className="k-ts-value" data-testid="month-spent">{w ? gbp(w.spent).replace(/\.00$/, "") : "–"}</span></div>
           </div>
           {w && (
-            <section className="card k-days" aria-label="Drinks by day">
+            <section className="card k-days k-tint-ruby" aria-label="Drinks by day">
               <h2 className="k-label">Drinks by day</h2>
               <div className="k-bars" role="img" aria-label={`Pints redeemed each day: ${w.byDay.map((n, i) => (n ? `${i + 1}${dayEnd(i + 1)} ${n}` : "")).filter(Boolean).join(", ") || "none yet"}`}>
                 {w.byDay.map((n, i) => <span key={i} className="k-bar" style={{ height: `${(n / most) * 100}%` }} />)}
@@ -60,7 +60,7 @@ export function MyMonthPage() {
             </section>
           )}
           {w && w.average != null && (
-            <section className="card k-month-row" aria-label="Average pint">
+            <section className="card k-month-row k-tint-tan" aria-label="Average pint">
               <span><span className="k-ml">Average pint</span><span className="k-mv">{gbp(w.average)}</span></span>
               {w.previous != null && Math.abs(w.average - w.previous) >= 0.01 && (
                 <span className="k-compare" data-testid="month-compare">{penceWords(Math.abs(w.average - w.previous))} {w.average < w.previous ? "cheaper" : "dearer"} than {monthName(londonMonthStart(back + 1)).split(" ")[0].slice(0, 3)}</span>
