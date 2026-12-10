@@ -131,8 +131,8 @@ test("manager: B joins as a manager, manages the pub, sets up two-step, then get
   await expect(b.page.getByTestId("two-step-error")).toContainText("That code didn't work");
   await b.page.getByTestId("two-step-code").fill(totpNow(uri));
   await b.page.getByTestId("two-step-confirm").tap();
+  await expect(b.page.getByTestId("two-step-backup-codes").locator("li")).toHaveCount(10);   // after "Checking…"
   const codes = (await b.page.getByTestId("two-step-backup-codes").locator("li").allTextContents()).map((c) => c.trim());
-  expect(codes).toHaveLength(10);
   expect(codes[0]).toMatch(/^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
   await b.page.getByTestId("two-step-finish").tap();
   await expect(b.page.getByTestId("backup-left")).toHaveText("10 backup codes left.");
@@ -161,7 +161,7 @@ test("OWNER: the weekly report with CSV, a game added and removed, then both rem
   await o.page.goto(`#/account/pubs/${PUB}/report`);
   await expect(o.page.getByTestId("report-visitors")).toBeVisible();
   const [download] = await Promise.all([o.page.waitForEvent("download"), o.page.getByTestId("report-csv").tap()]);
-  expect(download.suggestedFilename()).toMatch(/^pint-trader-the-lamplighter-test-week-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(download.suggestedFilename()).toMatch(/^Pint Trader The Lamplighter \(test\) week \d{4}-\d{2}-\d{2}\.csv$/);
 
   await o.page.goto(`#/account/pubs/${PUB}`);
   await o.page.getByTestId("owner-add-match").tap();

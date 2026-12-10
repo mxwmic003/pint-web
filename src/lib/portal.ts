@@ -138,26 +138,25 @@ export function reportDay(weeksBack: number, timeZone: string, now = new Date())
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
+/** Every cell quoted (like the app), and a cell starting = + - @ gets a ' so a spreadsheet never reads it as a formula */
 const csvCell = (v: unknown) => {
   const s = v == null ? "" : String(v);
-  // Quote when needed, and stop a spreadsheet reading a cell as a formula
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
-  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  return `"${safe.replaceAll('"', '""')}"`;
 };
 
-/** The weekly report as CSV: one line per figure (Section, Figure, Value) */
+/** The weekly report as CSV, exactly the app's rows (Reports.swift): "Metric,Value", then one line per figure */
 export function reportCsv(r: PubWeekReport): string {
-  const rows: [string, string, unknown][] = [["Report", "Pub", r.pub], ["Report", "Week starting", r.week_start]];
-  if (r.sales) rows.push(["Pint Trader sales", "Pints sold", r.sales.pints_sold], ["Pint Trader sales", "Takings", r.sales.takings.toFixed(2)],
-    ["Pint Trader sales", "Redeemed at the bar", r.sales.pints_redeemed], ["Pint Trader sales", "First visits", r.sales.first_visits]);
-  rows.push(["Drinkers", "Came in", r.visitors], ["Drinkers", "For the first time", r.new_visitors]);
-  if (r.ratings.pub_score != null) rows.push(["Drinkers", "Pub score (out of 10)", r.ratings.pub_score.toFixed(1)], ["Drinkers", "Raters", r.ratings.raters ?? 0]);
-  rows.push(["Drinkers", "Pints rated this week", r.ratings.pint_ratings_this_week]);
-  for (const p of r.ratings.best_pints) rows.push(["Drinkers", `Best rated: ${p.drink}`, p.score.toFixed(1)]);
-  rows.push(["Prices", "Listed", r.prices.listed], ["Prices", "Checked this week", r.prices.checked_this_week], ["Prices", "Confirmed by drinkers", r.prices.confirmed_by_drinkers]);
-  if (r.prices.oldest_days != null) rows.push(["Prices", "Oldest price (days)", r.prices.oldest_days]);
-  if (r.area_compare?.pub != null && r.area_compare.area != null)
-    rows.push(["Prices", `Your lager vs ${r.area_compare.district ?? "the area"}`, `${r.area_compare.pub.toFixed(2)} vs ${r.area_compare.area.toFixed(2)}`]);
-  rows.push(["Other", "Games shown", r.games_shown], ["Other", "Deals running", r.deals]);
-  return [["Section", "Figure", "Value"], ...rows].map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
+  const rows: [string, unknown][] = [["Pub", r.pub], ["Week starting", r.week_start], ["Visitors", r.visitors], ["New visitors", r.new_visitors]];
+  if (r.sales) rows.push(["Pints sold", r.sales.pints_sold], ["Takings (£)", r.sales.takings.toFixed(2)],
+    ["Pints redeemed", r.sales.pints_redeemed], ["First visits", r.sales.first_visits]);
+  rows.push(["Pub score", r.ratings.pub_score == null ? "" : r.ratings.pub_score.toFixed(1)],
+    ["Pint ratings this week", r.ratings.pint_ratings_this_week], ["Prices listed", r.prices.listed],
+    ["Prices checked this week", r.prices.checked_this_week], ["Confirmed by drinkers", r.prices.confirmed_by_drinkers],
+    ["Games shown", r.games_shown], ["Deals", r.deals]);
+  for (const p of r.ratings.best_pints) rows.push([`Best pint: ${p.drink}`, p.score.toFixed(1)]);
+  return "Metric,Value\n" + rows.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
 }
+
+/** The file name the app uses: "Pint Trader The Lamplighter week 2026-12-07.csv" */
+export const reportFileName = (r: PubWeekReport) => `Pint Trader ${r.pub.replaceAll("/", "-")} week ${r.week_start}.csv`;

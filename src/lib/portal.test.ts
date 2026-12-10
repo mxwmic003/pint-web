@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancel, canRemove, codeChars, gateStep, logWords, reportCsv, reportDay, roleName, spacedCode, type PubWeekReport } from "./portal";
+import { canCancel, canRemove, codeChars, gateStep, logWords, reportCsv, reportDay, reportFileName, roleName, spacedCode, type PubWeekReport } from "./portal";
 
 describe("the pub portal's helpers", () => {
   it("names roles and spaces codes like the app", () => {
@@ -47,18 +47,19 @@ describe("the pub portal's helpers", () => {
       pub: "The \"Wells\", Hampstead", week_start: "2026-12-07",
       sales: { pints_sold: 12, takings: 64.5, pints_redeemed: 10, first_visits: 3 },
       visitors: "5-10", new_visitors: "fewer than 5",
-      ratings: { pub_score: 7.84, raters: 9, pint_ratings_this_week: 4, best_pints: [{ drink: "=HYPERLINK(1)", score: 8.25 }] },
+      ratings: { pub_score: 7.84, raters: 9, pint_ratings_this_week: 4, best_pints: [{ drink: "=HYPERLINK(1)", score: 8.5 }] },
       prices: { listed: 20, checked_this_week: 6, confirmed_by_drinkers: 3, oldest_days: 40 },
       area_compare: { pub: 5.9, area: 6.1, district: "NW3" }, games_shown: 2, deals: 1,
     };
     const lines = reportCsv(r).trim().split("\n");
-    expect(lines[0]).toBe("Section,Figure,Value");
-    expect(lines[1]).toBe('Report,Pub,"The ""Wells"", Hampstead"');
-    expect(lines).toContain("Pint Trader sales,Takings,64.50");
-    expect(lines).toContain("Drinkers,Pub score (out of 10),7.8");
-    expect(lines).toContain("Drinkers,Best rated: =HYPERLINK(1),8.3");
-    expect(lines).toContain("Prices,Your lager vs NW3,5.90 vs 6.10");
+    expect(lines[0]).toBe("Metric,Value");   // the app's layout (Reports.swift)
+    expect(lines.slice(1, 9)).toEqual(['"Pub","The ""Wells"", Hampstead"', '"Week starting","2026-12-07"', '"Visitors","5-10"',
+      '"New visitors","fewer than 5"', '"Pints sold","12"', '"Takings (£)","64.50"', '"Pints redeemed","10"', '"First visits","3"']);
+    expect(lines).toContain('"Pub score","7.8"');
+    expect(lines.at(-1)).toBe(`"Best pint: =HYPERLINK(1)","8.5"`);
     expect(reportCsv({ ...r, sales: null })).not.toContain("Takings");
-    expect(reportCsv({ ...r, pub: "=cmd()" }).split("\n")[1]).toBe("Report,Pub,'=cmd()");
+    expect(reportCsv({ ...r, ratings: { ...r.ratings, pub_score: null } })).toContain('"Pub score",""');
+    expect(reportCsv({ ...r, pub: "=cmd()" }).split("\n")[1]).toBe(`"Pub","'=cmd()"`);
+    expect(reportFileName({ ...r, pub: "Bar/Kitchen" })).toBe("Pint Trader Bar-Kitchen week 2026-12-07.csv");
   });
 });

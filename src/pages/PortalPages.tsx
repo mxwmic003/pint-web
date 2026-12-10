@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { money, useCity } from "../lib/city";
 import {
   canCancel, canRemove, cancelInvite, codeChars, createInvite, fetchOpenInvites, fetchScans, fetchTeam, fetchTeamLog,
-  fetchWeekReport, joinTeam, logWords, newBackupCodes, removeMember, reportCsv, reportDay, roleName, spacedCode,
+  fetchWeekReport, joinTeam, logWords, newBackupCodes, removeMember, reportCsv, reportDay, reportFileName, roleName, spacedCode,
   type NewInvite, type PubRole, type TeamMember,
 } from "../lib/portal";
 import { serverMessage } from "../lib/sim";
@@ -178,7 +178,7 @@ function Report({ pubId }: { pubId: number }) {
   function download() {
     if (!r) return;
     const url = URL.createObjectURL(new Blob([reportCsv(r)], { type: "text/csv" }));
-    const name = `pint-trader-${r.pub.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-week-${r.week_start}.csv`;
+    const name = reportFileName(r);
     const a = Object.assign(document.createElement("a"), { href: url, download: name });
     a.click();
     URL.revokeObjectURL(url);
