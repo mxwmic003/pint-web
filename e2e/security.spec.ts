@@ -32,6 +32,7 @@ function accountColumns(): { table: string; column: string }[] {
 }
 
 test("A sees only A's own account id in every table, and can't change or delete B's rows", async () => {
+  test.setTimeout(120_000);   // one request per table with an account column, and the list grows with each SQL file (45 s was too tight by 10 Dec)
   const a = await signedIn("A"), b = await signedIn("B");
   const cols = accountColumns();
   expect(cols.length).toBeGreaterThan(20);
