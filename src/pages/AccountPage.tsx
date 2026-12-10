@@ -100,7 +100,7 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
       <Card title="Leaderboard name">
         <LeaderboardNameControl />
       </Card>
-      <p className="muted small note">Buying pints stays in the iPhone app. Your Wallet tab shows what you hold, with each pint's QR code for the bar.</p>
+      <p className="muted small note">Your Wallet tab shows the pints you hold, with each pint's QR code for the bar.</p>
     </div>
   );
 }

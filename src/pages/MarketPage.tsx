@@ -1,3 +1,4 @@
+import { buyingOpen } from "../lib/payments";
 import { useCity } from "../lib/city";
 import { LIVE_SQL } from "../config";
 import { useMemo, useState } from "react";
@@ -106,6 +107,8 @@ export function MarketPage() {
 
       {/* above the list, so it never moves while the rows and bar lines load */}
       <div className="k-board-actions">
+        {/* Buy at a pub (real pints) while buying is open: real money on, or the TEST project (the app's Market toggle) */}
+        {buyingOpen(rate.live) && <Link to="/market/pubs" className="button k-buy" data-testid="market-buy-at-pub">Buy at a pub</Link>}
         {!rate.live && <Link to="/market/buy" className="button k-buy" data-testid="market-buy-pint">Buy a pint</Link>}
         {LIVE_SQL.auctions && <Link to="/market/auctions" className="button secondary-button">Auctions</Link>}
       </div>

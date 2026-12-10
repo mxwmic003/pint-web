@@ -608,3 +608,25 @@ label.check input { width: 22px; height: 22px; }
 .map-key-glass .pin-glass { fill: rgba(255, 243, 224, .16); }
 .map-key-glass .pin-edge { stroke: #FFF3E0; }
 .map-key-glass.empty .pin-edge { stroke: #B8A88F; stroke-dasharray: 2.5 2; }
+
+/* Web checkout (10 Dec, the app's BuyPintView): the order card, the pint stepper, Stripe's card form, Bought, offers */
+.k-buy-order { display: grid; gap: 10px; }
+.k-buy-order > .row-between { align-items: center; min-height: 32px; }
+.k-buy-order > .row-between + .row-between { border-top: 1px solid var(--line); padding-top: 10px; }
+.k-buy-qty strong { font-size: 17px; }
+.k-stepper { display: inline-flex; gap: 8px; }
+.k-stepper button { width: 44px; height: 44px; padding: 0; font-size: 20px; border-radius: 12px; }
+.k-buy-credit { cursor: pointer; border-top: 1px solid var(--line); padding-top: 10px; }
+.k-buy-credit input { width: 24px; height: 24px; accent-color: var(--k-amber, #FFB81C); }
+.k-buy-total .number { font-size: 20px; }
+.k-buy-card { display: grid; gap: 12px; }
+.k-stripe-box { min-height: 120px; }
+.k-bought .card { display: grid; gap: 10px; justify-items: center; }
+.k-bought-seal { font-size: 56px; line-height: 1; margin: 8px 0 0; }
+.k-offer { display: grid; gap: 8px; }
+.k-offer progress { width: 100%; height: 6px; accent-color: var(--k-amber, #FFB81C); }
+.k-offer .right { text-align: right; }
+.k-mode-explainer { gap: 10px; align-items: flex-start; }
+.k-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.k-stat { padding: 12px; }
+.k-not-yet .rows { opacity: .75; }

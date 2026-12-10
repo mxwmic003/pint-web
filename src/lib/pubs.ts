@@ -336,3 +336,12 @@ export function labelsMatching(labels: { label: string; pubs: number }[], text: 
     .sort((a, b) => Number(starts(b.label)) - Number(starts(a.label)) || b.pubs - a.pubs || a.label.localeCompare(b.label))
     .slice(0, limit).map((l) => l.label);
 }
+
+/** Some pubs by id, in the order given (the app's fetchCheapestPubs reads the pubs after cheapest_pubs_for) */
+export async function fetchPubsByIds(ids: number[]): Promise<Pub[]> {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from("pubs").select(PUB_COLUMNS).in("id", ids);
+  if (error) throw error;
+  const byId = new Map((data as unknown as Pub[]).map((p) => [p.id, tidy(p)]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
