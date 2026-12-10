@@ -142,3 +142,26 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - **Dark version:** the same pint with a **transparent background** (outline `#FFF3E0`, beer `#FFB81C`), for iOS dark icons, where the system adds its own dark tile: `design/icon/k-icon-dark.svg` / `k-icon-dark-1024.png`. On the web it's the browser-tab icon in dark mode (web Home Screen icons can't switch with dark mode).
 - iOS also has a **tinted** version (a single-colour version of the pint).
 - On the web: apple-touch-icon at 180, manifest icons at 192 and 512, plus a 512 maskable version (a smaller pint, inside Android's round safe zone), with `theme_color #2A1706` and `background_color #2A1706`. Made by `node scripts/make-icons.mjs`.
+
+## 8. k-reference-2 screens (10 Dec)
+
+References: `design/k-reference-2/` (KPub, KMe, KPassport, KYourMonth, KFriends and `overview.png`). Screenshots in
+`design/k-screenshots/extra/` (light and dark). Every behaviour the screens had before is kept.
+
+- **KPub:** the header with **I'm here** (it scrolls to the rating box and starts the "I'm here" check), the address,
+  Open now and Directions, and the score line ("7.8 / 10 · 12 ratings · 4 verified", or "No score yet"). Chips for what's
+  showing and up to 4 confirmed features. **In your Wallet** ("You have N pints here", Use at the bar). **Prices at the
+  bar**: each price with its deal, how sure we are ("Needs a check" when old), and the practice **MARKET** price with
+  today's move; a row opens the drink's market page when it trades. **Seen a price here?** with BOUNTY ×2, the photo
+  buttons and Report a price.
+- **KMe:** initials, name, the gear; tiles **Pubs / Prices / Points**; every card carries a live one-line summary
+  (passport, month, crawls, Price Scout, Pint IOUs, Friends). The **credibility band** shows only on your own Me page,
+  and stays hidden until there is a credibility score (Recommendations 1b, on hold).
+- **KPassport:** the city line "London 12 / 40" (areas with at least 3 pubs) and "Next stamp: a pint in X"; a grid of
+  stamped area tiles and dashed "?" tiles; the counts, badges and stamp lists below as before.
+- **KYourMonth:** "December so far" with the month picker; tiles **Drinks / Units / Spent**; Drinks by day; the
+  average pint with "31p cheaper than Nov" in **neutral amber** (never green or red: spending less isn't a score).
+  Spent, by day and average come from your Wallet tickets (refunded or cancelled ones left out, London days).
+- **KFriends:** a "Checked in at …" card with Check out (or "📍 Check in at a pub"); the **Pint IOUs** summary card;
+  feed items as cards with initials and a link to the pub. The reference's "seat saved" card is left out: the web has no
+  "my saved seat" read yet.
