@@ -65,7 +65,7 @@ test("overscroll: html is the gradient's top colour (lager in light mode, stout 
   await page.goto("#/home");
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(42, 23, 6)");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(14, 8, 6)");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(62, 52, 42)");
   await page.goto("#/market");
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe("rgb(10, 9, 7)");
 });

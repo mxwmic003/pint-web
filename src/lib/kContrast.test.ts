@@ -107,6 +107,22 @@ const pairs: [string, RGB, RGB, number][] = [
   ["map chip (stout): #FFF3E0 on the dark fill over the map", hex("#FFF3E0"), mapChip, BODY],
 ];
 
+// STOUT variety (10 Dec, Michael): a deep ruby band mid-gradient (stout held to the light), a creamy head glow at the top,
+// and cards in four tints. Every text colour is checked on every card tint, over every stop of the gradient (and the head).
+const HEAD = over(hex("#FFE4BC"), 0.2, hex("#0E0806"));                                // the glow at its brightest, over the top
+const STOUT_UNDER: [string, RGB][] = [["the head", HEAD], ["the top", hex("#0E0806")], ["#2A0D10", hex("#2A0D10")],
+  ["the ruby band", hex("#4A1219")], ["#3A1A10", hex("#3A1A10")], ["the bottom", STOUT_LIGHTEST]];
+const STOUT_TINTS: [string, RGB, number][] = [["cream", CREAM, 0.08], ["ruby", hex("#B23440"), 0.2], ["tan", hex("#D6A46C"), 0.16], ["amber", hex("#C47030"), 0.16]];
+for (const [tint, colour, alpha] of STOUT_TINTS) {
+  for (const [where, under] of STOUT_UNDER) {
+    const card = over(colour, alpha, under);
+    pairs.push([`stout: text on a ${tint} card over ${where}`, hex("#FFF3E0"), card, BODY],
+      [`stout: muted on a ${tint} card over ${where}`, hex("#E8CBA0"), card, BODY],
+      [`stout: bad news on a ${tint} card over ${where}`, hex("#FFE1C2"), card, BODY]);
+  }
+}
+for (const [where, under] of STOUT_UNDER) pairs.push([`stout: muted text straight on ${where}`, hex("#E8CBA0"), under, BODY]);
+
 describe("Design K contrast", () => {
   for (const [name, fg, bg, need] of pairs) {
     it(`${name} ≥ ${need}:1`, () => { expect(contrast(fg, bg)).toBeGreaterThanOrEqual(need); });
