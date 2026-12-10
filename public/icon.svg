@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs><clipPath id="glass"><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z"/></clipPath></defs>
-  <rect width="512" height="512" fill="#FFB81C"/>
+  <rect width="512" height="512" fill="#0A0907"/>
   <g transform="translate(79.2 4.4) scale(3.4)">
     <g clip-path="url(#glass)">
-      <rect x="0" y="34" width="104" height="104" fill="#E08A12"/>
+      <rect x="0" y="34" width="104" height="104" fill="#FFB81C"/>
       <circle cx="36" cy="110" r="3" fill="#FFE7A8"/><circle cx="56" cy="122" r="2.5" fill="#FFE7A8"/><circle cx="70" cy="96" r="3" fill="#FFE7A8"/>
       <path d="M0 14 H104 V38 Q90 46 78 38 Q64 30 52 38 Q40 46 26 38 Q12 30 0 38 Z" fill="#FFFFFF"/>
     </g>
-    <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="none" stroke="#2A1706" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="none" stroke="#FFF3E0" stroke-width="4.5" stroke-linejoin="round"/>
   </g>
 </svg>

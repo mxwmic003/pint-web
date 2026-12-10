@@ -141,6 +141,10 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - **9 Dec (Michael):** a **plain amber tile `#FFB81C`** with a big full pint filling most of it (the glass is ~80% of the tile's height): outline `#2A1706`, beer `#E08A12`, white foam head, three `#FFE7A8` bubbles. Source: `design/icon/k-icon.svg`.
 - **Dark version:** the same pint with a **transparent background** (outline `#FFF3E0`, beer `#FFB81C`), for iOS dark icons, where the system adds its own dark tile: `design/icon/k-icon-dark.svg` / `k-icon-dark-1024.png`. On the web it's the browser-tab icon in dark mode (web Home Screen icons can't switch with dark mode).
 - iOS also has a **tinted** version (a single-colour version of the pint).
+- **10 Dec (Michael): the web's Home Screen icon is a black tile `#0A0907` with the amber pint** (the dark version's
+  pint: outline `#FFF3E0`, beer `#FFB81C`, white head, `#FFE7A8` bubbles), the same as the app's icons (main, dark and tinted are all this black tile since 10 Dec). iOS fills a
+  see-through web icon with black anyway, so it's drawn on black on purpose. Source: `design/icon/k-icon-black.svg` and
+  `k-icon-black-maskable.svg`; the light-mode browser tab uses it too. The manifest's `background_color` is `#0A0907`.
 - On the web: apple-touch-icon at 180, manifest icons at 192 and 512, plus a 512 maskable version (a smaller pint, inside Android's round safe zone), with `theme_color #2A1706` and `background_color #2A1706`. Made by `node scripts/make-icons.mjs`.
 
 ## 8. k-reference-2 screens (10 Dec)
