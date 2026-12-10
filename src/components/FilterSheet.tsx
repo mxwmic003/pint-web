@@ -1,4 +1,6 @@
 import { useEffect, useMemo } from "react";
+import { useStored } from "../lib/stored";
+import { PIN_FILL_KEY, type PinFill } from "../lib/pinFill";
 import { FEATURE_GROUPS, type FeatureInfo, type RatingPin } from "../lib/pubs";
 import { LIVE_SQL } from "../config";
 import { featureIcon, filterLabel, MATCH_ON, OPEN_NOW, RATING_DRINK, RATING_PUB, RATING_WELL_KEPT, setFilters, SUN_OUT, toggleFilter, useFilters } from "../lib/filters";
@@ -41,11 +43,12 @@ export function ActiveFilterBar({ features }: { features: FeatureInfo[] }) {
 }
 
 /** The filter sheet (the app's FilterSheet): Sun's out and Open now, the feature groups, ratings, include unconfirmed */
-export function FilterSheet({ open, onClose, count, features, pins, sunReason, city }: {
+export function FilterSheet({ open, onClose, count, features, pins, sunReason, city, onMap = false, busyEnough = false }: {
   open: boolean; onClose: () => void; count: number; features: FeatureInfo[]; pins: Record<number, RatingPin>;
-  sunReason: string | null; city: City;
+  sunReason: string | null; city: City; onMap?: boolean; busyEnough?: boolean;
 }) {
   const filters = useFilters();
+  const [fill, setFill] = useStored(PIN_FILL_KEY, "price");
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -79,6 +82,18 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
           </button>
         </div>
         <div className="sheet-body stack-s">
+          {/* Fill shows (10 Dec): what the map's pint glasses fill up with. Busy only once there's enough data */}
+          {onMap && <section>
+            <h3 id="fill-shows">Fill shows</h3>
+            <div className="segmented" role="group" aria-labelledby="fill-shows" data-testid="fill-shows">
+              {([["price", "Price"], ["rating", "Rating"], ...(busyEnough ? [["busy", "Busy"]] : [])] as [PinFill, string][]).map(([v, label]) => (
+                <button key={v} type="button" aria-pressed={(fill === v) || (v === "price" && fill === "busy" && !busyEnough)} onClick={() => setFill(v)}>{label}</button>
+              ))}
+            </div>
+            <p className="muted small">{fill === "rating" ? "Fuller glass = the pub is rated higher." : fill === "busy" && busyEnough
+              ? "Fuller glass = more Pint Trader people there in the last 2 hours. Empty = not enough data."
+              : "Fuller glass = a cheaper pint than the other pubs on screen."}</p>
+          </section>}
           <section>
             <div className="chips wrap">
               <Chip label="Sun's out" icon={featureIcon(SUN_OUT)} selected={on(SUN_OUT)} onClick={() => toggleFilter(SUN_OUT)} />

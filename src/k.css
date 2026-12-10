@@ -540,3 +540,39 @@ html[data-look] a.k-ious { display: flex; flex-direction: column; gap: 8px; bord
 .k-staff-hero { display: grid; gap: 8px; }
 label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 label.check input { width: 22px; height: 22px; }
+
+/* ---------- Map: pint-glass pins and the key (10 Dec, Michael; the same as the app) ----------
+   Each pub is a little pint glass, filled to the measure picked in Filters (Fill shows: Price / Rating / Busy).
+   Light map: white glass, dark-brown edge, amber beer, cream head. Dark map: a smoky glass with a cream edge. */
+.map-pint { display: inline-flex; align-items: center; gap: 3px; padding: 5px; border: 0; background: transparent; cursor: pointer;
+  position: relative; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45)); }
+.map-pint svg { display: block; }
+.map-pint .pin-glass, .map-key-glass .pin-glass { fill: rgba(255, 255, 255, .94); }
+.map-pint .pin-beer, .map-key-glass .pin-beer { fill: #FFB81C; }
+.map-pint .pin-head, .map-key-glass .pin-head { fill: none; stroke: #FFF6E0; stroke-width: 2; }
+.map-pint .pin-edge, .map-key-glass .pin-edge { fill: none; stroke: #2A1706; stroke-width: 1.8; stroke-linejoin: round; }
+.map-pint.empty .pin-edge { stroke: #6B5A48; stroke-dasharray: 2.5 2; }
+.map-pint-price { padding: 2px 6px; border-radius: 8px; background: #FFFFFF; color: #2A1706; border: 2px solid var(--k-amber, #FFB81C);
+  font: 700 12px var(--k-mono, monospace); }
+.map-pint.bounty svg { filter: drop-shadow(0 0 3px #FFB81C) drop-shadow(0 0 2px #FFB81C); }
+.map-pint.faded { opacity: .55; }
+.map-pint.match-on::after { content: "⚽"; position: absolute; top: -6px; right: -6px; font-size: 13px; line-height: 1; }
+.map-pint:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 0; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .map-pint .pin-glass { fill: rgba(255, 243, 224, .16); }
+  :root:not([data-theme="light"]) .map-pint .pin-edge { stroke: #FFF3E0; }
+  :root:not([data-theme="light"]) .map-pint.empty .pin-edge { stroke: #B8A88F; }
+}
+:root[data-theme="dark"] .map-pint .pin-glass { fill: rgba(255, 243, 224, .16); }
+:root[data-theme="dark"] .map-pint .pin-edge { stroke: #FFF3E0; }
+:root[data-theme="dark"] .map-pint.empty .pin-edge { stroke: #B8A88F; }
+
+/* The key: bottom-left of the map, above the map's credit; solid dark like the map's buttons */
+.map-key { position: absolute; z-index: 3; left: 10px; bottom: 34px; display: grid; gap: 2px; padding: 6px 10px 6px 6px;
+  border-radius: 12px; background: rgba(26, 15, 5, .94); border: 1px solid rgba(255, 255, 255, .45); color: #FFFFFF;
+  font: 600 12px var(--k-font, inherit); pointer-events: none; }
+.map-key-row { display: flex; align-items: center; gap: 6px; }
+.map-key-glass svg { width: 12px; height: 16px; display: block; }
+.map-key-glass .pin-glass { fill: rgba(255, 243, 224, .16); }
+.map-key-glass .pin-edge { stroke: #FFF3E0; }
+.map-key-glass.empty .pin-edge { stroke: #B8A88F; stroke-dasharray: 2.5 2; }

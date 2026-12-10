@@ -18,10 +18,12 @@ import { FilterButton, FilterSheet } from "../components/FilterSheet";
 import { useAuth } from "../lib/auth";
 import { useStored } from "../lib/stored";
 import { fetchFriendsHereMap } from "../lib/friends";
+import { BAND_WORDS, fetchBusyLevels, keyWords, PIN_FILL_KEY, pintSvg, priceFill, ratingFill, type PinFill } from "../lib/pinFill";
 
 // The Map tab (the app's PubMapView and MapClusters): OpenFreeMap tiles (OpenStreetMap data) with MapLibre.
 // What shows at each zoom, like the app: the whole city = numbered bubbles for every pub; an area = bubbles where pubs
-// are close, dots for single pubs (filters apply); streets = every pub as a pin, with price labels on the best value.
+// are close, pint glasses for single pubs (filters apply); streets = every pub as a pint glass, with price labels on the
+// best value. How full each glass is shows "Fill shows" from Filters: price (cheaper = fuller), rating or busy (10 Dec).
 maplibregl.setWorkerUrl(workerUrl);
 const STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" };
 type Zoom = "city" | "area" | "street";
@@ -65,6 +67,14 @@ export function MapPage() {
   const [showFriends] = useStored("friendsMapLayer", false);
   const friendsHere = useQuery({ queryKey: ["friends_here_map", session?.user.id], queryFn: fetchFriendsHereMap, enabled: !!session && showFriends, refetchInterval: 60_000 });
 
+  // Fill shows: Price / Rating / Busy. Busy only once the server has enough data (asked when the map opens, and again
+  // when Busy is picked); until then the glasses show price
+  const [fillChoice] = useStored(PIN_FILL_KEY, "price") as [PinFill, (v: PinFill) => void];
+  const busy = useQuery({ queryKey: ["busy_levels"], queryFn: fetchBusyLevels, enabled: LIVE_SQL.busyPins, staleTime: 0, refetchInterval: 5 * 60_000 });
+  const busyEnough = !!busy.data?.enough;
+  useEffect(() => { if (fillChoice === "busy" && LIVE_SQL.busyPins) busy.refetch(); }, [fillChoice]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const fill: PinFill = fillChoice === "busy" && !busyEnough ? "price" : fillChoice === "rating" || fillChoice === "busy" ? fillChoice : "price";
+
   const latDelta = view ? view.maxLat - view.minLat : 1;
   const zoom = zoomFor(latDelta);
   const points = useQuery({ queryKey: ["pub_points", city.id], queryFn: () => fetchPubPoints(city), staleTime: 30 * 60_000 });
@@ -107,6 +117,24 @@ export function MapPage() {
 
   useEffect(() => { mapRef.current?.setStyle(STYLE[theme]); }, [theme]);
 
+  // How full each pub's glass is, and what it says to a screen reader
+  const levelOf = useMemo(() => {
+    const byPrice = priceFill(onScreen.map((p) => featured(p)).filter((d) => !!d).map((d) => livePrice(d!)));
+    const busyById = new Map((busy.data?.pubs ?? []).map((b) => [b.pub_id, b]));
+    return (pub: Pub): { level: number | null; words: string } => {
+      if (fill === "rating") {
+        const score = inputs.pins[pub.id]?.pub_score;
+        return { level: ratingFill(score), words: score == null ? "not rated enough yet" : `rated ${score.toFixed(1)}` };
+      }
+      if (fill === "busy") {
+        const b = busyById.get(pub.id);
+        return { level: b ? b.level : null, words: b ? `${BAND_WORDS[b.band]} now` : "not enough data on how busy" };
+      }
+      const pint = featured(pub);
+      return { level: byPrice(pint ? livePrice(pint) : null), words: "" };
+    };
+  }, [onScreen, fill, inputs.pins, busy.data]);
+
   // What to draw at this zoom
   const shapes = useMemo(() => {
     if (!view) return [];
@@ -124,9 +152,10 @@ export function MapPage() {
       const byId = new Map(matching.map((p) => [p.id, p]));
       for (const c of clusters(matching, latDelta, lngDelta)) {
         const pub = c.ids.length === 1 ? byId.get(c.ids[0]) : undefined;
-        if (pub) out.push({
-          key: `d:${pub.id}`, lat: pub.latitude, lng: pub.longitude,
-          el: () => button(`map-dot${featured(pub) ? "" : " empty"}`, "", pinLabel(pub, city)), onClick: () => setSelected(pub),
+        const glass = pub && levelOf(pub);
+        if (pub && glass) out.push({
+          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}`, lat: pub.latitude, lng: pub.longitude,
+          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words)), onClick: () => setSelected(pub),
         });
         else bubble(c);
       }
@@ -134,14 +163,14 @@ export function MapPage() {
       // Streets: every pub; price labels on the best value 40 on screen
       const labelled = new Set(matching.filter((p) => featured(p)).sort((a, b) => livePrice(featured(a)!) - livePrice(featured(b)!)).slice(0, 40).map((p) => p.id));
       for (const pub of matching) {
-        const pint = featured(pub);
+        const drink = featured(pub);
         const faded = filters.selected.length > 0 && matchPub(pub, filters, inputs) === "unconfirmed";
+        const glass = levelOf(pub);
         out.push({
-          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${pint ? livePrice(pint) : ""}:${inputs.matchOn?.has(pub.id) ?? false}`, lat: pub.latitude, lng: pub.longitude,
+          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}`, lat: pub.latitude, lng: pub.longitude,
           el: () => {
-            const e = labelled.has(pub.id) && pint
-              ? button("map-pin", money(livePrice(pint), city), pinLabel(pub, city))
-              : button(`map-dot${pint ? "" : " empty"}${LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub) ? " bounty" : ""}`, "", pinLabel(pub, city));
+            const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words));
+            if (LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub)) e.classList.add("bounty");
             if (faded) e.classList.add("faded");
             if (inputs.matchOn?.has(pub.id)) { e.classList.add("match-on"); e.setAttribute("aria-label", `${e.getAttribute("aria-label") ?? pub.name}, match on now`); }
             return e;
@@ -160,7 +189,7 @@ export function MapPage() {
     }
     if (me.at) out.push({ key: "me", lat: me.at.lat, lng: me.at.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
     return out;
-  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data]);
+  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill]);
 
   // Keep the markers in step with the shapes (add new ones, remove old ones)
   useEffect(() => {
@@ -201,6 +230,7 @@ export function MapPage() {
       {zoom !== "city" && filters.selected.length > 0 && pubs.data && matching.length === 0 && <p className="map-note notice small">No pubs here match your filters</p>}
       {me.problem && <p className="map-note notice small">{me.problem}</p>}
       {showSunChip && credit && <p className="map-credit tiny">{credit}</p>}
+      {zoom !== "city" && <MapKey fill={fill} />}
 
       {selected && (
         <div className="map-card card" role="dialog" aria-label={selected.name}>
@@ -218,7 +248,7 @@ export function MapPage() {
       )}
 
       <FilterSheet open={sheet} onClose={() => setSheet(false)} count={matching.length} features={featureList} pins={inputs.pins}
-        sunReason={inputs.sunReason} city={city} />
+        sunReason={inputs.sunReason} city={city} onMap busyEnough={LIVE_SQL.busyPins && busyEnough} />
     </div>
   );
 }
@@ -231,7 +261,29 @@ function button(className: string, text: string, label: string): HTMLElement {
   b.setAttribute("aria-label", label);
   return b;
 }
-const pinLabel = (p: Pub, city: City) => {
-  const pint = featured(p);
-  return pint ? `${p.name}, ${pint.name} ${money(livePrice(pint), city)}` : `${p.name}, no price yet`;
+const pinLabel = (p: Pub, city: City, extra = "") => {
+  const drink = featured(p);
+  return (drink ? `${p.name}, ${drink.name} ${money(livePrice(drink), city)}` : `${p.name}, no price yet`) + (extra ? `, ${extra}` : "");
 };
+
+/** A pub on the map: a little pint glass filled to its level, with the price next to it on the best value */
+function pint(level: number | null, price: string | null, label: string): HTMLElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = `map-pint${level == null ? " empty" : ""}${price ? " priced" : ""}`;
+  b.setAttribute("aria-label", label);
+  b.innerHTML = pintSvg(level);
+  if (price) { const t = document.createElement("span"); t.className = "map-pint-price"; t.textContent = price; b.append(t); }
+  return b;
+}
+
+/** The small key on the map: what a full and an empty glass mean for the measure picked in Filters */
+function MapKey({ fill }: { fill: PinFill }) {
+  const words = keyWords(fill);
+  return (
+    <div className="map-key" role="note" aria-label="Map key" data-testid="map-key">
+      <span className="map-key-row"><span className="map-key-glass" dangerouslySetInnerHTML={{ __html: pintSvg(1) }} />{words.full}</span>
+      <span className="map-key-row"><span className="map-key-glass empty" dangerouslySetInnerHTML={{ __html: pintSvg(null) }} />{words.empty}</span>
+    </div>
+  );
+}
