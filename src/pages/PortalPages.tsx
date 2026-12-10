@@ -198,10 +198,8 @@ function Report({ pubId }: { pubId: number }) {
       {report.isPending ? <PourLoader label="Loading…" /> : !r ? <p className="error" role="alert">{serverMessage(report.error, "Couldn't load the report.")}</p> : (
         <>
           {/* At the top, so it shows on a phone without scrolling (Michael, 10 Dec) */}
-          <div className="k-report-top">
-            <p className="muted small">Week starting {date(`${r.week_start}T12:00:00Z`)}</p>
-            <button className="secondary" data-testid="report-csv" onClick={download}>⬇ Download as CSV</button>
-          </div>
+          <button className="primary" data-testid="report-csv" onClick={download}>⬇ Download this week as CSV</button>
+          <p className="muted small">Week starting {date(`${r.week_start}T12:00:00Z`)}</p>
           {r.sales && (
             <Card title="Pint Trader sales"><dl className="pairs">
               {pair("Pints sold", `${r.sales.pints_sold} (${money(r.sales.takings, city)})`)}

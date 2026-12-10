@@ -540,5 +540,3 @@ html[data-look] a.k-ious { display: flex; flex-direction: column; gap: 8px; bord
 .k-staff-hero { display: grid; gap: 8px; }
 label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 label.check input { width: 22px; height: 22px; }
-.k-report-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.k-report-top .secondary { width: auto; min-height: 44px; padding: 0 16px; }
