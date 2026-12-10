@@ -24,13 +24,22 @@ function lockIsStale(): boolean {
   try { process.kill(pid, 0); return false; } catch { return true; }   // signal 0 only checks the process exists
 }
 
+/** Take the lock in one step: "wx" creates the file only if it doesn't exist, so two runs can never both get it (10 Dec:
+ *  check-then-write let this and the app's ui-tests.sh, which uses noclobber, both start in the same second) */
 function takeLock() {
-  for (let waited = 0; existsSync(LOCK); waited += 10_000) {
-    if (lockIsStale()) { rmSync(LOCK, { force: true }); break; }
-    if (waited === 0) console.log(`The test project is in use (${readFileSync(LOCK, "utf8").trim()}): waiting…`);
+  for (let waited = 0; ; waited += 10_000) {
+    try {
+      writeFileSync(LOCK, `pint-web e2e, started ${new Date().toISOString()}, pid ${process.pid}\n`, { flag: "wx" });
+      return;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+    try {
+      if (lockIsStale()) { rmSync(LOCK, { force: true }); continue; }
+      if (waited === 0) console.log(`The test project is in use (${readFileSync(LOCK, "utf8").trim()}): waiting…`);
+    } catch { continue; }   // the other run let go between the two steps: try again at once
     sleep(10_000);
   }
-  writeFileSync(LOCK, `pint-web e2e, started ${new Date().toISOString()}, pid ${process.pid}\n`);
 }
 
 export default async function globalSetup() {
