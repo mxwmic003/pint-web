@@ -1,5 +1,5 @@
 import { PourLoader } from "../components/k/PourLoader";
-import { fetchFriendsSpots, fetchIous, spotWords, tally } from "../lib/rounds";
+import { fetchFriendsSpots, fetchIous, fetchMyCurrentCheckIn, spotWords, tally } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
 import { PintsHere } from "../components/PintsHere";
 import { FriendQrScanner } from "../components/FriendQrScanner";
@@ -251,19 +251,31 @@ function FeedList({ items, loading, empty, act, onBlock }: {
 }
 
 /** "You're checked in · The Crown · Borough" with Check out (KFriends); otherwise the big Check in button */
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
 function CheckedInCard({ act }: { act: (w: () => Promise<unknown>) => void }) {
   const mine = useQuery({ queryKey: ["my_check_ins_now"], queryFn: () => fetchMyCheckIns(5), refetchInterval: 60_000 });
   const now = mine.data?.find((c) => c.here_now);
+  const seat = useQuery({ queryKey: ["my_current_check_in"], queryFn: fetchMyCurrentCheckIn, refetchInterval: 60_000, enabled: !!now });
+  const seatText = seat.data ? spotWords(seat.data) : "";
   if (!now) return <Link className="button primary" to="/friends/check-in">📍 Check in at a pub</Link>;
   return (
+    <>
     <section className="k-checked-in" aria-label="You're checked in" data-testid="checked-in">
       <div className="row-between">
         <span><span className="k-ci-label">You're checked in</span>
           <Link className="k-ci-pub" to={`/prices/pub/${now.pub_id}`}>{now.pub}{now.area ? ` · ${now.area.split(" · ")[0]}` : ""}</Link></span>
-        <button type="button" className="k-ci-out" onClick={() => act(async () => { await checkInLeave(); await mine.refetch(); })}>Check out</button>
+        <button type="button" className="k-ci-out" onClick={() => act(async () => { await checkInLeave(); await mine.refetch(); await seat.refetch(); })}>Check out</button>
       </div>
-      <p className="k-ci-note">Checking in somewhere else checks you out here. <Link to="/friends/check-in">Check in somewhere else</Link></p>
+      <p className="k-ci-note">Checking in somewhere else checks you out here, and your saved seat ends with it. <Link to="/friends/check-in">Check in somewhere else</Link></p>
     </section>
+    {seat.data && seatText && (
+      <section className="card row-between k-my-seat" data-testid="my-seat" aria-label={`Seat saved at ${seat.data.pub}: ${seatText}, until ${clock(seat.data.here_until)}`}>
+        <span><span className="muted small block">Seat saved at {seat.data.pub}</span><span className="strong">{seatText}</span></span>
+        <span className="mono">{clock(seat.data.here_until)}</span>
+      </section>
+    )}
+    </>
   );
 }
 

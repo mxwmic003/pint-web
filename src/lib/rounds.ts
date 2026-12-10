@@ -23,6 +23,14 @@ export function spotWords(s: Pick<FriendSpot, "spot" | "seats_saved" | "spot_not
   return parts.join(" · ");
 }
 
+/** Where you're checked in now, with your saved seat (37a my_current_check_in, the app's AtTheBar) */
+export interface CurrentCheckIn { check_in_id: number; pub_id: number; pub: string; here_until: string; spot: string | null; spot_note: string | null; seats_saved: number }
+export async function fetchMyCurrentCheckIn(): Promise<CurrentCheckIn | null> {
+  const { data, error } = await supabase.rpc("my_current_check_in");
+  if (error) throw error;
+  return ((data ?? []) as CurrentCheckIn[])[0] ?? null;
+}
+
 /** Open IOUs added up per friend: +2 = they owe you 2, −1 = you owe them 1 (only non-zero, A–Z) */
 export function tally(ious: Iou[]): { friend: string; net: number }[] {
   const m = new Map<string, number>();
