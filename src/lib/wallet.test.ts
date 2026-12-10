@@ -33,7 +33,10 @@ describe("Wallet: the code only for one pint you show at the bar", () => {
       .toEqual(["src/pages/VoucherPage.tsx"]);
     // the rotating secret is never written to storage
     for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/(localStorage|sessionStorage|indexedDB)[^\n]*secret/i);
-    expect(files.filter((f) => /<QrCode/.test(readFileSync(f, "utf8"))).map(rel).sort()).toEqual(["src/pages/FriendsPage.tsx", "src/pages/VoucherPage.tsx"]);
+    expect(files.filter((f) => /<QrCode/.test(readFileSync(f, "utf8"))).map(rel).sort()).toEqual(["src/components/TwoStepGate.tsx", "src/pages/FriendsPage.tsx", "src/pages/PortalPages.tsx", "src/pages/VoucherPage.tsx"]);
+    // the portal's two QRs: the authenticator set-up link and a staff invite code, never a pint
+    expect(readFileSync(join(__dirname, "../components/TwoStepGate.tsx"), "utf8")).toMatch(/<QrCode text=\{enrollment\.uri\}/);
+    expect(readFileSync(join(__dirname, "../pages/PortalPages.tsx"), "utf8")).toMatch(/<QrCode text=\{invite\.code\}/);
     expect(readFileSync(join(__dirname, "../pages/FriendsPage.tsx"), "utf8")).toMatch(/<QrCode text=\{FRIEND_CODE_QR_PREFIX \+/);
     for (const f of files) expect(readFileSync(f, "utf8")).not.toMatch(/redeem_voucher|redeem-pint/i);
   });
