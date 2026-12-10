@@ -19,7 +19,7 @@ test("Delete my account: blocked by a paid pint, then confirmed twice and gone",
     ).split("\n")[0];
 
     await page.goto("#/account");                                // signing in lands on Home (9 Dec); Settings is on Me
-    await page.getByRole("link", { name: "Settings" }).click(); // Me > Settings (the gear)
+    await page.getByTestId("me-settings").tap();                 // Me > Settings (the gear; the Add to Home Screen card mentions Settings too)
     await page.getByRole("link", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "What's deleted" })).toBeVisible();
     await expect(page.getByText("What's kept, anonymously")).toBeVisible();

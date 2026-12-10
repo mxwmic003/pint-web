@@ -39,7 +39,7 @@ export function PassportPage() {
   const stampedAreas = new Set(list.map((x) => x.area).filter(Boolean) as string[]);
   const cityAreas = (labels.data ?? []).filter((a) => a.pubs >= 3);
   const todo = cityAreas.filter((a) => !stampedAreas.has(a.label)).sort((a, b) => b.pubs - a.pubs);
-  const total = Math.max(cityAreas.length, stampedAreas.size);
+  const total = stampedAreas.size + todo.length;   // every area you have a stamp in, plus the busy ones still to get
   const short = (label: string) => label.split(" · ")[0];
 
   return (
