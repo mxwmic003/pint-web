@@ -6,19 +6,30 @@ import { useStored } from "../lib/stored";
 // ExploreView, 2 Dec). The list lives at #/prices and the map at #/map, so old links keep working.
 export const EXPLORE_SHOWS_MAP = "exploreShowsMap";
 
-/** Explore's header row (9 Dec, Michael): the List / Map switch and "Plan a crawl" side by side, in the page instead of
- *  floating over it (on the map they sit across the top; the map's own buttons are one column on the right) */
-export function ExploreBar({ showing }: { showing: "list" | "map" }) {
-  const navigate = useNavigate();
-  const [, setShowsMap] = useStored(EXPLORE_SHOWS_MAP, false);
-  const toMap = showing === "list";
+/** Explore's header row: "Plan a crawl" as a chip under the title (10 Dec, Michael) */
+export function ExploreBar() {
+  if (!LIVE_SQL.crawls) return null;
   return (
     <div className="explore-bar">
-      <button type="button" className="explore-chip explore-toggle" data-testid="explore-toggle"
-        onClick={() => { setShowsMap(toMap); navigate(toMap ? "/map" : "/prices"); }}>
-        {toMap ? "🗺 Map" : "☰ List"}
-      </button>
-      {LIVE_SQL.crawls && <Link className="explore-chip" to="/crawl/plan">🍻 Plan a crawl</Link>}
+      <Link className="explore-chip" to="/crawl/plan">🍻 Plan a crawl</Link>
+    </div>
+  );
+}
+
+/** The floating List | Map switch, bottom-centre just above the tab bar (10 Dec, Michael). On the map it sits in its
+ *  own strip under the map, so it never covers a pin, a button or the map's credit. */
+export function ExploreSwitch({ showing }: { showing: "list" | "map" }) {
+  const navigate = useNavigate();
+  const [, setShowsMap] = useStored(EXPLORE_SHOWS_MAP, false);
+  const go = (map: boolean) => { setShowsMap(map); navigate(map ? "/map" : "/prices"); };
+  return (
+    <div className="explore-switch" role="group" aria-label="Show the pubs as">
+      {(["list", "map"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={showing === v} data-testid={showing === v ? `explore-${v}` : "explore-toggle"}
+          onClick={() => showing !== v && go(v === "map")}>
+          {v === "list" ? "☰ List" : "🗺 Map"}
+        </button>
+      ))}
     </div>
   );
 }

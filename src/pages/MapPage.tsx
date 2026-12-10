@@ -1,4 +1,4 @@
-import { ExploreBar } from "../components/ExplorePill";
+import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { isBounty } from "../lib/pubs";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -187,7 +187,8 @@ export function MapPage() {
   return (
     <div className="map-page">
       <h1 className="visually-hidden">Explore: map</h1>
-      <ExploreBar showing="map" />
+      <ExploreBar />
+      <ExploreSwitch showing="map" />
       <div ref={box} className="map" role="region" aria-label={`Map of ${city.name} pubs`} />
       {failed && <p className="notice map-note">This browser can't draw the map (WebGL is off). The Prices tab has every pub.</p>}
       <div className="map-controls">
