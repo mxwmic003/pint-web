@@ -187,8 +187,10 @@ function Report({ pubId }: { pubId: number }) {
     const url = URL.createObjectURL(new Blob([reportCsv(r)], { type: "text/csv" }));
     const name = reportFileName(r);
     const a = Object.assign(document.createElement("a"), { href: url, download: name });
+    document.body.append(a);   // Safari wants the link on the page, and the file kept a moment while it saves it
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
   const pair = (label: string, value: React.ReactNode, testid?: string) => <><dt>{label}</dt><dd data-testid={testid}>{value}</dd></>;
   return (
@@ -202,6 +204,8 @@ function Report({ pubId }: { pubId: number }) {
       </label>
       {report.isPending ? <PourLoader label="Loading…" /> : !r ? <p className="error" role="alert">{serverMessage(report.error, "Couldn't load the report.")}</p> : (
         <>
+          {/* At the top, so it shows on a phone without scrolling (Michael, 10 Dec) */}
+          <button className="primary" data-testid="report-csv" onClick={download}>⬇ Download this week as CSV</button>
           <p className="muted small">Week starting {date(`${r.week_start}T12:00:00Z`)}</p>
           {r.sales && (
             <Card title="Pint Trader sales"><dl className="pairs">
@@ -229,7 +233,6 @@ function Report({ pubId }: { pubId: number }) {
             {pair("Games shown", r.games_shown)}
             {pair("Deals running", r.deals)}
           </dl></Card>
-          <button className="secondary" data-testid="report-csv" onClick={download}>⬇ Download as CSV</button>
         </>
       )}
     </>

@@ -176,6 +176,7 @@ test("OWNER: the weekly report with CSV, a game added and removed, then both rem
   const o = await personOnIPhone(browser, "OWNER");
   await o.page.goto(`#/account/pubs/${PUB}/report`);
   await expect(o.page.getByTestId("report-visitors")).toBeVisible();
+  await expect(o.page.getByTestId("report-csv")).toBeInViewport();   // on a phone without scrolling (Michael, 10 Dec)
   const [download] = await Promise.all([o.page.waitForEvent("download"), o.page.getByTestId("report-csv").tap()]);
   expect(download.suggestedFilename()).toMatch(/^Pint Trader The Lamplighter \(test\) week \d{4}-\d{2}-\d{2}\.csv$/);
 
