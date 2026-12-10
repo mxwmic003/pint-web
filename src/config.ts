@@ -62,6 +62,8 @@ export const LIVE_SQL = {
   simFixes: true, // 37a-sim-fixes.sql, live 8 Dec (Plan it for me with editable stops, Where your PC went)
   marketNaming: true,  // 38a-market-naming.sql, live 9 Dec (the bar price line, Where to get, pc_rates)
   pubPortal: true,     // 39a-pub-members + 39b-pub-managers + 39c-two-step, live 10 Dec (staff, managers, two-step sign-in)
+  // On the test project only until Michael runs it on live, then true:
+  busyPins: IS_TEST_PROJECT, // 41a-busy-pins.sql (pub_busy_levels: the map's "Fill shows: Busy")
 };
 
 // Where people write to for help (shown on Delete my account)

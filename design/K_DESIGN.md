@@ -88,6 +88,20 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
   a pin, a button or the map's credit. The map's own buttons (**Filters, Sun's out, Find me 📍**) are **one column on
   the right**, below the chip, solid dark with white text. **No Ask bubble on the map.**
 
+**Map pins (10 Dec, Michael; the same in the app)**
+- Each pub is a **little pint glass** (20 × 26, wider at the top). Light map: white glass `rgba(255,255,255,.94)`, edge
+  `#2A1706`, beer `#FFB81C`, a cream head line `#FFF6E0`. Dark map: smoky glass `rgba(255,243,224,.16)`, edge `#FFF3E0`.
+  Empty (nothing to show yet): no beer, dashed edge (`#6B5A48` light, `#B8A88F` dark). The 40 best-value pubs at street
+  zoom carry their price in a white pill next to the glass. Clusters stay numbered amber bubbles.
+- **How full = Filters › "Fill shows: Price / Rating / Busy"** (map only, remembered on the device; Price by default):
+  Price = cheaper is fuller, against the other pubs on screen; Rating = the pub's score out of 10; Busy = people there in
+  the last 2 hours from Pint Trader check-ins and "I'm here" (`pub_busy_levels`, 41a). **Busy only shows once the server
+  says there's enough data**; a pub without data is empty ("not enough data", never "quiet").
+- **The key**: bottom-left of the map, above the map's credit, solid dark `rgba(26,15,5,.94)` with white 12 px text and
+  two mini glasses: Price "Fuller = cheaper / Empty = no price yet"; Rating "Fuller = rated higher / Empty = not rated
+  enough yet"; Busy "Fuller = busier now / Empty = not enough data". Screen readers hear the pub, its price and ", rated
+  8.2" / ", packed now" / ", not enough data on how busy".
+
 **Ticker (Market only)**
 - A single-line strip of Space Mono 13 in amber, scrolling slowly (~18 s a loop), with thin `#2A261F` rules above and below.
 - Each item's move is green ▲ / red ▼, and its price ticks over like the price rows when it changes (9 Dec).
