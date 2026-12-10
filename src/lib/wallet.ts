@@ -37,6 +37,13 @@ export async function fetchMyPints(): Promise<HeldPint[]> {
   return (data ?? []) as unknown as HeldPint[];
 }
 
+/** One pint you hold, for Buy a pint's "In your Wallet" screen (your own only: the vouchers table's row level security) */
+export async function fetchBoughtPint(id: string): Promise<HeldPint | null> {
+  const { data, error } = await supabase.from("vouchers").select(WALLET_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data as unknown as HeldPint | null;
+}
+
 /** The pub scans this (the same text as the app's Voucher.qrText) */
 export const qrText = (code: string) => `pinttrader:voucher:${code}`;
 

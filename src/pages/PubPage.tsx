@@ -22,6 +22,7 @@ import { PintsHere } from "../components/PintsHere";
 import { CheckInHere } from "./FriendsPage";
 import { confirmPrice, describePoints, fetchRewardHistory, photoMessage, photoToJpegBase64, sendPhoto, stillToCheck } from "../lib/rewards";
 import { isBounty } from "../lib/pubs";
+import { buyingOpen, fetchOffers, offerEnded, offerLive, offerStatus, type Offer } from "../lib/payments";
 import { isOn, sportIcon, when } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
@@ -29,7 +30,8 @@ import { Chip } from "../components/FilterSheet";
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
 
-// A pub's page (the app's PubDetailView), minus buying: pubs on Pint Trader say "buy in the iPhone app".
+// A pub's page (the app's PubDetailView). While buying is open (real money on, or the TEST project), tapping a drink at a
+// pub on Pint Trader buys it (#/buy/…) and limited offers show; otherwise there are no Buy buttons (9 Dec decisions).
 // Laid out as KPub (design/k-reference-2, 9 Dec): header with I'm here, chips, Wallet card, Prices at the bar, Seen a price here?
 export function PubPage() {
   const id = Number(useParams().id);
@@ -42,6 +44,8 @@ export function PubPage() {
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
+  const canBuyHere = buyingOpen(usePcRate(city).live) && pub.data?.on_pint_trader === true;
+  const offers = useQuery({ queryKey: ["offers", id], queryFn: () => fetchOffers(id), enabled: canBuyHere, refetchInterval: 30_000 });
 
   if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
@@ -71,9 +75,9 @@ export function PubPage() {
       <PintsHere pubId={p.id} />
       {manages && <Link className="button primary" to={`/account/pubs/${p.id}`}>Manage this pub</Link>}
 
-      {isClosedTonight(p) && <p className="notice strong">🌙 Closed tonight. In the iPhone app you can still buy pints here for another night.</p>}
+      {isClosedTonight(p) && <p className="notice strong">🌙 {canBuyHere ? "Closed tonight. You can still buy pints here for another night." : "Closed tonight."}</p>}
       {p.on_pint_trader
-        ? <p className="notice small">✓ <strong>On Pint Trader.</strong> Buy pints here at these prices in the iPhone app (buying isn't on the web).</p>
+        ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> Buying pints here opens at launch.</p>
         : <p className="notice small">Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>}
 
       {activeDeals.length > 0 && (
@@ -84,12 +88,14 @@ export function PubPage() {
         </Card>
       )}
 
-      {pint ? <PricesAtTheBar drinks={allDrinks} featuredId={pint.id} city={city} /> : (
+      {pint ? <PricesAtTheBar drinks={allDrinks} featuredId={pint.id} city={city} buyAt={canBuyHere ? p.id : null} /> : (
         <section className="card empty">
           <h2>No prices yet</h2>
           <p className="muted">Been to {p.name}? Be the first to add a price.</p>
         </section>
       )}
+
+      {canBuyHere && <LimitedOffers pub={p} offers={(offers.data ?? []).filter((o) => !offerEnded(o) && o.active)} />}
 
       {bounty && (
         <p className="notice bounty-banner" data-testid="bounty">🎯 <strong>Bounty:</strong> no price checked here for 30 days. Report a price or photograph the menu for double Price Scout points.</p>
@@ -149,14 +155,14 @@ function PubChips({ pub }: { pub: Pub }) {
 /** "Prices at the bar" (KPub): every drink with its price, where it stands (Reliable, Likely, Unconfirmed, or "Needs a
  *  check" when it's old) and when it was checked; on the right the practice market price and today's move when the drink
  *  trades there. Tapping a drink that trades opens it on the Market. The featured pint comes first. */
-function PricesAtTheBar({ drinks, featuredId, city }: { drinks: DrinkRow[]; featuredId: number; city: City }) {
+function PricesAtTheBar({ drinks, featuredId, city, buyAt }: { drinks: DrinkRow[]; featuredId: number; city: City; buyAt: number | null }) {
   const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 30_000 });
   const rate = usePcRate(city);
   const byName = new Map((market.data ?? []).map((m) => [m.drink_name.toLowerCase(), m]));
   const anyTrades = drinks.some((d) => byName.has(d.name.toLowerCase()));
   return (
     <section className="card k-bar-prices" aria-label="Prices at the bar">
-      <div className="row-between"><h2 className="k-label">Prices at the bar</h2>{anyTrades && <span className="k-hint">tap a drink</span>}</div>
+      <div className="row-between"><h2 className="k-label">Prices at the bar</h2>{buyAt ? <span className="k-hint">tap a drink to buy</span> : anyTrades && <span className="k-hint">tap a drink</span>}</div>
       <ul className="k-bar-rows">
         {drinks.map((d) => {
           const m = byName.get(d.name.toLowerCase());
@@ -181,7 +187,8 @@ function PricesAtTheBar({ drinks, featuredId, city }: { drinks: DrinkRow[]; feat
           );
           return (
             <li key={d.id}>
-              {m ? <Link className="k-bar-row" to={`/market/drink/${encodeURIComponent(m.drink_name)}`}>{body}</Link>
+              {buyAt && d.available !== false ? <Link className="k-bar-row" to={`/buy/${buyAt}/${d.id}`} data-testid="buy-drink" aria-label={`Buy ${d.name}, ${money(livePrice(d), city)}`}>{body}</Link>
+               : m ? <Link className="k-bar-row" to={`/market/drink/${encodeURIComponent(m.drink_name)}`}>{body}</Link>
                  : <div className="k-bar-row">{body}</div>}
             </li>
           );
@@ -471,4 +478,31 @@ function Showing({ pubId, city }: { pubId: number; city: City }) {
 function NudgeTaste({ pub }: { pub: Pub }) {
   useEffect(() => { saveTaste(noteOpened(loadTaste(), pub)); }, [pub.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
+}
+
+/** Limited offers (the app's OfferCard): "first 20 Guinness at £4", counting down, with "Lock it in" while it's live */
+function LimitedOffers({ pub, offers }: { pub: Pub; offers: Offer[] }) {
+  const { city } = useCity();
+  if (!offers.length) return null;
+  return (
+    <section aria-label="Limited offers" className="stack-s">
+      <h2 className="label-accent">Limited offers</h2>
+      {offers.map((o) => {
+        const drink = pub.drinks.find((d) => d.id === o.drink_id);
+        if (!drink) return null;
+        const live = offerLive(o);
+        const sold = o.total_pints ? o.sold_pints / o.total_pints : 0;
+        return (
+          <section key={o.id} className={`hero k-offer${live ? "" : " faded"}`} data-testid="offer-card">
+            <div className="row-between"><span className="label">LIMITED OFFER</span>{live && <span className="small strong">⏱ until {new Date(o.ends_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: city.time_zone })}</span>}</div>
+            <div className="row-between"><h3 className="hero-title">{drink.name}</h3>
+              <span className="right"><s className="hero-muted small mono block">{money(drink.price, city)}</s><span className="hero-number"><span>{money(o.offer_price, city)}</span></span></span></div>
+            <progress max={1} value={sold} aria-label="Sold so far" />
+            <div className="row-between hero-muted small strong"><span>{offerStatus(o)}</span><span>Max {o.max_per_person} per person</span></div>
+            {live && <Link className="button primary-on-hero" to={`/buy/${pub.id}/${drink.id}?offer=${o.id}`}>Lock it in · {money(o.offer_price, city)}</Link>}
+          </section>
+        );
+      })}
+    </section>
+  );
 }

@@ -13,7 +13,9 @@ test("a visitor sees the menu, deals, trust badges and What's here", async ({ pa
   await openPub(page, "The Lamplighter (test)");
   await expect(page.getByText("1 Lamp Lane, London WC2N 5AA")).toBeVisible();
   await expect(page.getByText("Open now")).toBeVisible();              // open all day in the test seed
-  await expect(page.getByText(/On Pint Trader\./)).toBeVisible();
+  // On Pint Trader, and buying is open on TEST: no notice, the menu says "tap a drink to buy" (the app's PubDetailView)
+  await expect(page.getByText(/On Pint Trader\./)).toHaveCount(0);
+  await expect(page.getByText("tap a drink to buy")).toBeVisible();
   await expect(page.getByText("🏷️ Happy hour: 20% off")).toBeVisible();
   await expect(page.getByText("Every day · 00:00–23:59")).toBeVisible();
   const menu = page.getByRole("region", { name: "Prices at the bar" });   // KPub (9 Dec): one list, the featured pint first

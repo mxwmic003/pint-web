@@ -22,7 +22,7 @@ export function WalletPage() {
         <PageHeader title="Wallet" />
         <section className="card empty">
           <h2>Sign in to see your Wallet</h2>
-          <p className="muted">Pints you buy in the iPhone app show here too, so you can check what you hold.</p>
+          <p className="muted">Pints you buy on the web or in the iPhone app show here, so you can check what you hold.</p>
           <Link className="button primary" to="/account">Sign in</Link>
         </section>
       </div>
@@ -45,7 +45,7 @@ export function WalletPage() {
       {pints.isFetched && all.length === 0 && (
         <section className="card empty">
           <h2>No pints yet</h2>
-          <p className="muted">Buy a pint at any pub on Pint Trader in the iPhone app and it lands here.</p>
+          <p className="muted">Buy a pint at any pub on Pint Trader and it lands here.</p>
         </section>
       )}
 

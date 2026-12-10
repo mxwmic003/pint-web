@@ -50,6 +50,10 @@ const router = createHashRouter([
       // Pages with charts load on demand, so the market list opens quickly
       { path: "market/drink/:name", lazy: () => import("./pages/DrinkPage").then((m) => ({ Component: m.DrinkPage })) },
       { path: "market/buy", lazy: () => import("./pages/BuyPracticePage").then((m) => ({ Component: m.BuyPracticePage })) },
+      // Buying a real pint (WEB_CHECKOUT_PLAN.md): Stripe's script loads only on this screen
+      { path: "buy/:pubId/:drinkId", lazy: () => import("./pages/BuyPintPage").then((m) => ({ Component: m.BuyPintPage })) },
+      { path: "market/pubs", lazy: () => import("./pages/BuyAtPubPage").then((m) => ({ Component: m.BuyAtPubPage })) },
+      { path: "market/pubs/:drink", lazy: () => import("./pages/BuyAtPubPage").then((m) => ({ Component: m.BuyDrinkPage })) },
       { path: "market/where/:drink", lazy: () => import("./pages/WhereToGetPage").then((m) => ({ Component: m.WhereToGetPage })) },
       { path: "market/portfolio", lazy: () => import("./pages/PortfolioPage").then((m) => ({ Component: m.PortfolioPage })) },
       { path: "market/news", element: <NewsPage /> },

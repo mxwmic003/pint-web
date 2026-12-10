@@ -104,7 +104,7 @@ export function PricesPage() {
                 </ul>
               )}
           </section>
-          <p className="muted small note">Prices are per {servingLabel(city)}, from pubs, their websites and drinkers. Buying pints is in the iPhone app.</p>
+          <p className="muted small note">Prices are per {servingLabel(city)}, from pubs, their websites and drinkers. Pubs on Pint Trader sell pints ahead at these prices.</p>
         </>
       )}
 

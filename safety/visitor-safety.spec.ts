@@ -115,6 +115,12 @@ test("public functions work for visitors and never return account ids", async ({
 test("the live site: right keys, no secrets, security policy on", async ({ request }) => {
   const html = await (await request.get(SITE)).text();
   expect(html).toContain('http-equiv="Content-Security-Policy"');
+  // The policy lets in only what's listed here; the web checkout (10 Dec) added Stripe's documented addresses, nothing else
+  const policy = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1] ?? "";
+  const outside = [...new Set(policy.match(/https:\/\/[^\s;]+|wss:\/\/[^\s;]+/g) ?? [])].filter((h) => !/supabase\.co$/.test(h)).sort();
+  expect(outside).toEqual(["https://*.ingest.de.sentry.io", "https://*.ingest.sentry.io", "https://*.ingest.us.sentry.io",
+    "https://*.js.stripe.com", "https://*.stripe.com", "https://api.stripe.com", "https://challenges.cloudflare.com",
+    "https://hooks.stripe.com", "https://js.stripe.com", "https://tiles.openfreemap.org"]);
   const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((m) => new URL(m[1], SITE).href);
   expect(scripts.length).toBeGreaterThan(0);
   let js = "";
