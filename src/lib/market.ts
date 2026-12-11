@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 export type { SimDrink } from "./sim";
 export { fetchSimMarket } from "./sim";
 
@@ -9,8 +10,8 @@ export interface IndexSeries {
 }
 export interface PintStats { pubs: number; priced_pubs: number; needed: number; unlocked: boolean; indices: IndexSeries[] | null }
 
-export async function fetchPintStats(): Promise<PintStats> {
-  const { data, error } = await supabase.rpc("pint_stats");
+export async function fetchPintStats(city: City): Promise<PintStats> {
+  const { data, error } = await supabase.rpc("pint_stats", cityArg(city));
   if (error) throw error;
   return data as PintStats;
 }

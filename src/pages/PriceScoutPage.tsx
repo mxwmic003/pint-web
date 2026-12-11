@@ -111,8 +111,9 @@ export function PriceScoutPage() {
 function ScoutBoards({ cityName }: { cityName: string }) {
   const [area, setArea] = useState("");
   const typed = useDeferredValue(area.trim());
-  const week = useQuery({ queryKey: ["scout_of_the_week"], queryFn: fetchScoutOfTheWeek });
-  const board = useQuery({ queryKey: ["scout_leaderboard", typed], queryFn: () => fetchScoutLeaderboard(typed.length >= 2 ? typed : null) });
+  const { city } = useCity();
+  const week = useQuery({ queryKey: ["scout_of_the_week", city.id], queryFn: () => fetchScoutOfTheWeek(city) });
+  const board = useQuery({ queryKey: ["scout_leaderboard", city.id, typed], queryFn: () => fetchScoutLeaderboard(typed.length >= 2 ? typed : null, city) });
   const me = week.data?.me;
   const areaTitle = typed.length >= 2 ? typed : cityName;
   return (

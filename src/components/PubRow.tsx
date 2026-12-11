@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { distanceText, featured, isDeal, livePrice, metres, type Pub } from "../lib/pubs";
 import { money, type City } from "../lib/city";
+import { CityPrice } from "./CityPrice";
 import type { Match } from "../lib/filters";
 import { listLine, sportIcon, isOn } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
@@ -26,7 +27,7 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
         </span>
         {pint ? (
           <span className="row-right">
-            <span className="number">{money(livePrice(pint), city)}</span>
+            <CityPrice price={livePrice(pint)} ml={pint.serving_ml} city={city} />
             {isDeal(pint) && <span className="deal-tag">DEAL</span>}
           </span>
         ) : <span className="muted small">No price yet</span>}

@@ -1,17 +1,22 @@
 import { supabase } from "./supabase";
-import { cityClock, type City } from "./city";
+import { LIVE_SQL } from "../config";
+import { cityClock, comparePrice, LONDON, type City } from "./city";
 
 // Pubs, their drinks, features, ratings and deals: the same tables and functions as the app (Database.swift,
 // PubFeatures.swift, RatingsData.swift, Deals.swift). Pubs never send the owner's account id (on_pint_trader instead).
 export const PUB_COLUMNS =
   "id, name, area, latitude, longitude, on_pint_trader, address, closed_until, opening_schedule, " +
-  "drinks(id, name, type, price, live_price, source, price_checked_at, reporters, available, ai_confidence, source_url)";
+  "drinks(id, name, type, price, live_price, source, price_checked_at, reporters, available, ai_confidence, source_url" +
+  // A drink's own size (42a; null = the city's size): only asked for where 42a has run, or live would refuse the query
+  (LIVE_SQL.capeTown ? ", serving_ml)" : ")");
 
 export type OpeningSchedule = Record<string, string[][]>;
 export interface DrinkRow {
   id: number; name: string; type: string; price: number; live_price: number | null; source: string | null;
   price_checked_at: string | null; reporters: number | null; available: boolean | null; ai_confidence: string | null;
   source_url: string | null;
+  /** The size this price is for, in ml (42a). Missing or null = the city's size (568 London, 500 Cape Town) */
+  serving_ml?: number | null;
 }
 export interface Pub {
   id: number; name: string; area: string; latitude: number; longitude: number; on_pint_trader: boolean | null;
@@ -122,6 +127,9 @@ export function areasMatching(points: AreaPoint[], text: string, limit = 12): { 
 export const livePrice = (d: DrinkRow) => d.live_price ?? d.price;
 export const isDeal = (d: DrinkRow) => livePrice(d) < d.price - 0.001;
 export const featured = (p: Pub): DrinkRow | undefined => p.drinks[0];
+/** The price used to compare and rank drinks: at the city's compare size (500 ml in Cape Town, 42a). In London every
+ *  price is a pint, so this is just the price */
+export const rankPrice = (d: DrinkRow, city: City) => (city.id === LONDON ? livePrice(d) : comparePrice(livePrice(d), d.serving_ml, city));
 /** The bounty map (27a): no price checked here in 30 days, so a report or photo earns double Price Scout points */
 export const isBounty = (p: { drinks: { price: number | null; price_checked_at: string | null }[] }, now = Date.now()) =>
   !p.drinks.some((d) => d.price != null && d.price_checked_at != null && Date.parse(d.price_checked_at) > now - 30 * 86_400_000);
@@ -259,8 +267,9 @@ export function dealSchedule(r: PriceRule): string {
 
 // MARK: report a price (signed in)
 export const DRINK_TYPES = ["Lager", "Ale", "Pale Ale", "IPA", "Stout", "Cider", "Alcohol-free"];
-export async function reportPrice(pubId: number, drinkName: string, drinkType: string, price: number) {
-  const { error } = await supabase.from("price_reports").insert({ pub_id: pubId, drink_name: drinkName, drink_type: drinkType, price });
+/** servingMl: Cape Town's "Size" (42a); London sends none, exactly as today */
+export async function reportPrice(pubId: number, drinkName: string, drinkType: string, price: number, servingMl?: number) {
+  const { error } = await supabase.from("price_reports").insert({ pub_id: pubId, drink_name: drinkName, drink_type: drinkType, price, ...(servingMl ? { serving_ml: servingMl } : {}) });
   if (error) throw error;
 }
 export async function fetchCatalogue(): Promise<{ name: string; type: string }[]> {

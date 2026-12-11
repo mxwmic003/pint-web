@@ -1,0 +1,140 @@
+import { test, expect, type Page } from "@playwright/test";
+import { personOnIPhone } from "./helpers";
+
+// Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): listed only to testers (A is one, B and
+// guests aren't), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
+// Town" card from the city's box (worked out here, never sent), and no buying there yet. London stays exactly as it was.
+
+const IN_CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
+/** London chosen by hand earlier, so the first-visit guess doesn't pick Cape Town by itself */
+const londonChosen = (page: Page) => page.addInitScript(() => {
+  if (!sessionStorage.getItem("seeded")) {
+    localStorage.setItem("city", "london"); localStorage.setItem("cityPickedByHand", "1"); sessionStorage.setItem("seeded", "1");
+  }
+});
+const cityChoices = (page: Page) => page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).locator("option");
+
+test("guests and non-testers see London only; a tester also sees Cape Town", async ({ browser, page }) => {
+  await page.goto("#/home");
+  await expect(cityChoices(page)).toHaveText(["London"]);
+
+  const b = await personOnIPhone(browser, "B");
+  await b.page.goto("#/home");
+  await expect(cityChoices(b.page)).toHaveText(["London"]);
+  await b.context.close();
+
+  const a = await personOnIPhone(browser, "A");
+  await a.page.goto("#/home");
+  await expect(cityChoices(a.page)).toHaveText(["London", "Cape Town"]);
+  await a.context.close();
+});
+
+test("a tester in Cape Town: R prices with the size, per 500 ml under ranked prices, ranked per 500 ml", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/prices");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.getByRole("button", { name: "Cheapest" }).tap();
+  const rows = page.locator("li").filter({ hasText: "CPT (test)" });
+  await expect(rows.first()).toBeVisible();
+  await expect(rows.first()).toContainText(/R\d+(\.\d\d)?/);
+  await expect(rows.first()).not.toContainText("£");
+  const per = page.getByTestId("per-compare");
+  await expect(per.first()).toHaveText(/^R\d+(\.\d\d)? per 500 ml$/);
+  await expect(rows.first()).toContainText(/R\d+(\.\d\d)? · \d+ ml/);   // the size with the price
+  // Cheapest means cheapest per 500 ml
+  const values = (await per.allInnerTexts()).map((t) => Number(t.replace(/^R/, "").replace(/ per 500 ml$/, "")));
+  expect(values).toEqual([...values].sort((x, y) => x - y));
+  await context.close();
+});
+
+test("London is unchanged: £, no size, no per line", async ({ page }) => {
+  await page.goto("#/prices");
+  await expect(page.locator("li").filter({ hasText: "(test)" }).first()).toContainText("£");
+  await expect(page.getByTestId("per-compare")).toHaveCount(0);
+  await expect(page.getByText(/ · \d+ ml$/)).toHaveCount(0);
+});
+
+test("You're in Cape Town: offered once per trip, from this device's location", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A", { geolocation: IN_CAPE_TOWN, permissions: ["geolocation"] });
+  await londonChosen(page);
+  await page.goto("#/home");
+  const card = page.getByTestId("city-here");
+  await expect(card).toContainText("You're in Cape Town. Switch to Cape Town?");
+  await card.getByRole("button", { name: "Not now" }).tap();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "For you", exact: true })).toBeVisible();
+  await expect(card).toHaveCount(0);                                   // not again this trip
+  // back in London, then in Cape Town again: a new trip, so it's offered again; Switch changes the city
+  await context.setGeolocation({ latitude: 51.5074, longitude: -0.1278 });
+  await page.reload();
+  // seen outside Cape Town's box: the trip is over (kept only in this browser)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cityTripAnswered"))).toBeNull();
+  await context.setGeolocation(IN_CAPE_TOWN);
+  await page.reload();
+  await card.getByRole("button", { name: "Switch" }).tap();
+  await expect(page.getByTestId("city-chip").first()).toContainText("Cape Town");
+  await context.close();
+});
+
+test("a guest in Cape Town isn't offered a city they can't see", async ({ browser }) => {
+  const context = await browser.newContext({ geolocation: IN_CAPE_TOWN, permissions: ["geolocation"] });
+  const page = await context.newPage();
+  await londonChosen(page);
+  await page.goto("#/home");
+  await expect(page.getByRole("heading", { name: "For you", exact: true })).toBeVisible();
+  await expect(page.getByTestId("city-here")).toHaveCount(0);
+  await context.close();
+});
+
+test("Bree Street Beerhouse (on Pint Trader): 'Buying isn't open in Cape Town yet', no Buy rows; Report a price asks the size", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/prices");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.goto("#/prices/pub/178");
+  await expect(page.getByRole("heading", { level: 1, name: "Bree Street Beerhouse CPT (test)" })).toBeVisible();
+  await expect(page.getByText("Buying isn't open in Cape Town yet")).toBeVisible();
+  await expect(page.getByTestId("buy-drink")).toHaveCount(0);
+  await expect(page.getByText("R50 · 330 ml")).toBeVisible();          // Heineken: its own size on the menu
+  await expect(page.getByText("R55 · 500 ml")).toBeVisible();
+
+  await page.getByRole("button", { name: /Report a price/ }).tap();
+  const form = page.getByRole("region", { name: "Report a price" });
+  const size = form.getByLabel("Size");
+  await expect(size.locator("option")).toHaveText(["330 ml", "340 ml", "440 ml", "500 ml", "750 ml"]);
+  await expect(size).toHaveValue("500");
+  await size.selectOption("440");
+  await expect(form.getByLabel(/Price for a 440 ml \(R\)/)).toBeVisible();
+  await context.close();
+});
+
+test("Where to get Castle Lite in Cape Town: cheapest per 500 ml first, with the size and the per line", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/prices");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.goto(`#/market/where/${encodeURIComponent("Castle Lite")}`);
+  const rows = page.getByTestId("where-row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("Sea Point Taproom CPT (test)");
+  await expect(rows.nth(0)).toContainText("R38 · 440 ml");
+  await expect(rows.nth(0)).toContainText("R43.18 per 500 ml");
+  await expect(rows.nth(1)).toContainText("Kloof Tavern CPT (test)");
+  await expect(rows.nth(1)).toContainText("R50 per 500 ml");
+  await expect(rows.nth(2)).toContainText("Obs Tap CPT (test)");
+  await expect(rows.nth(2)).toContainText("R52 per 500 ml");
+  await context.close();
+});
+
+test("Buy at a pub in Cape Town: Castle Lager at R prices, and buying isn't open there", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/prices");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.goto("#/market/pubs");
+  await expect(page.getByTestId("buying-not-open-city").first()).toHaveText("Buying isn't open in Cape Town yet");
+  await page.getByTestId("buy-drink-row").filter({ hasText: "Castle Lager" }).first().tap();
+  await expect(page.getByText("LAGER · CAPE TOWN")).toBeVisible();
+  await expect(page.getByTestId("drink-price")).toHaveText("R48.48");
+  await expect(page.locator(".k-stat").filter({ hasText: "Lowest now" })).toContainText("R45");
+  await expect(page.locator(".k-stat").filter({ hasText: "Highest now" })).toContainText("R55");
+  await context.close();
+});

@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { fetchPubsByIds, type Pub } from "./pubs";
+import { cityArg, type City } from "./city";
 
 // The real market (the app's MarketData.swift): every drink across London's pubs, for Market > Buy at a pub.
 // Real prices, never practice ones. London only for now, as in the app (Cape Town needs multi-currency first).
@@ -10,8 +11,8 @@ export interface MarketDrink {
 export const changeOf = (d: MarketDrink) => d.avg_price - d.price_24h_ago;
 export const changePercentOf = (d: MarketDrink) => (d.price_24h_ago > 0 ? (changeOf(d) / d.price_24h_ago) * 100 : 0);
 
-export async function fetchMarketOverview(): Promise<MarketDrink[]> {
-  const { data, error } = await supabase.rpc("market_overview");
+export async function fetchMarketOverview(city: City): Promise<MarketDrink[]> {
+  const { data, error } = await supabase.rpc("market_overview", cityArg(city));
   if (error) throw error;
   return (data ?? []) as MarketDrink[];
 }
@@ -30,8 +31,8 @@ export function sortMarket(rows: MarketDrink[], sort: MarketSort): MarketDrink[]
 }
 
 /** The pubs selling a drink cheapest right now, cheapest first. onApp: true = on Pint Trader (you can buy there) */
-export async function fetchCheapestPubs(drink: string, limit = 10, onApp = true): Promise<Pub[]> {
-  const { data, error } = await supabase.rpc("cheapest_pubs_for", { p_drink_name: drink, p_limit: limit, p_on_app: onApp });
+export async function fetchCheapestPubs(drink: string, city: City, limit = 10, onApp = true): Promise<Pub[]> {
+  const { data, error } = await supabase.rpc("cheapest_pubs_for", { p_drink_name: drink, p_limit: limit, p_on_app: onApp, ...cityArg(city) });
   if (error) throw error;
   return fetchPubsByIds(((data ?? []) as { pub_id: number }[]).map((r) => Number(r.pub_id)));
 }
@@ -42,8 +43,8 @@ export interface MarketPoint { at: string; price: number }
 /** The chart ranges, as the app's: 1H, 1D (the default), 1W, 1M */
 export const MARKET_RANGES = [{ label: "1H", value: 1 }, { label: "1D", value: 24 }, { label: "1W", value: 24 * 7 }, { label: "1M", value: 24 * 30 }];
 
-export async function fetchMarketHistory(drink: string, hours: number): Promise<MarketPoint[]> {
-  const { data, error } = await supabase.rpc("market_history", { p_drink_name: drink, p_hours: hours });
+export async function fetchMarketHistory(drink: string, hours: number, city: City): Promise<MarketPoint[]> {
+  const { data, error } = await supabase.rpc("market_history", { p_drink_name: drink, p_hours: hours, ...cityArg(city) });
   if (error) throw error;
   return (data ?? []) as MarketPoint[];
 }

@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 
 // The practice market (Pint Credits, no real money): the same server functions as the app's SimData.swift and
 // Trading.swift. Every rule (prices, fees, limits, names) is checked on the server.
@@ -104,7 +105,7 @@ export interface WeekendCup {
   status: "upcoming" | "live" | "finishing" | "finished"; starts_at: string; ends_at: string; next_starts_at: string;
   rows: CupRow[]; my_badges: { week: string; place: number }[];
 }
-export const fetchWeekendCup = (limit = 20) => rpc<WeekendCup>("weekend_cup", { p_limit: limit });
+export const fetchWeekendCup = (city: City, limit = 20) => rpc<WeekendCup>("weekend_cup", { p_limit: limit, ...cityArg(city) });
 /** False if the name isn't shown any more */
 export const reportLeaderboardName = (name: string) => rpc<boolean>("report_leaderboard_name", { p_name: name, p_reason: null });
 

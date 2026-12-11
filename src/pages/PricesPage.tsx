@@ -2,7 +2,7 @@ import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { fetchPubsIn, featured, isDeal, livePrice, metres, searchPubs, type Pub } from "../lib/pubs";
+import { fetchPubsIn, featured, isDeal, livePrice, metres, rankPrice, searchPubs, type Pub } from "../lib/pubs";
 import { money, servingLabel, useCity } from "../lib/city";
 import { applyFilters, matchPub, setFilters, useFilters } from "../lib/filters";
 import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
@@ -42,14 +42,14 @@ export function PricesPage() {
   const sorted = useMemo(() => {
     // distance from you, or from the city centre the list is showing until you tap "Near me"
     const dist = (p: Pub) => metres(centre.lat, centre.lng, p.latitude, p.longitude);
-    const price = (p: Pub) => livePrice(featured(p)!);
+    const price = (p: Pub) => rankPrice(featured(p)!, city);   // per 500 ml in Cape Town (42a)
     let list: Pub[];
     if (sort === "nearest") list = [...filtered].sort((a, b) => dist(a) - dist(b));
     else if (sort === "cheapest") list = filtered.filter((p) => featured(p)).sort((a, b) => price(a) - price(b));
     else list = me.at ? filtered.filter((p) => featured(p) && dist(p) < 1600).sort((a, b) => price(a) - price(b)) : [];
     return list.slice(0, 50);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered, sort, me.at, centre.lat, centre.lng]);
+  }, [filtered, sort, me.at, centre.lat, centre.lng, city]);
 
   const searching = query.length >= 2;
   const results = useMemo(() => {

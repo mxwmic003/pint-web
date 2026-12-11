@@ -5,7 +5,7 @@ import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
-import { money, servingLabel, useCity, type City } from "../lib/city";
+import { type City, LONDON, money, priceWithSize, servingLabel, useCity } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
   fetchMyAnswers, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
@@ -44,7 +44,9 @@ export function PubPage() {
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
-  const canBuyHere = buyingOpen(usePcRate(city).live) && pub.data?.on_pint_trader === true;
+  const pcLive = usePcRate(city).live;
+  // Buying is open (real money on, or TEST), the city sells pints (Cape Town doesn't yet, 42a) and the pub is on Pint Trader
+  const canBuyHere = buyingOpen(pcLive) && city.buying_enabled && pub.data?.on_pint_trader === true;
   const offers = useQuery({ queryKey: ["offers", id], queryFn: () => fetchOffers(id), enabled: canBuyHere, refetchInterval: 30_000 });
 
   if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
@@ -77,7 +79,7 @@ export function PubPage() {
 
       {isClosedTonight(p) && <p className="notice strong">🌙 {canBuyHere ? "Closed tonight. You can still buy pints here for another night." : "Closed tonight."}</p>}
       {p.on_pint_trader
-        ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> Buying pints here opens at launch.</p>
+        ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> {buyingOpen(pcLive) && !city.buying_enabled ? `Buying isn't open in ${city.name} yet` : "Buying pints here opens at launch."}</p>
         : <p className="notice small">Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>}
 
       {activeDeals.length > 0 && (
@@ -172,7 +174,7 @@ function PricesAtTheBar({ drinks, featuredId, city, buyAt }: { drinks: DrinkRow[
           const body = (
             <>
               <span className="k-bar-name">{d.name}{d.id === featuredId && <span className="k-featured"> · Featured</span>}</span>
-              <span className="k-bar-price">{money(livePrice(d), city)}{isDeal(d) && <s className="muted tiny mono"> {money(d.price, city)}</s>}</span>
+              <span className="k-bar-price">{priceWithSize(livePrice(d), d.serving_ml, city)}{isDeal(d) && <s className="muted tiny mono"> {money(d.price, city)}</s>}</span>
               <span className={`k-bar-trust ${stale ? "bad" : ""}`}>
                 {d.available === false && <span className="bad strong">✕ Out of stock · </span>}
                 {stale ? "Needs a check" : <span className={`confidence ${level.toLowerCase()}`}>{level}</span>}
@@ -233,6 +235,9 @@ function ReportPubProblem({ pubId }: { pubId: number }) {
 }
 
 /** Report a price (the app's ReportPriceView), within the city's price limits */
+/** The sizes Report a price offers in Cape Town (42a, the same list as the app) */
+const REPORT_SIZES = [330, 340, 440, 500, 750];
+
 function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; startDrink?: string; onDone: () => void }) {
   const queryClient = useQueryClient();
   const catalogue = useQuery({ queryKey: ["catalogue"], queryFn: fetchCatalogue, staleTime: 3600_000 });
@@ -241,6 +246,8 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   const known = (n: string) => pub.drinks.find((d) => d.name.toLowerCase() === n.toLowerCase()) ?? catalogue.data?.find((d) => d.name.toLowerCase() === n.toLowerCase());
   const [type, setType] = useState(known(name)?.type ?? "Lager");
   const [price, setPrice] = useState(first ? livePrice(first).toFixed(2) : "");
+  const asksSize = city.id !== LONDON;   // Cape Town asks the size (42a); London asks none
+  const [size, setSize] = useState(500);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
@@ -250,7 +257,7 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   async function send() {
     setSending(true);
     try {
-      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100);
+      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined);
       // Points for it (Price Scout): the server decides; show what happened, like the app
       const row = LIVE_SQL.rewards ? (await fetchRewardHistory(1).catch(() => []))[0] : undefined;
       setMessage({ text: row ? `Thanks! Your price is in. ${describePoints(row.points, row.status, row.reason)}` : "Thanks! 🍺 Your price is in.", error: false });
@@ -269,7 +276,12 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
       <label>Type
         <select value={type} onChange={(e) => setType(e.target.value)}>{[...new Set([...DRINK_TYPES, type])].map((t) => <option key={t}>{t}</option>)}</select>
       </label>
-      <label>Price for a {servingLabel(city)} ({city.currency_symbol})
+      {asksSize && (
+        <label>Size
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>{REPORT_SIZES.map((ml) => <option key={ml} value={ml}>{ml} ml</option>)}</select>
+        </label>
+      )}
+      <label>Price for a {asksSize ? `${size} ml` : servingLabel(city)} ({city.currency_symbol})
         <input type="number" inputMode="decimal" step="0.05" min={city.price_min} max={city.price_max} value={price} onChange={(e) => setPrice(e.target.value)} />
       </label>
       {!valid && price !== "" && <p className="muted small">Prices between {money(city.price_min, city)} and {money(city.price_max, city)}.</p>}

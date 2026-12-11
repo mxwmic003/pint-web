@@ -6,10 +6,12 @@ import type { City } from "./city";
 import type { MatchInputs } from "./filters";
 import { byPub, fetchScreenings } from "./matchday";
 import { LIVE_SQL } from "../config";
+import { useCity } from "./city";
 
 /** Games pubs are showing in the next 36 hours (30a), by pub; refreshed every few minutes */
 export function useScreenings() {
-  const q = useQuery({ queryKey: ["screenings"], queryFn: () => fetchScreenings(), enabled: LIVE_SQL.matchDay, staleTime: 2 * 60_000, refetchInterval: 5 * 60_000 });
+  const { city } = useCity();
+  const q = useQuery({ queryKey: ["screenings", city.id], queryFn: () => fetchScreenings(city), enabled: LIVE_SQL.matchDay, staleTime: 2 * 60_000, refetchInterval: 5 * 60_000 });
   return useMemo(() => byPub(q.data ?? []), [q.data]);
 }
 

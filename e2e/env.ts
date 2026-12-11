@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -59,4 +59,9 @@ export async function ensureDeleteAccount(): Promise<void> {
     : await call("POST", "/admin/users", { email: accounts.DELETE.email, password: accounts.DELETE.password, email_confirm: true });
   if (!r.ok) throw new Error(`Couldn't make the DELETE test account (HTTP ${r.status})`);
 }
-export const scraperDir = join(ENV_FILE, "..");
+export const scraperDir = join(ENV_FILE, "..");   // where .env and the shared lock live
+/** Where the test project's scripts come from (setup.sh reset): pint-scraper's main checkout, never whatever branch the
+ *  shared folder happens to be on (11 Dec: an old branch's reset.sql cleared 42a's Cape Town tester list). The scripts
+ *  still read the logins from the shared folder's .env. PINT_SCRAPER_SCRIPTS overrides it. */
+const MAIN_CHECKOUT = join(homedir(), "Projects/pint-scraper-main");
+export const scriptsDir = process.env.PINT_SCRAPER_SCRIPTS ?? (existsSync(join(MAIN_CHECKOUT, "supabase/test-project/setup.sh")) ? MAIN_CHECKOUT : scraperDir);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { CITIES_TABLE } from "../config";
+import { useAuth } from "./auth";
 
 // Which city: the ONE place the web gets a city's money, time zone, map area and price limits from (city-ready, per
 // pint-scraper's CAPE_TOWN_PLAN.md). Read from the server's `cities` table (the app chat's step A1); until that table
@@ -21,6 +22,8 @@ export interface City {
   price_min: number;          // the smallest price people can report or set
   price_max: number;
   serving_ml: number;         // what "a pint" means there: 568 London, 500 Cape Town
+  compare_ml: number;         // the size prices are compared and ranked at: 568 London, 500 Cape Town
+  launch_status: "public" | "testers";   // 42a: Cape Town is listed only to accounts on the server's tester list
   live: boolean;
   buying_enabled: boolean;
   /** Where "Sun's out" gets its weather (null = none yet for this city). Not in the plan's list: suggested for A1. */
@@ -34,7 +37,7 @@ export const BUILT_IN_CITIES: City[] = [{
   id: "london", name: "London", country: "GB", currency: "GBP", currency_symbol: "£", locale: "en_GB",
   time_zone: "Europe/London", centre_lat: 51.515, centre_lng: -0.115,
   min_lat: 51.28, min_lng: -0.52, max_lat: 51.70, max_lng: 0.34,
-  price_min: 1, price_max: 20, serving_ml: 568, live: true, buying_enabled: true,
+  price_min: 1, price_max: 20, serving_ml: 568, compare_ml: 568, launch_status: "public", live: true, buying_enabled: true,
   weather_source: "met_office", short_whole_amounts: false,
 }];
 
@@ -43,7 +46,7 @@ export interface ServerCity {
   id: string; name: string; country: string; currency: string; currency_symbol: string; whole_amounts_short: boolean;
   locale: string; time_zone: string; centre_lat: number; centre_lon: number; min_lat: number; min_lon: number;
   max_lat: number; max_lon: number; price_min: number | string; price_max: number | string; serving_ml: number;
-  buying_enabled: boolean; weather_source?: string | null;
+  compare_ml?: number; launch_status?: "public" | "testers"; buying_enabled: boolean; weather_source?: string | null;
 }
 // Where "Sun's out" gets its weather: not in cities() (yet), and only London has a source
 const WEATHER: Record<string, string> = { london: "met_office" };
@@ -53,7 +56,8 @@ export function fromServer(r: ServerCity): City {
     id: r.id, name: r.name, country: r.country, currency: r.currency, currency_symbol: r.currency_symbol, locale: r.locale,
     time_zone: r.time_zone, centre_lat: Number(r.centre_lat), centre_lng: Number(r.centre_lon),
     min_lat: Number(r.min_lat), min_lng: Number(r.min_lon), max_lat: Number(r.max_lat), max_lng: Number(r.max_lon),
-    price_min: Number(r.price_min), price_max: Number(r.price_max), serving_ml: Number(r.serving_ml), live: true,
+    price_min: Number(r.price_min), price_max: Number(r.price_max), serving_ml: Number(r.serving_ml),
+    compare_ml: Number(r.compare_ml ?? r.serving_ml), launch_status: r.launch_status ?? "public", live: true,
     buying_enabled: !!r.buying_enabled, short_whole_amounts: !!r.whole_amounts_short,
     weather_source: r.weather_source ?? WEATHER[r.id] ?? null,
   };
@@ -74,14 +78,17 @@ function storedCity(): string | null {
 
 /** The chosen city (remembered in this browser), the list of live cities, and a way to switch */
 export function useCity(): { city: City; cities: City[]; choose: (id: string) => void } {
-  const { data: cities = BUILT_IN_CITIES } = useQuery({ queryKey: ["cities"], queryFn: fetchCities, staleTime: 60 * 60_000 });
+  // Per account (42a): testers also get Cape Town, so the list is reloaded on sign-in and sign-out
+  const { session } = useAuth();
+  const { data: cities = BUILT_IN_CITIES } = useQuery({ queryKey: ["cities", session?.user.id ?? "guest"], queryFn: fetchCities, staleTime: 60 * 60_000 });
   const [chosen, setChosen] = useState<string | null>(storedCity);
   useEffect(() => {
     const onChange = () => setChosen(storedCity());
     window.addEventListener("city-changed", onChange);
     return () => window.removeEventListener("city-changed", onChange);
   }, []);
-  const city = cities.find((c) => c.id === chosen) ?? cities[0];
+  // A city that isn't listed for this account (signed out, or not a tester) falls back to London
+  const city = cities.find((c) => c.id === chosen) ?? cities.find((c) => c.id === LONDON) ?? cities[0];
   const choose = (id: string) => {
     try { localStorage.setItem(KEY, id); } catch { /* fine */ }
     setChosen(id);
@@ -90,13 +97,34 @@ export function useCity(): { city: City; cities: City[]; choose: (id: string) =>
   return { city, cities, choose };
 }
 
-/** Money in the city's currency: "£5.90", "R45", "R45.50" */
+/** Money in the city's currency, exactly as the server's format_price (22a): "£5.90", "R45", "R45.50" */
 export function money(value: number, city: City): string {
-  const whole = Math.abs(value - Math.round(value)) < 0.005;
+  const abs = Math.abs(value);
+  const whole = Math.abs(abs - Math.round(abs)) < 0.005;
   const digits = city.short_whole_amounts && whole ? 0 : 2;
-  return new Intl.NumberFormat(city.locale.replace("_", "-"), {
-    style: "currency", currency: city.currency, minimumFractionDigits: digits, maximumFractionDigits: digits,
-  }).format(value);
+  return `${value < 0 ? "−" : ""}${city.currency_symbol}${abs.toFixed(digits)}`;
+}
+
+export const LONDON = "london";
+/** The city argument for the server's city-aware functions (42a): sent only outside London, so London's calls stay
+ *  exactly as they are on live */
+export const cityArg = (city: City): { p_city?: string } => (city.id === LONDON ? {} : { p_city: city.id });
+
+/** "440 ml": a drink's own size, shown only outside London when it's known (London prices are pints, as today) */
+export function sizeText(servingMl: number | null | undefined, city: City): string | null {
+  return city.id !== LONDON && servingMl ? `${servingMl} ml` : null;
+}
+/** "R45 · 440 ml" outside London when the size is known; otherwise just the price */
+export function priceWithSize(price: number, servingMl: number | null | undefined, city: City): string {
+  const size = sizeText(servingMl, city);
+  return size ? `${money(price, city)} · ${size}` : money(price, city);
+}
+/** The server's compare_price: the price at the city's compare size, rounded to 2 places */
+export const comparePrice = (price: number, servingMl: number | null | undefined, city: City) =>
+  Math.round((price * city.compare_ml) / (servingMl || city.serving_ml) * 100) / 100;
+/** "R51 per 500 ml", under prices that are compared or ranked; null in London (unchanged there) */
+export function perCompareText(price: number, servingMl: number | null | undefined, city: City): string | null {
+  return city.id === LONDON ? null : `${money(comparePrice(price, servingMl, city), city)} per ${city.compare_ml} ml`;
 }
 
 /** "pint" or "500 ml": what a price is for in this city */

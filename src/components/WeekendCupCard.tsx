@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchWeekendCup, type WeekendCup } from "../lib/sim";
 import { percentText } from "../lib/format";
 import { ReportName } from "./ReportName";
+import { useCity } from "../lib/city";
 
 // The weekend cup: Friday 6pm to Sunday 11:59pm London time, ranked by % gain among people who trade that weekend.
 // A badge for the top 3, no prizes. The server works it all out; this only shows it.
@@ -37,7 +38,8 @@ function subtitle(cup: WeekendCup | undefined): string {
 }
 
 export function WeekendCupCard() {
-  const { data: cup } = useQuery({ queryKey: ["weekend_cup"], queryFn: () => fetchWeekendCup(20), refetchInterval: 60_000 });
+  const { city } = useCity();
+  const { data: cup } = useQuery({ queryKey: ["weekend_cup", city.id], queryFn: () => fetchWeekendCup(city, 20), refetchInterval: 60_000 });
   const [message, setMessage] = useState<string | null>(null);
   return (
     <section className="card">
