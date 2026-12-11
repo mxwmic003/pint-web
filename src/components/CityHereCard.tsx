@@ -16,7 +16,7 @@ export function CityHereCard({ at }: { at: { lat: number; lng: number } | null }
     navigator.permissions.query({ name: "geolocation" }).then((p) => {
       if (p.state !== "granted") return;
       navigator.geolocation.getCurrentPosition((pos) => { if (live) setSpot({ lat: pos.coords.latitude, lng: pos.coords.longitude }); },
-        () => {}, { timeout: 8000, maximumAge: 10 * 60_000 });
+        () => {}, { timeout: 8000, maximumAge: 0 });   // fresh: a cached spot could be from the last city
     }).catch(() => {});
     return () => { live = false; };
   }, [at]);

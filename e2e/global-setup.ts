@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { accounts, ensureDeleteAccount, scraperDir } from "./env";
+import { accounts, ensureDeleteAccount, scraperDir, scriptsDir } from "./env";
 import { testPsql } from "./helpers";
 
 // Before every run: wait for the test project to be free (the app's UI tests use the same project and accounts), then
@@ -45,7 +45,7 @@ function takeLock() {
 export default async function globalSetup() {
   if (process.env.E2E_READ_ONLY === "1") return;
   takeLock();
-  const reset = join(scraperDir, "supabase/test-project/setup.sh");
+  const reset = join(scriptsDir, "supabase/test-project/setup.sh");
   if (!existsSync(reset)) throw new Error(`Can't find ${reset}`);
   execFileSync("zsh", [reset, "reset"], { stdio: "pipe" });
   await ensureDeleteAccount();
