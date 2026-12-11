@@ -3,10 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchTradeFeed } from "../lib/sim";
 import { pc } from "../lib/format";
 import { Ago, Card } from "./PageHeader";
+import { useCity } from "../lib/city";
 
 /** Live trades across the practice market (no names: people show as "a trader", bots as "the market") */
 export function TradeFeed({ limit = 8 }: { limit?: number }) {
-  const { data: trades = [] } = useQuery({ queryKey: ["trade_feed", limit], queryFn: () => fetchTradeFeed(limit), refetchInterval: 10_000 });
+  const { city } = useCity();
+  const { data: trades = [] } = useQuery({ queryKey: ["trade_feed", city.id, limit], queryFn: () => fetchTradeFeed(city, limit), refetchInterval: 10_000 });
   if (!trades.length) return null;
   return (
     <Card title="Live trades" subtitle="Updates every 10 seconds">

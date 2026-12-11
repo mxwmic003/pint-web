@@ -1,5 +1,10 @@
 import { supabase } from "./supabase";
 import { cityArg, type City } from "./city";
+import { LIVE_SQL } from "../config";
+
+/** The practice market's city (42b: a separate market and PC balance per city). Sent only outside London, and only
+ *  where 42b has run */
+const simCity = (city: City) => (LIVE_SQL.cityPractice ? cityArg(city) : {});
 
 // The practice market (Pint Credits, no real money): the same server functions as the app's SimData.swift and
 // Trading.swift. Every rule (prices, fees, limits, names) is checked on the server.
@@ -24,30 +29,30 @@ export interface SimDrink {
   drink_name: string; drink_type: string | null; price: number; open_price: number; real_price: number;
   trades_today: number; news: string | null;
 }
-export const fetchSimMarket = () => rpc<SimDrink[]>("sim_market");
+export const fetchSimMarket = (city: City) => rpc<SimDrink[]>("sim_market", simCity(city));
 
 export interface PricePoint { at: string; price: number }
-export const fetchSimHistory = (drink: string, hours: number) =>
-  rpc<PricePoint[]>("sim_history_for", { p_drink_name: drink, p_hours: hours });
+export const fetchSimHistory = (drink: string, hours: number, city: City) =>
+  rpc<PricePoint[]>("sim_history_for", { p_drink_name: drink, p_hours: hours, ...simCity(city) });
 
 export interface SimTrade { side: "buy" | "sell"; quantity: number; price: number; traded_at: string; is_bot: boolean }
-export const fetchRecentTrades = (drink: string) => rpc<SimTrade[]>("sim_recent_trades", { p_drink_name: drink });
+export const fetchRecentTrades = (drink: string, city: City) => rpc<SimTrade[]>("sim_recent_trades", { p_drink_name: drink, ...simCity(city) });
 
 export interface FeedTrade extends SimTrade { drink_name: string; is_mine: boolean }
-export const fetchTradeFeed = (limit = 20) => rpc<FeedTrade[]>("sim_trade_feed", { p_limit: limit });
+export const fetchTradeFeed = (city: City, limit = 20) => rpc<FeedTrade[]>("sim_trade_feed", { p_limit: limit, ...simCity(city) });
 
 export interface Candle { at: string; open: number; high: number; low: number; close: number; volume: number; people_volume: number }
 export const CANDLE_INTERVALS = [
   { label: "5m", minutes: 5 }, { label: "15m", minutes: 15 }, { label: "1h", minutes: 60 },
   { label: "4h", minutes: 240 }, { label: "1D", minutes: 1440 },
 ] as const;
-export const fetchCandles = (drink: string, minutes: number, count = 200) =>
-  rpc<Candle[]>("sim_candles", { p_drink_name: drink, p_minutes: minutes, p_count: count });
+export const fetchCandles = (drink: string, minutes: number, city: City, count = 200) =>
+  rpc<Candle[]>("sim_candles", { p_drink_name: drink, p_minutes: minutes, p_count: count, ...simCity(city) });
 
 // MARK: Order book
 export interface BookLevel { side: "bid" | "ask"; price: number; quantity: number; orders: number; issuer: boolean }
 export interface MarketStats { last_price: number | null; volume_24h: number; trades_24h: number }
-export const fetchInstrument = (drink: string) => rpc<number | null>("practice_instrument", { p_drink_name: drink });
+export const fetchInstrument = (drink: string, city: City) => rpc<number | null>("practice_instrument", { p_drink_name: drink, ...simCity(city) });
 export const fetchOrderBook = (instrument: number, depth?: number) =>
   rpc<BookLevel[]>("order_book", depth ? { p_instrument: instrument, p_depth: depth } : { p_instrument: instrument });
 export const fetchMarketStats = async (instrument: number) =>
@@ -57,7 +62,7 @@ export interface MyOrder {
   id: number; instrument_id: number; drink_name: string; side: "bid" | "ask"; type: string; price: number | null;
   quantity: number; filled: number; status: string; cancel_reason: string | null; created_at: string;
 }
-export const fetchMyOrders = () => rpc<MyOrder[]>("my_orders", { p_market: "practice" });
+export const fetchMyOrders = (city: City) => rpc<MyOrder[]>("my_orders", { p_market: "practice", ...simCity(city) });
 export interface PlacedOrder { id: number; quantity: number; filled: number; status: string }
 export const placeOrder = (instrument: number, buy: boolean, price: number, quantity: number) =>
   rpc<PlacedOrder>("place_order", {
@@ -66,39 +71,56 @@ export const placeOrder = (instrument: number, buy: boolean, price: number, quan
 export const cancelOrder = (id: number) => rpc<unknown>("cancel_order", { p_order: id });
 
 // MARK: Your account
-export interface SimAccount { display_name: string; cash: number }
+/** Your practice account in one city. start_cash: what that city started everyone with (100 PC London, 1000 PC Cape
+ *  Town, 42b), for the move since the start */
+export interface SimAccount { display_name: string; cash: number; start_cash: number }
 export interface Holding { drink_name: string; quantity: number; avg_cost: number; price: number }
 
-export async function fetchSimAccount(): Promise<SimAccount | null> {
+/** What practice accounts start with in this city (42b's sim_account start_cash: 100 PC London, 1000 PC Cape Town).
+ *  Before 42b, or signed out: London's 100 */
+export async function fetchStartCash(city: City): Promise<number> {
+  if (!LIVE_SQL.cityPractice) return STARTING_CREDITS;
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return STARTING_CREDITS;
+  const r = await rpc<{ start_cash: number } | null>("sim_account", simCity(city)).catch(() => null);
+  return r?.start_cash != null ? Number(r.start_cash) : STARTING_CREDITS;
+}
+
+export async function fetchSimAccount(city: City): Promise<SimAccount | null> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return null;
-  // Your own row only (row level security)
+  if (LIVE_SQL.cityPractice) {
+    // 42b: sim_account(p_city) per city, never the account id; null or joined false = no practice account here yet
+    const r = await rpc<{ joined: boolean; display_name: string | null; cash: number | null; start_cash: number } | null>("sim_account", simCity(city));
+    return r?.joined && r.cash != null ? { display_name: r.display_name ?? "", cash: Number(r.cash), start_cash: Number(r.start_cash) } : null;
+  }
+  // Your own row only (row level security); London's, before 42b
   const { data, error } = await supabase.from("sim_accounts").select("display_name, cash").eq("user_id", auth.user.id).maybeSingle();
   if (error) throw error;
-  return data as SimAccount | null;
+  return data ? { ...(data as { display_name: string; cash: number }), start_cash: STARTING_CREDITS } : null;
 }
-export const fetchHoldings = () => rpc<Holding[]>("sim_portfolio");
-export const tradeAtBest = (drink: string, buy: boolean, quantity: number) =>
-  rpc<SimAccount>("sim_trade", { p_drink_name: drink, p_side: buy ? "buy" : "sell", p_quantity: quantity });
+export const fetchHoldings = (city: City) => rpc<Holding[]>("sim_portfolio", simCity(city));
+export const tradeAtBest = (drink: string, buy: boolean, quantity: number, city: City) =>
+  rpc<SimAccount>("sim_trade", { p_drink_name: drink, p_side: buy ? "buy" : "sell", p_quantity: quantity, ...simCity(city) });
 
-export async function joinSimMarket(): Promise<SimAccount> {
+export async function joinSimMarket(city: City): Promise<SimAccount> {
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   const name = (user?.user_metadata?.display_name as string | undefined)?.trim() || user?.email?.split("@")[0] || "Trader";
-  return rpc<SimAccount>("sim_join", { p_display_name: name });
+  return rpc<SimAccount>("sim_join", { p_display_name: name, ...simCity(city) });
 }
 
 // MARK: Portfolio analysis
 export interface PerformancePoint { at: string; total: number; market: number | null }
 export interface Attribution { drink_name: string; drink_type: string; quantity: number; value: number; unrealised: number; realised: number }
 export interface MyTrade { drink_name: string; side: "buy" | "sell"; quantity: number; price: number; realised: number | null; traded_at: string }
-export const fetchPerformance = (days: number) => rpc<PerformancePoint[]>("sim_performance", { p_days: days });
-export const fetchAttribution = () => rpc<Attribution[]>("sim_attribution");
-export const fetchMyTrades = () => rpc<MyTrade[]>("sim_my_trades");
+export const fetchPerformance = (days: number, city: City) => rpc<PerformancePoint[]>("sim_performance", { p_days: days, ...simCity(city) });
+export const fetchAttribution = (city: City) => rpc<Attribution[]>("sim_attribution", simCity(city));
+export const fetchMyTrades = (city: City) => rpc<MyTrade[]>("sim_my_trades", simCity(city));
 
 // MARK: Leaderboards
 export interface LeaderRow { display_name: string; total: number; is_me: boolean }
-export const fetchLeaderboard = () => rpc<LeaderRow[]>("sim_leaderboard");
+export const fetchLeaderboard = (city: City) => rpc<LeaderRow[]>("sim_leaderboard", simCity(city));
 
 export interface CupRow { place: number; name: string; gain_pct: number; trades: number; is_me: boolean; named: boolean }
 export interface WeekendCup {
@@ -126,7 +148,7 @@ export interface NewsItem {
   ends_at: string; is_live: boolean; cheers: number; comments: number; cheered_by_me: boolean;
 }
 export interface NewsComment { id: number; display_name: string; body: string; created_at: string; is_mine: boolean }
-export const fetchNewsFeed = (limit = 40) => rpc<NewsItem[]>("sim_news_feed", { p_limit: limit });
+export const fetchNewsFeed = (city: City, limit = 40) => rpc<NewsItem[]>("sim_news_feed", { p_limit: limit, ...simCity(city) });
 export const fetchComments = (eventId: number) => rpc<NewsComment[]>("news_comments_for", { p_event_id: eventId });
 export const postComment = (eventId: number, body: string) => rpc<unknown>("post_news_comment", { p_event_id: eventId, p_body: body });
 export const setCheer = (eventId: number, on: boolean) =>
@@ -146,4 +168,4 @@ export interface PcLedger {
              expected_cash: number; cash: number; difference: number; holdings_value: number; total: number };
   lines: { at: string; kind: "start" | "buy" | "sell" | "fee" | "auction_won" | "auction_sold"; text: string; amount: number; balance: number }[];
 }
-export const fetchPcLedger = (limit = 200) => rpc<PcLedger>("my_pc_ledger", { p_limit: limit });
+export const fetchPcLedger = (city: City, limit = 200) => rpc<PcLedger>("my_pc_ledger", { p_limit: limit, ...simCity(city) });

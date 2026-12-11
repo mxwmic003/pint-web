@@ -11,6 +11,7 @@ import { useStored } from "../../lib/stored";
 import { Segmented } from "../PageHeader";
 import { POUNDS, timeLabel, toTime, useChart } from "./useChart";
 import { report } from "../../lib/monitoring";
+import { useCity } from "../../lib/city";
 
 // Pro charts (the app's step 7): candles, MA 20/50, Bollinger bands, volume (people and bots) and RSI 14, in three
 // panes that scroll together. Candles come from the server (sim_candles); the indicators are worked out here with the
@@ -23,13 +24,14 @@ type Series = {
 };
 
 export function ProChart({ drinkName }: { drinkName: string }) {
+  const { city } = useCity();
   const [interval, setInterval] = useStored("proChartInterval", "15m");
   const [showMA, setShowMA] = useStored("proShowMA", true);
   const [showBands, setShowBands] = useStored("proShowBands", false);
   const minutes = CANDLE_INTERVALS.find((i) => i.label === interval)?.minutes ?? 15;
   const { data: candles = [], isPending, isError } = useQuery({
     queryKey: ["candles", drinkName, minutes],
-    queryFn: () => fetchCandles(drinkName, minutes).catch((e) => { report(e, "pro-charts"); throw e; }),
+    queryFn: () => fetchCandles(drinkName, minutes, city).catch((e) => { report(e, "pro-charts"); throw e; }),
     refetchInterval: 30_000,
   });
 

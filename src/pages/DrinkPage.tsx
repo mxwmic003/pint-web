@@ -17,28 +17,31 @@ import { OrderBook } from "../components/OrderBook";
 import { SimpleChart } from "../components/charts/SimpleChart";
 import { ProChart } from "../components/charts/ProChart";
 import { DepthChart } from "../components/charts/DepthChart";
+import { useCity } from "../lib/city";
+import { useStartCash } from "../lib/pubHooks";
 
 const RANGES = [{ label: "1H", value: 1 }, { label: "1D", value: 24 }, { label: "1W", value: 24 * 7 }];
 
 // One drink on the practice market: chart, order book, your position and the trade ticket (the app's SimDrinkView)
 export function DrinkPage() {
+  const { city } = useCity();
   const name = decodeURIComponent(useParams().name ?? "");
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const [proCharts, setProCharts] = useStored("proCharts", false);
   const [hours, setHours] = useState(1);
 
-  const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 10_000 });
+  const market = useQuery({ queryKey: ["sim_market", city.id], queryFn: () => fetchSimMarket(city), refetchInterval: 10_000 });
   const drink = market.data?.find((d) => d.drink_name === name);
-  const history = useQuery({ queryKey: ["history", name, hours], queryFn: () => fetchSimHistory(name, hours), refetchInterval: 30_000 });
-  const trades = useQuery({ queryKey: ["recent_trades", name], queryFn: () => fetchRecentTrades(name), refetchInterval: 10_000 });
-  const instrument = useQuery({ queryKey: ["instrument", name], queryFn: () => fetchInstrument(name), staleTime: Infinity });
+  const history = useQuery({ queryKey: ["history", city.id, name, hours], queryFn: () => fetchSimHistory(name, hours, city), refetchInterval: 30_000 });
+  const trades = useQuery({ queryKey: ["recent_trades", city.id, name], queryFn: () => fetchRecentTrades(name, city), refetchInterval: 10_000 });
+  const instrument = useQuery({ queryKey: ["instrument", city.id, name], queryFn: () => fetchInstrument(name, city), staleTime: Infinity });
   const id = instrument.data ?? null;
   const book = useQuery({ queryKey: ["book", id], queryFn: () => fetchOrderBook(id!), enabled: id != null, refetchInterval: 10_000 });
   const stats = useQuery({ queryKey: ["stats", id], queryFn: () => fetchMarketStats(id!), enabled: id != null, refetchInterval: 10_000 });
-  const account = useQuery({ queryKey: ["sim_account", session?.user.id], queryFn: fetchSimAccount, enabled: !!session, refetchInterval: 10_000 });
-  const holdings = useQuery({ queryKey: ["holdings", session?.user.id], queryFn: fetchHoldings, enabled: !!account.data, refetchInterval: 10_000 });
-  const orders = useQuery({ queryKey: ["my_orders", session?.user.id], queryFn: fetchMyOrders, enabled: !!account.data, refetchInterval: 10_000 });
+  const account = useQuery({ queryKey: ["sim_account", session?.user.id, city.id], queryFn: () => fetchSimAccount(city), enabled: !!session, refetchInterval: 10_000 });
+  const holdings = useQuery({ queryKey: ["holdings", session?.user.id, city.id], queryFn: () => fetchHoldings(city), enabled: !!account.data, refetchInterval: 10_000 });
+  const orders = useQuery({ queryKey: ["my_orders", session?.user.id, city.id], queryFn: () => fetchMyOrders(city), enabled: !!account.data, refetchInterval: 10_000 });
 
   const refresh = () => queryClient.invalidateQueries();
 
@@ -136,11 +139,13 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
   signedIn: boolean; hasAccount: boolean; cash: number | null; holding: { quantity: number; avg: number } | null;
   onDone: () => void;
 }) {
+  const { city } = useCity();
   const [buying, setBuying] = useState(true);
   const [myPrice, setMyPrice] = useState(false);
   const [limit, setLimit] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [working, setWorking] = useState(false);
+  const start = useStartCash();
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const best = bestPrice(book, buying);
@@ -155,7 +160,7 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
 
   async function join() {
     setWorking(true);
-    try { await joinSimMarket(); onDone(); } catch (e) { setMessage({ text: serverMessage(e), error: true }); } finally { setWorking(false); }
+    try { await joinSimMarket(city); onDone(); } catch (e) { setMessage({ text: serverMessage(e), error: true }); } finally { setWorking(false); }
   }
 
   async function trade() {
@@ -170,7 +175,7 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
           : order.filled > 0 ? `${verb} ${order.filled} of ${qty}. The rest waits in the book at ${pc(price)}.`
           : `Your order is waiting in the book at ${pc(price)}.` });
       } else {
-        await tradeAtBest(name, buying, qty);
+        await tradeAtBest(name, buying, qty, city);
         setMessage({ error: false, text: `${buying ? "Bought" : "Sold"} ${name} at the best price ✓` });
       }
       onDone();
@@ -213,7 +218,7 @@ function TradeTicket({ name, instrument, marketPrice, book, signedIn, hasAccount
       {!signedIn ? (
         <Link to="/account?create=1" className="button primary" data-testid="sign-up-nudge">Sign up to trade</Link>
       ) : !hasAccount ? (
-        <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start with 100 Pint Credits (PC)"}</button>
+        <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : `Start with ${start} Pint Credits (PC)`}</button>
       ) : (
         <button className="primary" disabled={working || price <= 0} onClick={trade}>
           {working ? "Sending…" : myPrice ? `Place order: ${buying ? "buy" : "sell"} ${qty} at ${pc(price)}` : `${buying ? "Buy" : "Sell"} ${qty} at best price`}

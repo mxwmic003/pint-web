@@ -8,6 +8,7 @@ import {
 import { useAuth } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
+import { useCity } from "../lib/city";
 
 const DISCLAIMER = "Practice market news is made up to move the practice market. It isn't real news.";
 
@@ -67,7 +68,8 @@ function StoryHead({ item }: { item: NewsItem }) {
 
 // The news feed (the app's NewsFeedView)
 export function NewsPage() {
-  const { data: items = [], isPending } = useQuery({ queryKey: ["news", 40], queryFn: () => fetchNewsFeed(40), refetchInterval: 30_000 });
+  const { city } = useCity();
+  const { data: items = [], isPending } = useQuery({ queryKey: ["news", city.id, 40], queryFn: () => fetchNewsFeed(city, 40), refetchInterval: 30_000 });
   return (
     <div className="stack">
       <PageHeader title="Market news" back="/market" backLabel="Market" />
@@ -86,10 +88,11 @@ export function NewsPage() {
 
 // One story and its comments
 export function StoryPage() {
+  const { city } = useCity();
   const id = Number(useParams().id);
   const { session } = useAuth();
   const queryClient = useQueryClient();
-  const feed = useQuery({ queryKey: ["news", 40], queryFn: () => fetchNewsFeed(40), refetchInterval: 30_000 });
+  const feed = useQuery({ queryKey: ["news", city.id, 40], queryFn: () => fetchNewsFeed(city, 40), refetchInterval: 30_000 });
   const comments = useQuery({ queryKey: ["comments", id], queryFn: () => fetchComments(id), refetchInterval: 15_000, enabled: Number.isFinite(id) });
   const item = feed.data?.find((n) => n.id === id);
   const [draft, setDraft] = useState("");

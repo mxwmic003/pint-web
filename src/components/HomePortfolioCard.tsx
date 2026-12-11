@@ -13,11 +13,12 @@ export function HomePortfolioCard() {
   const { session } = useAuth();
   const { city } = useCity();
   const rate = usePcRate(city);
-  const account = useQuery({ queryKey: ["sim_account", session?.user.id], queryFn: fetchSimAccount, enabled: !!session, refetchInterval: 30_000 });
-  const holdings = useQuery({ queryKey: ["holdings", session?.user.id], queryFn: fetchHoldings, enabled: !!account.data, refetchInterval: 30_000 });
+  const account = useQuery({ queryKey: ["sim_account", session?.user.id, city.id], queryFn: () => fetchSimAccount(city), enabled: !!session, refetchInterval: 30_000 });
+  const holdings = useQuery({ queryKey: ["holdings", session?.user.id, city.id], queryFn: () => fetchHoldings(city), enabled: !!account.data, refetchInterval: 30_000 });
   const has = !!session && !!account.data;
   const total = has ? account.data!.cash + (holdings.data ?? []).reduce((s, h) => s + h.price * h.quantity, 0) : 0;
-  const move = ((total - STARTING_CREDITS) / STARTING_CREDITS) * 100;
+  const start = account.data?.start_cash ?? STARTING_CREDITS;
+  const move = ((total - start) / start) * 100;
   const up = move >= 0;
   return (
     <Link to="/market" {...lightsDim("/home", "/market")} className="k-home-portfolio" data-testid="home-portfolio"
