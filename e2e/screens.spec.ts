@@ -150,14 +150,15 @@ test("Add to Home Screen: an in-app browser is told to open Safari first; Chrome
 });
 
 test("after the welcome, the city is the one the device is in (worked out here, the location never sent)", async ({ browser }) => {
-  const context = await browser.newContext({ geolocation: { latitude: 51.5, longitude: -0.12 }, permissions: ["geolocation"], viewport: { width: 390, height: 844 } });
+  // a spot off the map's 0.02° grid lines, so the city-centre pub boxes can never look like it (51.5 / -0.12 are grid lines)
+  const context = await browser.newContext({ geolocation: { latitude: 51.5074, longitude: -0.1278 }, permissions: ["geolocation"], viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const sent: string[] = [];
   page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
   await page.goto("#/welcome");
   await page.getByRole("button", { name: "Continue as guest" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("city"))).toBe("london");
-  for (const s of sent) expect(s).not.toMatch(/51\.5\b|-0\.12\b/);
+  for (const s of sent) expect(s).not.toMatch(/51\.507|-0\.127/);
   await context.close();
 });
 
