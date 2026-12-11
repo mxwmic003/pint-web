@@ -142,3 +142,11 @@ export function cityClock(city: City, date = new Date()): { weekday: number; min
   const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
   return { weekday, minutes: Number(get("hour")) * 60 + Number(get("minute")) };
 }
+
+/** A pub's own city, from where it is (the app's Pub.city: pubs.city_id isn't readable by players), else the city on
+ *  screen. A pub's prices always show in its own city's money, whichever city the chip shows */
+export function usePubCity(pub: { latitude: number; longitude: number } | null | undefined): City {
+  const { city, cities } = useCity();
+  if (!pub) return city;
+  return cities.find((c) => inCity(c, pub.latitude, pub.longitude)) ?? city;
+}

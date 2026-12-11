@@ -157,3 +157,13 @@ test("practice in Cape Town: its own account starting at 1000 PC, in rand; Londo
   await expect(page.getByText("Castle Lager")).toHaveCount(0);
   await context.close();
 });
+
+test("a Cape Town pub shows its own city's money even with London on the chip (the app's Pub.city)", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/prices/pub/178");
+  await expect(page.getByRole("heading", { level: 1, name: "Bree Street Beerhouse CPT (test)" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("city") ?? "london")).toBe("london");   // London is chosen
+  await expect(page.getByText("R50 · 330 ml")).toBeVisible();
+  await expect(page.getByText("Buying isn't open in Cape Town yet")).toBeVisible();
+  await context.close();
+});

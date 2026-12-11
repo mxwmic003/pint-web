@@ -5,7 +5,7 @@ import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
-import { type City, LONDON, money, priceWithSize, servingLabel, useCity } from "../lib/city";
+import { type City, LONDON, money, priceWithSize, servingLabel, useCity, usePubCity } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
   fetchMyAnswers, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
@@ -36,9 +36,9 @@ const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_to
 export function PubPage() {
   const id = Number(useParams().id);
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
-  const { city } = useCity();
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
@@ -494,7 +494,7 @@ function NudgeTaste({ pub }: { pub: Pub }) {
 
 /** Limited offers (the app's OfferCard): "first 20 Guinness at £4", counting down, with "Lock it in" while it's live */
 function LimitedOffers({ pub, offers }: { pub: Pub; offers: Offer[] }) {
-  const { city } = useCity();
+  const city = usePubCity(pub);
   if (!offers.length) return null;
   return (
     <section aria-label="Limited offers" className="stack-s">

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { IS_TEST_PROJECT } from "../config";
 import { useAuth } from "../lib/auth";
-import { money, useCity } from "../lib/city";
+import { money, usePubCity } from "../lib/city";
 import { usePcRate } from "../lib/barPrice";
 import { fetchPub, isClosedTonight, isDeal, livePrice, type DrinkRow, type Pub } from "../lib/pubs";
 import { fetchBoughtPint, fetchCreditBalance, saving, total as pintTotal, type HeldPint } from "../lib/wallet";
@@ -38,7 +38,7 @@ type Stage = { kind: "order" } | { kind: "card"; stripe: StripeLike; elements: S
   | { kind: "bought"; pint: HeldPint };
 
 function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow; offer: Offer | null; offerWanted: boolean }) {
-  const { city } = useCity();
+  const city = usePubCity(pub);   // the pub's own city
   const rate = usePcRate(city);
   const { session } = useAuth();
   const qc = useQueryClient();
