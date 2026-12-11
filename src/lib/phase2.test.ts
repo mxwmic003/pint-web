@@ -39,7 +39,8 @@ describe("one city source", () => {
     expect(priceWithSize(6.4, 568, london)).toBe("£6.40");
     expect(comparePrice(40, 330, capeTown)).toBe(60.61);      // the server's own example
     expect(perCompareText(45, 440, capeTown)).toBe("R51.14 per 500 ml");
-    expect(perCompareText(45, null, capeTown)).toBe("R45 per 500 ml");
+    expect(perCompareText(45, null, capeTown)).toBeNull();        // already 500 ml: no per line (11 Dec)
+    expect(perCompareText(45, 500, capeTown)).toBeNull();
     expect(perCompareText(6.4, 568, london)).toBeNull();
   });
   it("the city goes to the server only outside London", () => {

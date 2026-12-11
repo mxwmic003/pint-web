@@ -122,9 +122,11 @@ export function priceWithSize(price: number, servingMl: number | null | undefine
 /** The server's compare_price: the price at the city's compare size, rounded to 2 places */
 export const comparePrice = (price: number, servingMl: number | null | undefined, city: City) =>
   Math.round((price * city.compare_ml) / (servingMl || city.serving_ml) * 100) / 100;
-/** "R51 per 500 ml", under prices that are compared or ranked; null in London (unchanged there) */
+/** "R51 per 500 ml", under prices that are compared or ranked; null in London (unchanged there) and when the size is
+ *  already the compare size (a 500 ml price needs no "per 500 ml", 11 Dec) */
 export function perCompareText(price: number, servingMl: number | null | undefined, city: City): string | null {
-  return city.id === LONDON ? null : `${money(comparePrice(price, servingMl, city), city)} per ${city.compare_ml} ml`;
+  if (city.id === LONDON || (servingMl || city.serving_ml) === city.compare_ml) return null;
+  return `${money(comparePrice(price, servingMl, city), city)} per ${city.compare_ml} ml`;
 }
 
 /** "pint" or "500 ml": what a price is for in this city */

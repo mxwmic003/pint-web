@@ -38,12 +38,18 @@ test("a tester in Cape Town: R prices with the size, per 500 ml under ranked pri
   await expect(rows.first()).toBeVisible();
   await expect(rows.first()).toContainText(/R\d+(\.\d\d)?/);
   await expect(rows.first()).not.toContainText("£");
-  const per = page.getByTestId("per-compare");
-  await expect(per.first()).toHaveText(/^R\d+(\.\d\d)? per 500 ml$/);
   await expect(rows.first()).toContainText(/R\d+(\.\d\d)? · \d+ ml/);   // the size with the price
-  // Cheapest means cheapest per 500 ml
-  const values = (await per.allInnerTexts()).map((t) => Number(t.replace(/^R/, "").replace(/ per 500 ml$/, "")));
-  expect(values).toEqual([...values].sort((x, y) => x - y));
+  // a per-500 ml line only when the size isn't already 500 ml (11 Dec); Cheapest means cheapest per 500 ml
+  const perRow: number[] = [];
+  for (const row of await rows.all()) {
+    const text = await row.innerText();
+    const sized = text.match(/R(\d+(?:\.\d\d)?) · (\d+) ml/);       // no size shown = the city's 500 ml
+    const [price, ml] = sized ? [sized[1], sized[2]] : [text.match(/R(\d+(?:\.\d\d)?)/)![1], "500"];
+    if (ml === "500") await expect(row.getByTestId("per-compare")).toHaveCount(0);
+    else await expect(row.getByTestId("per-compare")).toHaveText(/^R\d+(\.\d\d)? per 500 ml$/);
+    perRow.push((Number(price) * 500) / Number(ml));
+  }
+  expect(perRow).toEqual([...perRow].sort((x, y) => x - y));
   await context.close();
 });
 
@@ -121,7 +127,8 @@ test("Where to get Castle Lite in Cape Town: cheapest per 500 ml first, with the
   await expect(rows.nth(1)).toContainText("Kloof Tavern CPT (test)");
   await expect(rows.nth(1)).toContainText("R50 per 500 ml");
   await expect(rows.nth(2)).toContainText("Obs Tap CPT (test)");
-  await expect(rows.nth(2)).toContainText("R52 per 500 ml");
+  await expect(rows.nth(2)).toContainText("R52");
+  await expect(rows.nth(2)).not.toContainText("per 500 ml");          // already 500 ml: no per line (11 Dec)
   await context.close();
 });
 
