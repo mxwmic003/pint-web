@@ -145,8 +145,8 @@ test("practice in Cape Town: its own account starting at 1000 PC, in rand; Londo
   await page.goto("#/market");
   await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
   const start = page.getByRole("button", { name: "Start with 1000 Pint Credits (PC)" });
-  if (await start.isVisible().catch(() => false)) await start.tap();
-  await expect(page.getByText("YOUR PRACTICE ACCOUNT")).toBeVisible();
+  await expect(start.or(page.getByTestId("pc-currency"))).toBeVisible();   // once the account has loaded
+  if (await start.isVisible()) await start.tap();
   await expect(page.getByTestId("pc-currency")).toHaveText(/^≈ R\d+(\.\d\d)? practice value, not real money$/);
   await expect(page.getByTestId("practice-money-note")).toContainText("Practice money, worth nothing in real R");
   await expect(page.getByText("Castle Lager").first()).toBeVisible();            // Cape Town's market

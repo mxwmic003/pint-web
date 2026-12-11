@@ -27,7 +27,7 @@ test("A auctions a practice pint, B bids and leads, A can't bid on their own", a
 
   // B needs Pint Credits: a practice account with 100 PC (test project only)
   testValue(`insert into sim_accounts (user_id, cash) select id, 100 from auth.users where email = :'b'
-             on conflict (user_id) do update set cash = greatest(sim_accounts.cash, 100)`, { b: accounts.B.email });
+             on conflict (user_id, city_id) do update set cash = greatest(sim_accounts.cash, 100)`, { b: accounts.B.email });
   await b.page.goto("#/market");
   await b.page.getByTestId("auctions-link").click();
   const theirs = b.page.getByTestId("auction").filter({ hasText: "PC 3.00" }).first();
