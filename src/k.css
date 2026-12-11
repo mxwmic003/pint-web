@@ -630,3 +630,9 @@ label.check input { width: 22px; height: 22px; }
 .k-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .k-stat { padding: 12px; }
 .k-not-yet .rows { opacity: .75; }
+
+/* Home's two tiles (the app's HomeTiles): friends here now, gardens near you */
+.k-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.k-home-tile { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.k-home-tile-number { font-size: 30px; line-height: 1.1; color: var(--text); font-weight: 700; }
+.k-home-for-you { font-size: 28px; margin: 4px 0 0; }
