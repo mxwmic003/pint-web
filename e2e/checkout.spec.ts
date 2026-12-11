@@ -51,6 +51,14 @@ test("Market > Buy at a pub > Guinness > The Lamplighter > tap Guinness: the Buy
   await expect(page.getByText("Buying a pint to drink at a pub")).toBeVisible();
   await page.getByTestId("buy-drink-row").filter({ hasText: "Guinness" }).first().tap();
   await expect(page.getByRole("heading", { name: "Buy on Pint Trader" })).toBeVisible();
+  // the price chart, as the app's DrinkMarketView: 1H 1D 1W 1M (1D first), the move in pence and percent
+  await expect(page.getByRole("img", { name: "Price chart" })).toBeAttached();
+  const range = page.getByRole("group", { name: "Chart range" });
+  await expect(range.getByRole("button")).toHaveText(["1H", "1D", "1W", "1M"]);
+  await expect(range.getByRole("button", { name: "1D" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("drink-change")).toHaveText(/^(No change|[▲▼] \d+p \([▲▼]? ?\d+\.\d%\))$/);
+  await range.getByRole("button", { name: "1M" }).tap();
+  await expect(range.getByRole("button", { name: "1M" })).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("buy-here").getByRole("link", { name: /The Lamplighter \(test\)/ }).tap();
   await expect(page.getByText("tap a drink to buy")).toBeVisible();
   await page.getByRole("link", { name: "Buy Guinness, £4.95" }).tap();

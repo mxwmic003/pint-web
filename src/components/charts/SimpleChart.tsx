@@ -4,7 +4,7 @@ import type { PricePoint } from "../../lib/sim";
 import { POUNDS, toTime, useChart } from "./useChart";
 
 /** The plain price chart: red when the price rose over the range, green when it fell (like the app) */
-export function SimpleChart({ points }: { points: PricePoint[] }) {
+export function SimpleChart({ points, emptyText = "The chart fills in as the market moves (every 30 seconds)." }: { points: PricePoint[]; emptyText?: string }) {
   const series = useRef<ISeriesApi<"Area"> | null>(null);
   const rising = points.length >= 2 && points[points.length - 1].price > points[0].price + 0.005;
 
@@ -28,7 +28,7 @@ export function SimpleChart({ points }: { points: PricePoint[] }) {
   return (
     <div className="chart-wrap">
       <div ref={box} className="chart" style={{ height: 220 }} role="img" aria-label="Price chart" />
-      {points.length < 2 && <div className="chart-empty">The chart fills in as the market moves (every 30 seconds).</div>}
+      {points.length < 2 && <div className="chart-empty">{emptyText}</div>}
     </div>
   );
 }

@@ -7,11 +7,13 @@ import { usePcRate } from "../lib/barPrice";
 import { buyingOpen } from "../lib/payments";
 import { matchesType, loadTypeFilter, saveTypeFilter } from "../lib/drinkTypes";
 import { matchesSearch, noMatchText } from "../lib/search";
-import { changePercentOf, fetchCheapestPubs, fetchMarketOverview, MARKET_SORTS, sortMarket, type MarketDrink, type MarketSort } from "../lib/realMarket";
+import { changePercentOf, changeText, fetchCheapestPubs, fetchMarketHistory, fetchMarketOverview, MARKET_RANGES, MARKET_SORTS, sortMarket, type MarketDrink, type MarketSort } from "../lib/realMarket";
 import { isDeal, livePrice, type Pub } from "../lib/pubs";
 import { PageHeader } from "../components/PageHeader";
 import { TypeFilterBar } from "../components/TypeFilterBar";
 import { PourLoader } from "../components/k/PourLoader";
+import { Segmented } from "../components/PageHeader";
+import { SimpleChart } from "../components/charts/SimpleChart";
 
 // Market > Buy at a pub (#/market/pubs; the app's MarketView in "Buy at a pub" mode): every drink at London's pubs at
 // real prices. Tap one for the pubs selling it, cheapest first; the pub page has the Buy buttons. Only while buying is
@@ -83,8 +85,14 @@ export function BuyDrinkPage() {
   const market = useQuery({ queryKey: ["market_overview"], queryFn: fetchMarketOverview, enabled: open });
   const buyHere = useQuery({ queryKey: ["cheapest_pubs_for", name, true], queryFn: () => fetchCheapestPubs(name, 10, true), enabled: open });
   const notYet = useQuery({ queryKey: ["cheapest_pubs_for", name, false], queryFn: () => fetchCheapestPubs(name, 5, false), enabled: open });
+  const [hours, setHours] = useState(24);
+  const history = useQuery({ queryKey: ["market_history", name, hours], queryFn: () => fetchMarketHistory(name, hours), enabled: open });
   if (!open) return <Navigate to="/market" replace />;
   const d = market.data?.find((x) => x.drink_name === name);
+  const points = history.data ?? [];
+  const first = points[0]?.price ?? d?.avg_price ?? 0;
+  const last = points[points.length - 1]?.price ?? d?.avg_price ?? 0;
+  const moved = changeText(first, last);
 
   return (
     <div className="stack">
@@ -93,9 +101,13 @@ export function BuyDrinkPage() {
         <>
           <section className="hero">
             <div className="label">{(d.drink_type ?? "Drink").toUpperCase()} · LONDON</div>
-            <div className="hero-number"><span>{gbp(d.avg_price)}</span></div>
+            <div className="hero-number"><span data-testid="drink-price">{gbp(last)}</span>
+              <span className={`mono strong small ${moved === "No change" ? "muted" : last > first ? "up" : "down"}`} data-testid="drink-change">{moved}</span></div>
             <p className="hero-muted small">Average across {d.pubs} {d.pubs === 1 ? "pub" : "pubs"}</p>
           </section>
+          {history.isPending ? <PourLoader label="Loading the chart…" />
+            : <SimpleChart points={points} emptyText="Not enough history yet. Prices started recording on 19 Nov, so this chart fills in as prices move." />}
+          <Segmented label="Chart range" value={hours} onChange={setHours} options={MARKET_RANGES} />
           <div className="k-stat-grid">
             {([["Lowest now", gbp(d.low_price)], ["Highest now", gbp(d.high_price)], ["Normal avg", gbp(d.normal_price)],
                ["Pubs", String(d.pubs)], ["On deal", String(d.deals)], ["Traded 24h", String(d.pints_24h)]] as const).map(([t, v]) => (
