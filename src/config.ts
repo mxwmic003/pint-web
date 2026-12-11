@@ -63,7 +63,7 @@ export const LIVE_SQL = {
   marketNaming: true,  // 38a-market-naming.sql, live 9 Dec (the bar price line, Where to get, pc_rates)
   pubPortal: true,     // 39a-pub-members + 39b-pub-managers + 39c-two-step, live 10 Dec (staff, managers, two-step sign-in)
   // On the test project only until Michael runs it on live, then true:
-  busyPins: IS_TEST_PROJECT, // 41a-pub-busy.sql (pub_busy_levels: the map's "Fill shows: Busy")
+  busyPins: true,      // 41a-pub-busy.sql, live 11 Dec (pub_busy_levels: the map's "Fill shows: Busy", shown once there's enough data)
   capeTown: IS_TEST_PROJECT, // 42a (cities for testers, drinks.serving_ml, p_city on the city-aware functions)
   cityPractice: IS_TEST_PROJECT, // 42b (the practice market per city: p_city on sim_* and the practice functions)
 };
