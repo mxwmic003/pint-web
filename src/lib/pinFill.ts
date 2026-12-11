@@ -40,17 +40,37 @@ export function keyWords(fill: PinFill): { full: string; empty: string } {
   }
 }
 
-/** The glass's outline (a pint glass, wider at the top), 20 × 26 */
-const GLASS = "M1.5 1.5 H18.5 L16 24.5 H4 Z";
-/** The beer: the glass's shape cut off at the fill level (0–1), with a cream head on top */
-export function pintSvg(level: number | null): string {
+// MARK: The beer mug (11 Dec, Michael; replaces the 10 Dec pint glasses). Our own drawing, shared with the app:
+// design/map-mug.svg (viewBox 24×28). Not Apple's SF Symbol: SF Symbols may only be used on Apple platforms.
+
+/** The handle: stroked, open on the left, drawn first */
+export const MUG_HANDLE = "M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17";
+/** The body */
+export const MUG_BODY = "M3.5 5 H15.5 A1.5 1.5 0 0 1 17 6.5 V23 A3 3 0 0 1 14 26 H5 A3 3 0 0 1 2 23 V6.5 A1.5 1.5 0 0 1 3.5 5 Z";
+/** Where the beer's top is for a level (0.06–1): y = 25.5 − level × 18.5 */
+export const beerTop = (level: number) => 25.5 - Math.min(Math.max(level, 0.06), 1) * 18.5;
+
+let clipIds = 0;
+/** One mug: amber beer up to the level with a white head 2.2 high, or empty (null = no data). `height` in px (28 a pin,
+ *  34 selected, 32/36/40 a cluster, 18 in the key); `count` writes a cluster's number on the body; `selected` adds the
+ *  amber ring behind the outline */
+export function mugSvg(level: number | null, { height = 28, count, selected = false }: { height?: number; count?: string; selected?: boolean } = {}): string {
+  const id = `mug-in-${++clipIds}`;
+  const width = (height * 24) / 28;
+  const ring = selected
+    ? `<path class="mug-ring" d="${MUG_HANDLE}"/><path class="mug-ring" d="${MUG_BODY}"/>` : "";
   let beer = "";
   if (level != null && level > 0) {
-    const l = Math.min(Math.max(level, 0.08), 1);
-    const y = 24.5 - l * 21.5;                             // from the base (24.5) up to 3 at full
-    const x = (yy: number) => 1.5 + ((yy - 1.5) / 23) * 2.5; // the left edge at that height (it narrows by 2.5 to the base)
-    beer = `<path class="pin-beer" d="M${x(y).toFixed(2)} ${y.toFixed(2)} H${(20 - x(y)).toFixed(2)} L16 24.5 H4 Z"/>` +
-      (l > 0.15 ? `<path class="pin-head" d="M${x(y).toFixed(2)} ${y.toFixed(2)} H${(20 - x(y)).toFixed(2)}" />` : "");
+    const y = beerTop(level);
+    beer = `<g clip-path="url(#${id})"><g class="pin-pour"><rect class="pin-beer" x="0" y="${y.toFixed(2)}" width="24" height="${(28 - y).toFixed(2)}"/>` +
+      `<rect class="pin-head" x="0" y="${(y - 2.2).toFixed(2)}" width="24" height="2.2"/></g></g>`;
   }
-  return `<svg viewBox="0 0 20 26" width="20" height="26" aria-hidden="true"><path class="pin-glass" d="${GLASS}"/>${beer}<path class="pin-edge" d="${GLASS}"/></svg>`;
+  const number = count ? `<text class="mug-count" x="9.5" y="20" text-anchor="middle">${count}</text>` : "";
+  return `<svg viewBox="0 0 24 28" width="${width.toFixed(1)}" height="${height}" aria-hidden="true">` +
+    `<defs><clipPath id="${id}"><path d="${MUG_BODY}"/></clipPath></defs>${ring}` +
+    `<path class="mug-edge mug-handle" d="${MUG_HANDLE}"/><path class="mug-in" d="${MUG_BODY}"/>${beer}` +
+    `<path class="mug-edge" d="${MUG_BODY}"/>${number}</svg>`;
 }
+
+/** A cluster's mug height: 32 / 36 / 40 (under 10 / 10–49 / 50+) */
+export const clusterHeight = (n: number) => (n < 10 ? 32 : n < 50 ? 36 : 40);

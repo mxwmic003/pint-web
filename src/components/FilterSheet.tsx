@@ -82,7 +82,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
           </button>
         </div>
         <div className="sheet-body stack-s">
-          {/* Fill shows (10 Dec): what the map's pint glasses fill up with. Busy only once there's enough data */}
+          {/* Fill shows (10 Dec): what the map's beer mugs fill up with. Busy only once there's enough data */}
           {onMap && <section>
             <h3 id="fill-shows">Fill shows</h3>
             <div className="segmented" role="group" aria-labelledby="fill-shows" data-testid="fill-shows">
@@ -90,9 +90,9 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
                 <button key={v} type="button" aria-pressed={(fill === v) || (v === "price" && fill === "busy" && !busyEnough)} onClick={() => setFill(v)}>{label}</button>
               ))}
             </div>
-            <p className="muted small">{fill === "rating" ? "Fuller glass = the pub is rated higher." : fill === "busy" && busyEnough
-              ? "Fuller glass = more Pint Trader people there in the last 2 hours. Empty = not enough data."
-              : "Fuller glass = a cheaper pint than the other pubs on screen."}</p>
+            <p className="muted small">{fill === "rating" ? "Fuller mug = the pub is rated higher." : fill === "busy" && busyEnough
+              ? "Fuller mug = more Pint Trader people there in the last 2 hours. Empty = not enough data."
+              : "Fuller mug = a cheaper pint than the other pubs on screen."}</p>
           </section>}
           <section>
             <div className="chips wrap">

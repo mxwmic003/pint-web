@@ -6,7 +6,7 @@ import { signIn } from "./helpers";
 const MAIN = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
 // K_EXTRA=1 also shoots other screens (light, motion only) to check the reskin didn't break them
 const EXTRA = [["me", "#/account"], ["explore", "#/explore"], ["portfolio", "#/market/portfolio"], ["plan", "#/crawl/plan"],
-               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
+               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["mugs", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
 const SCREENS: readonly (readonly [string, string])[] = process.env.K_EXTRA ? EXTRA : MAIN;
 const only = process.env.K_ONLY?.split(",");
 
@@ -21,6 +21,11 @@ for (const scheme of ["light", "dark"] as const) {
           if (name !== "welcome") await signIn(page, "A");   // each shot signs in itself: a shared saved session gets used up mid-run
           await page.goto(url);
           await page.waitForLoadState("networkidle");
+          // the map's beer mugs (11 Dec): tap clusters until single pubs show
+          if (name === "mugs") for (let i = 0; i < 4 && (await page.locator(".map-pint").count()) === 0; i++) {
+            await page.locator(".map-mug-cluster").first().click();
+            await page.waitForTimeout(1800);
+          }
           await page.waitForTimeout(2500);
           await page.screenshot({ path: `${process.env.K_OUT ?? "e2e/results/k-shots"}/${name}-${scheme}-${motion}.png`, fullPage: false });
         });

@@ -18,12 +18,12 @@ import { FilterButton, FilterSheet } from "../components/FilterSheet";
 import { useAuth } from "../lib/auth";
 import { useStored } from "../lib/stored";
 import { fetchFriendsHereMap } from "../lib/friends";
-import { BAND_WORDS, fetchBusyLevels, keyWords, PIN_FILL_KEY, pintSvg, priceFill, ratingFill, type PinFill } from "../lib/pinFill";
+import { BAND_WORDS, clusterHeight, fetchBusyLevels, keyWords, mugSvg, PIN_FILL_KEY, priceFill, ratingFill, type PinFill } from "../lib/pinFill";
 
 // The Map tab (the app's PubMapView and MapClusters): OpenFreeMap tiles (OpenStreetMap data) with MapLibre.
 // What shows at each zoom, like the app: the whole city = numbered bubbles for every pub; an area = bubbles where pubs
-// are close, pint glasses for single pubs (filters apply); streets = every pub as a pint glass, with price labels on the
-// best value. How full each glass is shows "Fill shows" from Filters: price (cheaper = fuller), rating or busy (10 Dec).
+// are close, beer mugs for single pubs (filters apply); streets = every pub as a beer mug, with price labels on the
+// best value. How full each mug is shows "Fill shows" from Filters: price (cheaper = fuller), rating or busy (10 Dec).
 maplibregl.setWorkerUrl(workerUrl);
 const STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" };
 type Zoom = "city" | "area" | "street";
@@ -142,7 +142,7 @@ export function MapPage() {
     const out: { key: string; lat: number; lng: number; el: () => HTMLElement; onClick: () => void }[] = [];
     const bubble = (c: Cluster) => out.push({
       key: `c:${c.id}:${c.ids.length}`, lat: c.lat, lng: c.lng,
-      el: () => button("map-bubble", c.ids.length >= 1000 ? "999+" : String(c.ids.length), `${c.ids.length} pubs here. Zoom in`),
+      el: () => clusterMug(c.ids.length),
       onClick: () => mapRef.current?.easeTo({ center: [c.lng, c.lat], zoom: (mapRef.current?.getZoom() ?? 12) + 1.6 }),
     });
     if (zoom === "city" || (zoom === "area" && !filters.selected.length && !pubs.data)) {
@@ -154,8 +154,8 @@ export function MapPage() {
         const pub = c.ids.length === 1 ? byId.get(c.ids[0]) : undefined;
         const glass = pub && levelOf(pub);
         if (pub && glass) out.push({
-          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}`, lat: pub.latitude, lng: pub.longitude,
-          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words)), onClick: () => setSelected(pub),
+          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}`, lat: pub.latitude, lng: pub.longitude,
+          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words), selected?.id === pub.id), onClick: () => setSelected(pub),
         });
         else bubble(c);
       }
@@ -167,9 +167,9 @@ export function MapPage() {
         const faded = filters.selected.length > 0 && matchPub(pub, filters, inputs) === "unconfirmed";
         const glass = levelOf(pub);
         out.push({
-          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}`, lat: pub.latitude, lng: pub.longitude,
+          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}`, lat: pub.latitude, lng: pub.longitude,
           el: () => {
-            const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words));
+            const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words), selected?.id === pub.id);
             if (LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub)) e.classList.add("bounty");
             if (faded) e.classList.add("faded");
             if (inputs.matchOn?.has(pub.id)) { e.classList.add("match-on"); e.setAttribute("aria-label", `${e.getAttribute("aria-label") ?? pub.name}, match on now`); }
@@ -189,7 +189,7 @@ export function MapPage() {
     }
     if (me.at) out.push({ key: "me", lat: me.at.lat, lng: me.at.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
     return out;
-  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill]);
+  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill, selected]);
 
   // Keep the markers in step with the shapes (add new ones, remove old ones)
   useEffect(() => {
@@ -267,24 +267,36 @@ const pinLabel = (p: Pub, city: City, extra = "") => {
   return (drink ? `${p.name}, ${drink.name} ${money(livePrice(drink), city)}` : `${p.name}, no price yet`) + (extra ? `, ${extra}` : "");
 };
 
-/** A pub on the map: a little pint glass filled to its level, with the price next to it on the best value */
-function pint(level: number | null, price: string | null, label: string): HTMLElement {
+/** A pub on the map: a beer mug filled to its level (28 tall, 34 with the amber ring when selected), with the price
+ *  beside it on the best value */
+function pint(level: number | null, price: string | null, label: string, selected = false): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = `map-pint${level == null ? " empty" : ""}${price ? " priced" : ""}`;
+  b.className = `map-pint${level == null ? " empty" : ""}${price ? " priced" : ""}${selected ? " selected" : ""}`;
   b.setAttribute("aria-label", label);
-  b.innerHTML = pintSvg(level);
+  if (selected) b.setAttribute("aria-pressed", "true");
+  b.innerHTML = mugSvg(level, { height: selected ? 34 : 28, selected });
   if (price) { const t = document.createElement("span"); t.className = "map-pint-price"; t.textContent = price; b.append(t); }
   return b;
 }
 
-/** The small key on the map: what a full and an empty glass mean for the measure picked in Filters */
+/** Pubs close together: a full mug with the count on it, 32 / 36 / 40 tall by how many */
+function clusterMug(n: number): HTMLElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "map-bubble map-mug-cluster";
+  b.setAttribute("aria-label", `${n} pubs here. Zoom in`);
+  b.innerHTML = mugSvg(1, { height: clusterHeight(n), count: n >= 1000 ? "999+" : String(n) });
+  return b;
+}
+
+/** The small key on the map: what a full and an empty mug mean for the measure picked in Filters */
 function MapKey({ fill }: { fill: PinFill }) {
   const words = keyWords(fill);
   return (
     <div className="map-key" role="note" aria-label="Map key" data-testid="map-key">
-      <span className="map-key-row"><span className="map-key-glass" dangerouslySetInnerHTML={{ __html: pintSvg(1) }} />{words.full}</span>
-      <span className="map-key-row"><span className="map-key-glass empty" dangerouslySetInnerHTML={{ __html: pintSvg(null) }} />{words.empty}</span>
+      <span className="map-key-row"><span className="map-key-glass" dangerouslySetInnerHTML={{ __html: mugSvg(1, { height: 18 }) }} />{words.full}</span>
+      <span className="map-key-row"><span className="map-key-glass empty" dangerouslySetInnerHTML={{ __html: mugSvg(null, { height: 18 }) }} />{words.empty}</span>
     </div>
   );
 }

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" font-family="Space Mono, ui-monospace, monospace">
+  <!-- Pint Trader map pins (11 Dec): the beer mug. app and web draw it from these exact numbers (viewBox 24×28).
+       handle: M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17, stroked, open on the left
+       body:   M3.5 5 H15.5 A1.5 1.5 0 0 1 17 6.5 V23 A3 3 0 0 1 14 26 H5 A3 3 0 0 1 2 23 V6.5 A1.5 1.5 0 0 1 3.5 5 Z
+       beer:   #FFB81C from y = 25.5 − level × 18.5 to the bottom, clipped to the body; white head 2.2 high on top
+       inside: white .94 on light tiles, #FFF3E0 at .16 on dark; stroke 2, round joins and caps
+       edge:   #1A1206 on light tiles, #FFF3E0 on dark (stout). Selected: 34 tall instead of 28, plus an amber #FFB81C ring
+               (handle and body stroked 5.5 wide in amber BEHIND the normal outline) -->
+  <defs>
+    <path id="body" d="M3.5 5 H15.5 A1.5 1.5 0 0 1 17 6.5 V23 A3 3 0 0 1 14 26 H5 A3 3 0 0 1 2 23 V6.5 A1.5 1.5 0 0 1 3.5 5 Z"/>
+    <clipPath id="inside"><use href="#body"/></clipPath>
+  </defs>
+  <style>
+    .t { font-size: 12px; } .h { font-size: 13px; font-weight: 700; }
+  </style>
+
+  <!-- light tiles -->
+  <rect x="0" y="0" width="560" height="150" fill="#ECE6DA"/>
+  <text x="16" y="24" class="h" fill="#1A1206">Light map tiles</text>
+  <!-- full -->
+  <g transform="translate(24 40) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#fff" fill-opacity=".94"/>
+    <g clip-path="url(#inside)"><rect x="0" y="7" width="24" height="21" fill="#FFB81C"/><rect x="0" y="4.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="24" y="130" class="t" fill="#1A1206">full</text>
+  <!-- half -->
+  <g transform="translate(114 40) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#fff" fill-opacity=".94"/>
+    <g clip-path="url(#inside)"><rect x="0" y="16.25" width="24" height="12" fill="#FFB81C"/><rect x="0" y="14.05" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="114" y="130" class="t" fill="#1A1206">half</text>
+  <!-- empty = no data -->
+  <g transform="translate(204 40) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#fff" fill-opacity=".94"/>
+    <use href="#body" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="204" y="130" class="t" fill="#1A1206">empty</text>
+  <!-- selected -->
+  <g transform="translate(294 36) scale(3)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFB81C" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="none" stroke="#FFB81C" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#fff" fill-opacity=".94"/>
+    <g clip-path="url(#inside)"><rect x="0" y="11" width="24" height="17" fill="#FFB81C"/><rect x="0" y="8.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="294" y="130" class="t" fill="#1A1206">selected</text>
+  <!-- cluster -->
+  <g transform="translate(400 36) scale(2.9)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#fff" fill-opacity=".94"/>
+    <g clip-path="url(#inside)"><rect x="0" y="7" width="24" height="21" fill="#FFB81C"/><rect x="0" y="4.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#1A1206" stroke-width="2" stroke-linejoin="round"/>
+    <text x="9.5" y="20" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2A1706">24</text>
+  </g>
+  <text x="400" y="130" class="t" fill="#1A1206">cluster</text>
+  <!-- price label beside a mug -->
+  <g transform="translate(470 60)">
+    <rect x="0" y="0" width="56" height="22" rx="11" fill="#fff" stroke="#FFB81C" stroke-width="2"/>
+    <text x="28" y="15.5" text-anchor="middle" font-size="12" fill="#2A1706">£5.40</text>
+  </g>
+  <text x="470" y="130" class="t" fill="#1A1206">price</text>
+
+  <!-- dark tiles (stout) -->
+  <rect x="0" y="150" width="560" height="150" fill="#1E1A16"/>
+  <text x="16" y="174" class="h" fill="#FFF3E0">Dark map tiles (stout)</text>
+  <g transform="translate(24 190) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#FFF3E0" fill-opacity=".16"/>
+    <g clip-path="url(#inside)"><rect x="0" y="7" width="24" height="21" fill="#FFB81C"/><rect x="0" y="4.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="24" y="280" class="t" fill="#FFF3E0">full</text>
+  <g transform="translate(114 190) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#FFF3E0" fill-opacity=".16"/>
+    <g clip-path="url(#inside)"><rect x="0" y="16.25" width="24" height="12" fill="#FFB81C"/><rect x="0" y="14.05" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="114" y="280" class="t" fill="#FFF3E0">half</text>
+  <g transform="translate(204 190) scale(2.5)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#FFF3E0" fill-opacity=".16"/>
+    <use href="#body" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="204" y="280" class="t" fill="#FFF3E0">empty</text>
+  <g transform="translate(294 186) scale(3)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFB81C" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="none" stroke="#FFB81C" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#FFF3E0" fill-opacity=".16"/>
+    <g clip-path="url(#inside)"><rect x="0" y="11" width="24" height="17" fill="#FFB81C"/><rect x="0" y="8.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <text x="294" y="280" class="t" fill="#FFF3E0">selected</text>
+  <g transform="translate(400 186) scale(2.9)">
+    <path d="M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <use href="#body" fill="#FFF3E0" fill-opacity=".16"/>
+    <g clip-path="url(#inside)"><rect x="0" y="7" width="24" height="21" fill="#FFB81C"/><rect x="0" y="4.8" width="24" height="2.2" fill="#fff"/></g>
+    <use href="#body" fill="none" stroke="#FFF3E0" stroke-width="2" stroke-linejoin="round"/>
+    <text x="9.5" y="20" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2A1706">24</text>
+  </g>
+  <text x="400" y="280" class="t" fill="#FFF3E0">cluster</text>
+  <g transform="translate(470 210)">
+    <rect x="0" y="0" width="56" height="22" rx="11" fill="#fff" stroke="#FFB81C" stroke-width="2"/>
+    <text x="28" y="15.5" text-anchor="middle" font-size="12" fill="#2A1706">£5.40</text>
+  </g>
+  <text x="470" y="280" class="t" fill="#FFF3E0">price</text>
+</svg>

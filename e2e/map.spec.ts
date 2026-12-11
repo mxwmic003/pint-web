@@ -6,7 +6,7 @@ async function mapIdle(page: Page) {
   await expect(page.locator('[data-map-idle="true"]')).toHaveCount(1, { timeout: 15_000 });
 }
 
-// Session 8: the Map as a visitor on the TEST project: tiles draw, pubs show as bubbles or pint glasses, tapping one opens its
+// Session 8: the Map as a visitor on the TEST project: tiles draw, pubs show as clusters or beer mugs, tapping one opens its
 // card and then its page, and the OpenStreetMap credit is there.
 test("the map draws the pubs and opens a pub", async ({ page }) => {
   const errors: string[] = [];
@@ -42,7 +42,7 @@ test("filters on the map: Beer garden leaves only matching pubs", async ({ page 
   await expect(map.locator(".map-pint")).toHaveAttribute("aria-label", /The Lamplighter \(test\)/);
 });
 
-/** Zoom in by tapping bubbles until single pubs (pint glasses) show */
+/** Zoom in by tapping clusters until single pubs (beer mugs) show */
 async function toPints(page: Page) {
   await page.goto("#/map");
   const map = page.getByRole("region", { name: "Map of London pubs" });
@@ -58,12 +58,12 @@ async function toPints(page: Page) {
 
 // 10 Dec (Michael): pubs are little pint glasses again; how full shows "Fill shows" from Filters (Price by default:
 // cheaper = fuller), with a small key on the map. Busy shows only when the server has enough data.
-test("pint-glass pins: Fill shows price by default, then rating, with a key; Busy hidden without enough data", async ({ page }) => {
+test("mug pins: Fill shows price by default, then rating, with a key; Busy hidden without enough data", async ({ page }) => {
   const map = await toPints(page);
   const key = page.getByTestId("map-key");
   await expect(key).toContainText("Fuller = cheaper");
   await expect(key).toContainText("Empty = no price yet");
-  await expect(map.locator(".map-pint .pin-beer").first()).toBeAttached();      // a priced pub has beer in its glass
+  await expect(map.locator(".map-pint .pin-beer").first()).toBeAttached();      // a priced pub has beer in its mug
   // Nothing overlaps: the key, the map's buttons and the credit
   const [k, c, credit] = [await key.boundingBox(), await page.locator(".map-controls").boundingBox(), await page.locator(".maplibregl-ctrl-attrib").first().boundingBox()];
   const apart = (a: typeof k, b: typeof k) => a!.x + a!.width <= b!.x || b!.x + b!.width <= a!.x || a!.y + a!.height <= b!.y || b!.y + b!.height <= a!.y;
@@ -96,4 +96,42 @@ test("Busy: once there's enough data it shows in Fill shows, and the glasses fil
   await expect(map.locator('.map-pint[aria-label*="The Lamplighter (test)"]')).toHaveAttribute("aria-label", /packed now/);
   await expect(map.locator('.map-pint[aria-label*="not enough data on how busy"]').first()).toBeAttached();
   await expect(map.locator(".map-pint:has(.pin-beer)")).toHaveCount(1);           // only the pub with data has beer
+});
+
+// 11 Dec (Michael): back to the beer mug, handle on the right, the app's own drawing (design/map-mug.svg). Pins are 28 px
+// tall in a 44 px tap area; the selected one is 34 tall with an amber ring; clusters are full mugs with the count.
+test("beer-mug pins: 28 tall in a 44 px tap area, the selected pin bigger with an amber ring, clusters show the count", async ({ page }) => {
+  await page.goto("#/map");
+  const map = page.getByRole("region", { name: "Map of London pubs" });
+  const cluster = map.locator(".map-mug-cluster").first();
+  await expect(cluster).toBeVisible({ timeout: 20_000 });
+  await expect(cluster.locator("text.mug-count")).toHaveText(/^\d+$/);
+  const h = Number(await cluster.locator("svg").getAttribute("height"));
+  expect([32, 36, 40]).toContain(h);
+
+  const pins = await toPints(page);
+  const pin = pins.locator(".map-pint").first();
+  await expect(pin.locator("svg")).toHaveAttribute("height", "28");
+  const box = (await pin.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  await expect(pin.locator("path.mug-handle")).toHaveAttribute("d", "M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17");
+  await pin.click();
+  const chosen = pins.locator(".map-pint.selected");
+  await expect(chosen).toHaveCount(1);
+  await expect(chosen.locator("svg")).toHaveAttribute("height", "34");
+  await expect(chosen.locator(".mug-ring")).toHaveCount(2);
+  // the key: a full and an empty mug, 18 tall
+  await expect(page.getByTestId("map-key").locator("svg")).toHaveCount(2);
+  await expect(page.getByTestId("map-key").locator("svg").first()).toHaveAttribute("height", "18");
+});
+
+test("reduced motion: the beer doesn't pour", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const map = await toPints(page);
+  const pour = map.locator(".map-pint .pin-pour").first();
+  await expect(pour).toBeAttached();
+  expect(await pour.evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+  await context.close();
 });

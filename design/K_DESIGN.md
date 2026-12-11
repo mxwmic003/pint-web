@@ -88,17 +88,25 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
   a pin, a button or the map's credit. The map's own buttons (**Filters, Sun's out, Find me 📍**) are **one column on
   the right**, below the chip, solid dark with white text. **No Ask bubble on the map.**
 
-**Map pins (10 Dec, Michael; the same in the app)**
-- Each pub is a **little pint glass** (20 × 26, wider at the top). Light map: white glass `rgba(255,255,255,.94)`, edge
-  `#2A1706`, beer `#FFB81C`, a cream head line `#FFF6E0`. Dark map: smoky glass `rgba(255,243,224,.16)`, edge `#FFF3E0`.
-  Empty (nothing to show yet): no beer, dashed edge (`#6B5A48` light, `#B8A88F` dark). The 40 best-value pubs at street
-  zoom carry their price in a white pill next to the glass. Clusters stay numbered amber bubbles.
+**Map pins: the beer mug (11 Dec, Michael; replaces the 10 Dec pint glasses; the same in the app)**
+- Every pub is a small **beer mug (stein), handle on the right**, drawn from one shared drawing so app and web are
+  identical: `design/map-mug.svg` (viewBox 24×28; body `M3.5 5 H15.5 A1.5 1.5 0 0 1 17 6.5 V23 A3 3 0 0 1 14 26 H5 A3 3 0 0 1 2 23 V6.5 A1.5 1.5 0 0 1 3.5 5 Z`,
+  handle `M17 9.5 H19.5 A3 3 0 0 1 22.5 12.5 V16.5 A3 3 0 0 1 19.5 19.5 H17`). Our own drawing, not Apple's SF Symbol
+  (SF Symbols may only be used on Apple platforms). Web: `mugSvg()` in `src/lib/pinFill.ts`.
+- Outline 2 px: **black `#1A1206` on light map tiles, cream `#FFF3E0` on dark (stout)**. Inside: white .94 (light) / cream .16 (dark).
+- Amber beer `#FFB81C` rises with the measure (y = 25.5 − level × 18.5, level 0.06–1), with a **white head** 2.2 high on
+  top. **Empty mug = no data.**
+- Priced pubs (the 40 best at street zoom): the price **beside the mug** in **Space Mono** 12, `#2A1706` on a white pill
+  with a 2 px amber border.
+- **Clusters**: a full mug with the count on the body in Space Mono bold `#2A1706`, 32 / 36 / 40 tall (under 10 / 10–49 / 50+).
+- **Selected** pin: 34 tall instead of 28, with an **amber ring** (handle and body stroked 5.5 wide in amber behind the outline).
+- At least **28 px tall** with a **44 px tap area**. The beer pours in over 0.45 s (ease-out); **reduced motion: no pour**.
 - **How full = Filters › "Fill shows: Price / Rating / Busy"** (map only, remembered on the device; Price by default):
   Price = cheaper is fuller, against the other pubs on screen; Rating = the pub's score out of 10; Busy = people there in
   the last 2 hours from Pint Trader check-ins and "I'm here" (`pub_busy_levels`, 41a). **Busy only shows once the server
   says there's enough data**; a pub without data is empty ("not enough data", never "quiet").
 - **The key**: bottom-left of the map, above the map's credit, solid dark `rgba(26,15,5,.94)` with white 12 px text and
-  two mini glasses: Price "Fuller = cheaper / Empty = no price yet"; Rating "Fuller = rated higher / Empty = not rated
+  a full and an empty mug, 18 tall: Price "Fuller = cheaper / Empty = no price yet"; Rating "Fuller = rated higher / Empty = not rated
   enough yet"; Busy "Fuller = busier now / Empty = not enough data". Screen readers hear the pub, its price and ", rated
   8.2" / ", packed now" / ", not enough data on how busy".
 
@@ -119,7 +127,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 | Market, trading detail, order book, auctions, portfolio, "Where your PC went" | **Board** (lights off) |
 | Pub crawls / Plan my night / events | **Glass for now.** Concept J (neon on brick) is reserved for these later. **Don't build J.** Just keep these screens in their own group so they can be reskinned on their own |
 | Admin /admin (web only) | Leave plain. Not part of K |
-| Map tiles | Keep the current map style. Pins and clusters use amber |
+| Map tiles | Keep the current map style. Pins and clusters are beer mugs with amber beer (see Map pins) |
 
 **Switching between them:** going into the Market fades the background from glass to board over ~400 ms (the "lights dim"), and leaving it fades back. With reduced motion, it switches instantly.
 
