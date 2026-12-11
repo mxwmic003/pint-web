@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
-import { CITIES_TABLE } from "../config";
+import { CITIES_TABLE, LIVE_SQL } from "../config";
 import { useAuth } from "./auth";
 
 // Which city: the ONE place the web gets a city's money, time zone, map area and price limits from (city-ready, per
@@ -48,8 +48,10 @@ export interface ServerCity {
   max_lat: number; max_lon: number; price_min: number | string; price_max: number | string; serving_ml: number;
   compare_ml?: number; launch_status?: "public" | "testers"; buying_enabled: boolean; weather_source?: string | null;
 }
-// Where "Sun's out" gets its weather: not in cities() (yet), and only London has a source
+// Where "Sun's out" gets its weather: the Met Office for London, and for every city once weather-now takes a city (43a:
+// its site-specific readings cover anywhere, one reading per city at the city's centre)
 const WEATHER: Record<string, string> = { london: "met_office" };
+const weatherFor = (id: string) => (LIVE_SQL.cityWeather ? "met_office" : WEATHER[id] ?? null);
 
 export function fromServer(r: ServerCity): City {
   return {
@@ -59,7 +61,7 @@ export function fromServer(r: ServerCity): City {
     price_min: Number(r.price_min), price_max: Number(r.price_max), serving_ml: Number(r.serving_ml),
     compare_ml: Number(r.compare_ml ?? r.serving_ml), launch_status: r.launch_status ?? "public", live: true,
     buying_enabled: !!r.buying_enabled, short_whole_amounts: !!r.whole_amounts_short,
-    weather_source: r.weather_source ?? WEATHER[r.id] ?? null,
+    weather_source: r.weather_source ?? weatherFor(r.id),
   };
 }
 

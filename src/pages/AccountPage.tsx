@@ -119,7 +119,7 @@ function useMeSummaries() {
   const uid = session?.user.id;
   const stamps = useQuery({ queryKey: ["my_passport", uid], queryFn: fetchStamps, enabled: !!uid && LIVE_SQL.passport });
   const rewards = useQuery({ queryKey: ["my_rewards", uid], queryFn: fetchMyRewards, enabled: !!uid && LIVE_SQL.rewards });
-  const month = useQuery({ queryKey: ["my_month", uid, londonMonthStart(0)], queryFn: () => fetchMyMonth(londonMonthStart(0)), enabled: !!uid && LIVE_SQL.reports });
+  const month = useQuery({ queryKey: ["my_month", uid, londonMonthStart(0), city.id], queryFn: () => fetchMyMonth(londonMonthStart(0), city), enabled: !!uid && LIVE_SQL.reports });
   const crawls = useQuery({ queryKey: ["my_crawls", uid], queryFn: fetchMyCrawls, enabled: !!uid && LIVE_SQL.crawls });
   const ious = useQuery({ queryKey: ["my_ious", uid], queryFn: fetchIous, enabled: !!uid && LIVE_SQL.rounds });
 

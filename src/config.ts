@@ -66,6 +66,8 @@ export const LIVE_SQL = {
   busyPins: true,      // 41a-pub-busy.sql, live 11 Dec (pub_busy_levels: the map's "Fill shows: Busy", shown once there's enough data)
   capeTown: true,      // 42a, live 11 Dec (cities for testers, drinks.serving_ml, p_city on the city-aware functions)
   cityPractice: true,  // 42b, live 11 Dec (the practice market per city: p_city on sim_* and the practice functions)
+  // On the test project only until Michael runs it on live, then true:
+  cityWeather: IS_TEST_PROJECT, // 43a + weather-now with a city ("Sun's out" from each city's own Met Office reading; my_month p_city)
 };
 
 // Where people write to for help (shown on Delete my account)

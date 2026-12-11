@@ -1,6 +1,6 @@
 import { IS_TEST_PROJECT } from "../config";
 import { supabase } from "./supabase";
-import type { City } from "./city";
+import { LONDON, type City } from "./city";
 
 // "Sun's out" (the app's SunAndWeather.swift): the sun's height is worked out here (the same formulas as SunCalc, no
 // service needed) at the city's centre, and the weather is the server's saved reading for the city, if it has one
@@ -42,15 +42,18 @@ export const WEATHER_CREDIT: Record<string, string> = { met_office: "Data suppli
 
 /** The city's weather now: the one shared reading (refreshed by weather-now at most every 30 minutes) */
 export async function fetchWeather(city: City): Promise<Weather | null> {
-  if (city.weather_source !== "met_office") return null; // the only source so far (its table is London's)
+  if (city.weather_source !== "met_office") return null; // the only source so far
   // The weather-now function shares one Met Office reading with the app and refreshes it when it's over 30 minutes old;
   // if it can't be reached, read the last saved reading instead
   // (Not in the browser tests: the test project has no Met Office key, and their address isn't one the function allows.)
-  const fresh = IS_TEST_PROJECT ? null : await supabase.functions.invoke("weather-now").catch(() => null);
+  // Outside London it names the city (43a); London's call is exactly as before
+  const body = city.id === LONDON ? undefined : { city: city.id };
+  const fresh = IS_TEST_PROJECT ? null : await supabase.functions.invoke("weather-now", body ? { body } : undefined).catch(() => null);
   const w = fresh?.data as (Weather & { available?: boolean }) | null | undefined;
   if (!fresh?.error && w && w.available !== false && w.fetched_at) {
     return { sunny: !!w.sunny, summary: w.summary, temperature: w.temperature, fetched_at: w.fetched_at };
   }
+  if (city.id !== LONDON) return null;   // only London has a saved reading to fall back on
   const { data, error } = await supabase.from("london_weather").select("sunny, summary, temperature, fetched_at").eq("id", 1).maybeSingle();
   if (error || !data) return null;
   return data as Weather;

@@ -10,13 +10,15 @@ import { monthFromPints } from "../lib/monthPints";
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { PracticeTag } from "../components/PracticeTag";
+import { useCity } from "../lib/city";
 
 // Me > Your month (33a): pubs explored, money saved, best-rated pints, practice trading and units. Private, never shared.
 export function MyMonthPage() {
   const { session, ready } = useAuth();
+  const { city } = useCity();
   const [back, setBack] = useState(0);
   const month = londonMonthStart(back);
-  const report = useQuery({ queryKey: ["my_month", month, session?.user.id], queryFn: () => fetchMyMonth(month), enabled: !!session });
+  const report = useQuery({ queryKey: ["my_month", month, session?.user.id, city.id], queryFn: () => fetchMyMonth(month, city), enabled: !!session });
   // Spent, drinks by day and the average pint come from your own Wallet history, worked out here (nothing new is sent)
   const pints = useQuery({ queryKey: ["wallet", session?.user.id], queryFn: fetchMyPints, enabled: !!session });
   if (!ready) return <PageHeader title="Your month" back="/account" backLabel="Me" />;
