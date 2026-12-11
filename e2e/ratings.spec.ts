@@ -111,7 +111,7 @@ test("Home: the pub you're at, with I'm here and Rate one tap away (navigation, 
   await page.goto("#/home");
   await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
   const card = page.getByTestId("home-near-pub");
-  await expect(page.getByRole("heading", { name: "You're near" })).toBeVisible();
+  await expect(page.getByTestId("home-near-pub").getByText("You're near")).toBeVisible();
   await expect(card.getByRole("link", { name: "⭐ Rate" })).toBeVisible();
   await card.getByTestId("home-im-here").click();
   // two taps: I'm here opens the pub with its drinks ready to rate, and it's listed under Rate where you've been
@@ -130,7 +130,7 @@ test("Home far from any pub: the nearest one, without I'm here", async ({ browse
   const { context, page } = await personOnIPhone(browser, "B", { geolocation: { latitude: 51.75, longitude: -0.5 }, permissions: ["geolocation"] });
   await page.goto("#/home");
   await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
-  await expect(page.getByRole("heading", { name: "Nearest pub" }).or(page.getByRole("button", { name: "📍 Find the pub I'm at" }))).toBeVisible();
+  await expect(page.getByTestId("home-near-pub").getByText(/^Nearest pub · \d+ m$/).or(page.getByRole("button", { name: "📍 Find the pub I'm at" }))).toBeVisible();
   await expect(page.getByTestId("home-im-here")).toHaveCount(0);
   await context.close();
 });

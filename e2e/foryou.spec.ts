@@ -11,7 +11,7 @@ test("For you: a pick with Why this?, and Not for me hides it", async ({ browser
   await context.addInitScript(LIKES_ALE);
   await page.goto("#/home");
   await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
-  const card = page.getByRole("region", { name: "For you" });
+  const card = page.getByRole("region", { name: "Picks for you" });
   const pick = card.getByTestId("for-you-pick").first();
   await expect(pick).toBeVisible();
   await pick.getByRole("button", { name: "Why this?" }).click();

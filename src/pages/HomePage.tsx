@@ -13,6 +13,7 @@ import { ForYou } from "../components/ForYou";
 import { CheapestNearCard } from "../components/CheapestNearCard";
 import { PintsHere } from "../components/PintsHere";
 import { HomePortfolioCard } from "../components/HomePortfolioCard";
+import { HomeTiles } from "../components/HomeTiles";
 import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
@@ -49,12 +50,11 @@ export function HomePage() {
     <div className="stack">
       <PageHeader title="Pint Trader" action={<CityChip />}
         display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
-      <IndexCard pubs={nearby} nearMe={!!me.at} />
-      <HomePortfolioCard />
-
+      <h2 className="k-home-for-you">For you</h2>
+      {/* The app's order (KHome, 11 Dec): the pub you're near, the cheapest pint, the tiles, the portfolio, picks,
+          rate where you've been, Best rated and Pint Stats, then the Pint Index near you */}
       {nearest ? (
         <section aria-label={nearest.metres <= r ? "You're near" : "Nearest pub"}>
-          <h2 className="label-accent">{nearest.metres <= r ? "You're near" : "Nearest pub"}</h2>
           <NearYouCard pub={nearest.pub} metres={nearest.metres} radius={r} />
         </section>
       ) : (
@@ -67,6 +67,8 @@ export function HomePage() {
       )}
 
       <CheapestNearCard pubs={nearby} at={me.at} city={city} />
+      <HomeTiles pubs={nearby} at={me.at} city={city} />
+      <HomePortfolioCard />
       <ForYou pubs={nearby} at={me.at} city={city} />
       <RateWhereYouveBeen />
 
@@ -78,6 +80,7 @@ export function HomePage() {
         <span className="grow"><strong>Pint Stats</strong><span className="muted small block">Prices, areas and trading, to share</span></span>
         <span className="muted" aria-hidden="true">›</span>
       </Link>
+      <IndexCard pubs={nearby} nearMe={!!me.at} />
     </div>
   );
 }
@@ -109,8 +112,9 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
   return (
     <section className="card k-hero" data-testid="home-near-pub">
       <Link to={`/prices/pub/${pub.id}`} className="link-row">
+        <span className="label-accent block">{isHere ? "You're near" : `Nearest pub · ${Math.round(m)} m`}</span>
         <strong className="block">{pub.name}</strong>
-        <span className="muted small block">{isHere ? pub.address ?? pub.area ?? "" : `${Math.round(m)} m away${pub.address ? ` · ${pub.address}` : ""}`}</span>
+        <span className="muted small block">{pub.address ?? pub.area ?? ""}</span>
       </Link>
       {isHere && (
         <div className="near-actions">
