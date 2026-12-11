@@ -17,7 +17,7 @@ export function BuyPracticePage() {
   const { city } = useCity();
   const rate = usePcRate(city);
   const me = useMyLocation();
-  const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 10_000 });
+  const market = useQuery({ queryKey: ["sim_market", city.id], queryFn: () => fetchSimMarket(city), refetchInterval: 10_000 });
   const rows = useMemo(() => (market.data ?? []).map((d) => ({ ...d, change: changePercent(d.price, d.open_price) }))
     .sort((a, b) => a.drink_name.localeCompare(b.drink_name)), [market.data]);
   return (

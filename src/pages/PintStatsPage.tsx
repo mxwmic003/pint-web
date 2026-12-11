@@ -13,6 +13,7 @@ import { PageHeader, Segmented } from "../components/PageHeader";
 import { ShareButton } from "../components/ShareCard";
 import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { useAuth } from "../lib/auth";
+import { useStartCash } from "../lib/pubHooks";
 
 // Pint Stats (the app's PintStatsView): the city's pint prices and the practice market, worked out every hour, each
 // card shareable as a picture.
@@ -257,6 +258,7 @@ function PubNames({ names, city }: { names: NonNullable<PintStats["pub_names"]>;
 
 // MARK: trading (the practice market: Pint Credits, not money)
 function Trading({ trading, leaders, city }: { trading: TradingStats | null; leaders: StatsLeader[]; city: City }) {
+  const start = useStartCash();
   const { session } = useAuth();
   const v = trading?.volume;
   const hourly = v?.hourly ?? [];
@@ -318,7 +320,7 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
         )}
       </StatCard>
 
-      <StatCard title="Leaderboard" subtitle="Everyone started with 100 Pint Credits (PC). Names only for traders who chose to show them."
+      <StatCard title="Leaderboard" subtitle={`Everyone started with ${start} Pint Credits (PC). Names only for traders who chose to show them.`}
         basedOn="Traders with at least one trade · live"
         share={me ? { kicker: "PRACTICE LEADERBOARD", headline: `#${me.rank}`, caption: "My place on Pint Trader's practice market",
           rows: [["Total", pc(me.total)], ["Gain", signedPercent(me.gain_pct)], ["Trades", String(me.trades)]], basedOn: `Out of ${leaders.length}+ traders`, isPractice: true } : null}>

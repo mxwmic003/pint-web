@@ -23,9 +23,11 @@ import { marketPrice, practiceValue, usePcRate } from "../lib/barPrice";
 import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
 import { PourLoader } from "../components/k/PourLoader";
+import { useStartCash } from "../lib/pubHooks";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
+  const start = useStartCash();
   const { city } = useCity();
   const { session } = useAuth();
   const queryClient = useQueryClient();
@@ -37,10 +39,10 @@ export function MarketPage() {
   const rate = usePcRate(city);
   const me = useMyLocation();   // only if the browser already knows; never asked here, never sent
 
-  const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 10_000 });
-  const news = useQuery({ queryKey: ["news", 10], queryFn: () => fetchNewsFeed(10), refetchInterval: 60_000 });
-  const account = useQuery({ queryKey: ["sim_account", session?.user.id], queryFn: fetchSimAccount, enabled: !!session, refetchInterval: 10_000 });
-  const holdings = useQuery({ queryKey: ["holdings", session?.user.id], queryFn: fetchHoldings, enabled: !!account.data, refetchInterval: 10_000 });
+  const market = useQuery({ queryKey: ["sim_market", city.id], queryFn: () => fetchSimMarket(city), refetchInterval: 10_000 });
+  const news = useQuery({ queryKey: ["news", city.id, 10], queryFn: () => fetchNewsFeed(city, 10), refetchInterval: 60_000 });
+  const account = useQuery({ queryKey: ["sim_account", session?.user.id, city.id], queryFn: () => fetchSimAccount(city), enabled: !!session, refetchInterval: 10_000 });
+  const holdings = useQuery({ queryKey: ["holdings", session?.user.id, city.id], queryFn: () => fetchHoldings(city), enabled: !!account.data, refetchInterval: 10_000 });
 
   const names = (market.data ?? []).map((d) => d.drink_name);
   const catalogue = useQuery({ queryKey: ["catalogue-for", names.join("|")], queryFn: () => fetchCatalogueFor(names), enabled: names.length > 0, staleTime: 3600_000 });
@@ -55,7 +57,7 @@ export function MarketPage() {
 
   const holdingsValue = (holdings.data ?? []).reduce((sum, h) => sum + h.price * h.quantity, 0);
   const total = (account.data?.cash ?? 0) + holdingsValue;
-  const gain = total - STARTING_CREDITS;
+  const gain = total - (account.data?.start_cash ?? STARTING_CREDITS);
 
   // The one story most worth reading: the most talked-about live story, else the latest
   const live = (news.data ?? []).filter((n) => n.is_live);
@@ -64,7 +66,7 @@ export function MarketPage() {
   async function join() {
     setJoining(true);
     try {
-      await joinSimMarket();
+      await joinSimMarket(city);
       await queryClient.invalidateQueries();
     } catch (e) { setError(serverMessage(e)); } finally { setJoining(false); }
   }
@@ -92,11 +94,11 @@ export function MarketPage() {
       ) : (
         <section className="hero">
           <div className="label">PRACTICE TRADING</div>
-          <h2 className="hero-title">Trade drinks like stocks with 100 Pint Credits (PC)</h2>
+          <h2 className="hero-title">Trade drinks like stocks with {start} Pint Credits (PC)</h2>
           <p className="hero-muted">Practice money, worth nothing in real {city.currency_symbol}. Prices move all day with demand, news and other traders. See if you can top the leaderboard.</p>
           {session ? (
             <button className="button primary-on-hero" disabled={joining} onClick={join}>
-              {joining ? "Opening…" : "Start with 100 Pint Credits (PC)"}
+              {joining ? "Opening…" : `Start with ${start} Pint Credits (PC)`}
             </button>
           ) : (
             <Link to="/account?create=1" className="button primary-on-hero" data-testid="sign-up-nudge">Sign up to start practice trading</Link>

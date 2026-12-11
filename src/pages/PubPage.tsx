@@ -158,7 +158,7 @@ function PubChips({ pub }: { pub: Pub }) {
  *  check" when it's old) and when it was checked; on the right the practice market price and today's move when the drink
  *  trades there. Tapping a drink that trades opens it on the Market. The featured pint comes first. */
 function PricesAtTheBar({ drinks, featuredId, city, buyAt }: { drinks: DrinkRow[]; featuredId: number; city: City; buyAt: number | null }) {
-  const market = useQuery({ queryKey: ["sim_market"], queryFn: fetchSimMarket, refetchInterval: 30_000 });
+  const market = useQuery({ queryKey: ["sim_market", city.id], queryFn: () => fetchSimMarket(city), refetchInterval: 30_000 });
   const rate = usePcRate(city);
   const byName = new Map((market.data ?? []).map((m) => [m.drink_name.toLowerCase(), m]));
   const anyTrades = drinks.some((d) => byName.has(d.name.toLowerCase()));

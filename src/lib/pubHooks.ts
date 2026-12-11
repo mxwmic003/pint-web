@@ -7,6 +7,8 @@ import type { MatchInputs } from "./filters";
 import { byPub, fetchScreenings } from "./matchday";
 import { LIVE_SQL } from "../config";
 import { useCity } from "./city";
+import { fetchStartCash, STARTING_CREDITS } from "./sim";
+import { useAuth } from "./auth";
 
 /** Games pubs are showing in the next 36 hours (30a), by pub; refreshed every few minutes */
 export function useScreenings() {
@@ -51,4 +53,12 @@ export function useMyLocation() {
     );
   }
   return { at, ask, asking, problem };
+}
+
+/** "100 Pint Credits" in London, "1000" in Cape Town (42b), from the server */
+export function useStartCash(): number {
+  const { city } = useCity();
+  const { session } = useAuth();
+  const q = useQuery({ queryKey: ["start_cash", city.id, session?.user.id ?? "guest"], queryFn: () => fetchStartCash(city), staleTime: 60 * 60_000 });
+  return q.data ?? STARTING_CREDITS;
 }

@@ -37,10 +37,10 @@ export function PortfolioPage() {
   const { session } = useAuth();
   const [days, setDays] = useState(7);
   const uid = session?.user.id;
-  const account = useQuery({ queryKey: ["sim_account", uid], queryFn: fetchSimAccount, enabled: !!session });
-  const perf = useQuery({ queryKey: ["performance", uid, days], queryFn: () => fetchPerformance(days), enabled: !!account.data, refetchInterval: 60_000 });
-  const attribution = useQuery({ queryKey: ["attribution", uid], queryFn: fetchAttribution, enabled: !!account.data, refetchInterval: 30_000 });
-  const trades = useQuery({ queryKey: ["my_trades", uid], queryFn: fetchMyTrades, enabled: !!account.data });
+  const account = useQuery({ queryKey: ["sim_account", uid, city.id], queryFn: () => fetchSimAccount(city), enabled: !!session });
+  const perf = useQuery({ queryKey: ["performance", uid, city.id, days], queryFn: () => fetchPerformance(days, city), enabled: !!account.data, refetchInterval: 60_000 });
+  const attribution = useQuery({ queryKey: ["attribution", uid, city.id], queryFn: () => fetchAttribution(city), enabled: !!account.data, refetchInterval: 30_000 });
+  const trades = useQuery({ queryKey: ["my_trades", uid, city.id], queryFn: () => fetchMyTrades(city), enabled: !!account.data });
 
   if (!session || (account.isFetched && !account.data)) {
     return (
@@ -56,7 +56,7 @@ export function PortfolioPage() {
   const cash = account.data?.cash ?? 0;
   const holdingsValue = rows.reduce((s, r) => s + r.value, 0);
   const total = cash + holdingsValue;
-  const allTime = (total / STARTING_CREDITS - 1) * 100;
+  const allTime = (total / (account.data?.start_cash ?? STARTING_CREDITS) - 1) * 100;
   const first = points[0], last = points[points.length - 1];
   const rangeReturn = first && last && first.total > 0 ? (last.total / first.total - 1) * 100 : null;
   const marketReturn = first?.market && last?.market ? (last.market / first.market - 1) * 100 : null;
@@ -162,8 +162,9 @@ export function PortfolioPage() {
 /** "Where your PC went" (37a): start, buys, fees, sales and auctions, adding up to today's cash. A gap is a bug: it
  *  says so, and it's reported (no account id) so it gets fixed. */
 function WhereYourPcWent() {
+  const { city } = useCity();
   const { session } = useAuth();
-  const ledger = useQuery({ queryKey: ["my_pc_ledger", session?.user.id], queryFn: () => fetchPcLedger(), enabled: !!session });
+  const ledger = useQuery({ queryKey: ["my_pc_ledger", session?.user.id, city.id], queryFn: () => fetchPcLedger(city), enabled: !!session });
   const [all, setAll] = useState(false);
   const l = ledger.data;
   useEffect(() => {

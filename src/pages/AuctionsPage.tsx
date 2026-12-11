@@ -7,12 +7,14 @@ import { cancelAuction, countdown, createAuction, fetchAuctionBids, fetchAuction
 import { fetchHoldings, serverMessage } from "../lib/sim";
 import { PageHeader } from "../components/PageHeader";
 import { PracticeTag } from "../components/PracticeTag";
+import { useCity } from "../lib/city";
 
 // Market > Practice auctions (35a, the app's AuctionsView): bid Pint Credits on practice pints. Pint Credits only.
 export function AuctionsPage() {
+  const { city } = useCity();
   const { session } = useAuth();
   const qc = useQueryClient();
-  const list = useQuery({ queryKey: ["practice_auctions", session?.user.id], queryFn: fetchAuctions, refetchInterval: 10_000 });
+  const list = useQuery({ queryKey: ["practice_auctions", session?.user.id, city.id], queryFn: () => fetchAuctions(city), refetchInterval: 10_000 });
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, []);
   const [bidding, setBidding] = useState<Auction | null>(null);
@@ -89,7 +91,8 @@ function BidForm({ auction, onDone }: { auction: Auction; onDone: () => void }) 
 }
 
 function SellForm({ onDone }: { onDone: () => void }) {
-  const holdings = useQuery({ queryKey: ["sim_portfolio"], queryFn: fetchHoldings });
+  const { city } = useCity();
+  const holdings = useQuery({ queryKey: ["sim_portfolio", city.id], queryFn: () => fetchHoldings(city) });
   const held = (holdings.data ?? []).filter((h) => h.quantity > 0);
   const [drink, setDrink] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -99,7 +102,7 @@ function SellForm({ onDone }: { onDone: () => void }) {
   const chosen = held.find((h) => h.drink_name === drink) ?? held[0];
   async function go() {
     if (!chosen) return;
-    try { await createAuction(chosen.drink_name, quantity, Number(start), minutes); onDone(); } catch (e) { setMessage(serverMessage(e)); }
+    try { await createAuction(chosen.drink_name, quantity, Number(start), minutes, city); onDone(); } catch (e) { setMessage(serverMessage(e)); }
   }
   if (holdings.isSuccess && held.length === 0) return <p className="muted">You don't hold any practice pints yet. Buy some on the practice Market first. <button className="link" onClick={onDone}>Close</button></p>;
   return (

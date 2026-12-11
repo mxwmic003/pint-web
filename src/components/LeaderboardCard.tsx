@@ -4,13 +4,17 @@ import { fetchLeaderboard } from "../lib/sim";
 import { pc } from "../lib/format";
 import { Card } from "./PageHeader";
 import { ReportName } from "./ReportName";
+import { useCity } from "../lib/city";
+import { useStartCash } from "../lib/pubHooks";
 
 export function LeaderboardCard() {
-  const { data: rows = [] } = useQuery({ queryKey: ["leaderboard"], queryFn: fetchLeaderboard, refetchInterval: 30_000 });
+  const start = useStartCash();
+  const { city } = useCity();
+  const { data: rows = [] } = useQuery({ queryKey: ["leaderboard", city.id], queryFn: () => fetchLeaderboard(city), refetchInterval: 30_000 });
   const [message, setMessage] = useState<string | null>(null);
   if (!rows.length) return null;
   return (
-    <Card title="Leaderboard" subtitle="Everyone started with 100 Pint Credits (PC)">
+    <Card title="Leaderboard" subtitle={`Everyone started with ${start} Pint Credits (PC)`}>
       <ol className="board">
         {rows.map((r, i) => (
           <li key={i} className={r.is_me ? "me" : ""}>

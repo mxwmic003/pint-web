@@ -1,4 +1,6 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
+import { LIVE_SQL } from "../config";
 
 // Practice auctions (35a, the app's Auctions.swift): Pint Credits only, no money, no real pints. Every rule (5% steps,
 // 2 more minutes for a late bid, no bidding on your own, settling) is on the server. Bidders show as "Bidder N".
@@ -30,9 +32,9 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   if (error) throw error;
   return data as T;
 }
-export const fetchAuctions = () => rpc<Auction[]>("practice_auctions_list");
+export const fetchAuctions = (city: City) => rpc<Auction[]>("practice_auctions_list", LIVE_SQL.cityPractice ? cityArg(city) : {});
 export const fetchAuctionBids = (id: number) => rpc<AuctionBid[]>("practice_auction_bids", { p_id: id });
 export const placeBid = (id: number, amount: number) => rpc<string>("practice_auction_bid", { p_id: id, p_amount: Math.round(amount * 100) / 100 });
-export const createAuction = (drink: string, quantity: number, startPrice: number, minutes: number) =>
-  rpc<number>("practice_auction_create", { p_drink_name: drink, p_quantity: quantity, p_start_price: Math.round(startPrice * 100) / 100, p_minutes: minutes, p_pub_id: null });
+export const createAuction = (drink: string, quantity: number, startPrice: number, minutes: number, city: City) =>
+  rpc<number>("practice_auction_create", { p_drink_name: drink, p_quantity: quantity, p_start_price: Math.round(startPrice * 100) / 100, p_minutes: minutes, p_pub_id: null, ...(LIVE_SQL.cityPractice ? cityArg(city) : {}) });
 export const cancelAuction = (id: number) => rpc<void>("practice_auction_cancel", { p_id: id });

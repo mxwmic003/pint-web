@@ -4,9 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { fetchLeaderboardSetting, joinSimMarket, saveLeaderboardName, serverMessage, type LeaderboardSetting } from "../lib/sim";
 import { useAuth } from "../lib/auth";
 import { Toggle } from "./Toggle";
+import { useCity } from "../lib/city";
+import { useStartCash } from "../lib/pubHooks";
 
 // "Show my name on the leaderboard" (off by default: you show as "Anonymous trader"). The server checks every name.
 export function LeaderboardNameControl() {
+  const start = useStartCash();
+  const { city } = useCity();
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const [setting, setSetting] = useState<LeaderboardSetting | null>(null);
@@ -33,7 +37,7 @@ export function LeaderboardNameControl() {
   async function join() {
     setWorking(true);
     try {
-      await joinSimMarket();
+      await joinSimMarket(city);
       const s = await fetchLeaderboardSetting();
       if (s) apply(s);
       setMessage(null);
@@ -60,7 +64,7 @@ export function LeaderboardNameControl() {
         <p className="muted small">Sign in first. Until you choose a name, you show as "Anonymous trader".</p>
       ) : !setting ? (
         <>
-          <p className="muted small">You need a practice account first: it's free and starts with 100 Pint Credits (PC, not real money).</p>
+          <p className="muted small">You need a practice account first: it's free and starts with {start} Pint Credits (PC, not real money).</p>
           <button className="primary" disabled={working} onClick={join}>{working ? "Opening…" : "Start practice trading"}</button>
         </>
       ) : show ? (

@@ -65,6 +65,7 @@ export const LIVE_SQL = {
   // On the test project only until Michael runs it on live, then true:
   busyPins: IS_TEST_PROJECT, // 41a-pub-busy.sql (pub_busy_levels: the map's "Fill shows: Busy")
   capeTown: IS_TEST_PROJECT, // 42a (cities for testers, drinks.serving_ml, p_city on the city-aware functions)
+  cityPractice: IS_TEST_PROJECT, // 42b (the practice market per city: p_city on sim_* and the practice functions)
 };
 
 // Where people write to for help (shown on Delete my account)
