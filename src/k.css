@@ -579,7 +579,7 @@ label.check input { width: 22px; height: 22px; }
 .map-pint, .map-mug-cluster { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 44px; min-height: 44px;
   padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .4)); }
-html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; border: 0; border-radius: 0; height: auto; padding: 0; color: inherit; }
+html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; border: 0; border-radius: 0; height: auto; padding: 0; color: inherit; box-shadow: none; }
 .map-pint svg, .map-mug-cluster svg, .map-key-glass svg { display: block; overflow: visible; }
 .map-pint .mug-in, .map-mug-cluster .mug-in { fill: #FFFFFF; fill-opacity: .94; }
 .map-pint .mug-edge, .map-mug-cluster .mug-edge { fill: none; stroke: #1A1206; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
