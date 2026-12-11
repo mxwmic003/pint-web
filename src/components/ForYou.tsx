@@ -16,8 +16,8 @@ export function ForYou({ pubs, at, city }: { pubs: Pub[]; at: { lat: number; lng
   const hide = (id: number) => { const t = { ...taste, hiddenPubs: [...taste.hiddenPubs, id] }; saveTaste(t); setTaste(t); };
 
   return (
-    <section className="card" aria-label="For you">
-      <h2>For you</h2>
+    <section className="card" aria-label="Picks for you">
+      <h2>Picks for you</h2>
       <ul className="rows">
         {chosen.map(({ pub, reasons }) => (
           <li key={pub.id} data-testid="for-you-pick" className="stack-s">

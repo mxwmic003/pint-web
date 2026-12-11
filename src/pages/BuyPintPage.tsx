@@ -11,7 +11,7 @@ import {
   adultConfirmed, buyingOpen, confirmAdult, confirmPurchase, fetchOffers, maxQuantity, offerLeft, offerLive,
   orderPreview, returnUrl, startPayment, takeCheckoutReturn, type Offer,
 } from "../lib/payments";
-import { isTestKey, stripeFor, type StripeElements, type StripeLike } from "../lib/stripe";
+import { stripeFor, type StripeElements, type StripeLike } from "../lib/stripe";
 import { PageHeader } from "../components/PageHeader";
 import { PourLoader } from "../components/k/PourLoader";
 
@@ -34,7 +34,7 @@ export function BuyPintPage() {
   return <BuyPint pub={p} drink={drink} offer={offer} offerWanted={!!offerId} />;
 }
 
-type Stage = { kind: "order" } | { kind: "card"; stripe: StripeLike; elements: StripeElements; intent: string; amount: number; test: boolean }
+type Stage = { kind: "order" } | { kind: "card"; stripe: StripeLike; elements: StripeElements; intent: string; amount: number }
   | { kind: "bought"; pint: HeldPint };
 
 function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow; offer: Offer | null; offerWanted: boolean }) {
@@ -128,7 +128,7 @@ function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow
       if (!start.clientSecret || !start.publishableKey || !start.paymentIntentID) throw new Error("Couldn't start the payment. Please try again.");
       const stripe = await stripeFor(start.publishableKey);
       const elements = stripe.elements({ clientSecret: start.clientSecret, appearance: { theme: "night", variables: { colorPrimary: "#FFB81C" } } });
-      setStage({ kind: "card", stripe, elements, intent: start.paymentIntentID, amount: start.cardAmount ?? start.total, test: isTestKey(start.publishableKey) });
+      setStage({ kind: "card", stripe, elements, intent: start.paymentIntentID, amount: start.cardAmount ?? start.total });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't start the payment. Please try again.");
     } finally { setBusy(false); starting.current = false; }
@@ -218,7 +218,7 @@ function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow
         <section className="card k-buy-card" aria-label="Pay by card">
           <h2>Pay by card</h2>
           <div ref={cardBox} className="k-stripe-box" data-testid="stripe-card-form" />
-          {stage.test && <p className="muted small">ⓘ Test mode: use UK card 4000 0082 6000 0000, any future date, any CVC and postcode. No real money moves.</p>}
+          {IS_TEST_PROJECT && <p className="muted small">ⓘ Test mode: use UK card 4000 0082 6000 0000, any future date, any CVC and postcode. No real money moves.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="button" className="primary" data-testid="pay-button" disabled={busy} aria-busy={busy} onClick={pay}>{busy ? "Paying…" : `Pay ${gbp(stage.amount)}`}</button>
           <button type="button" className="link" disabled={busy} onClick={() => { setStage({ kind: "order" }); setError(null); }}>Cancel</button>
