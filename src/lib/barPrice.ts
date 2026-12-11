@@ -41,6 +41,8 @@ export function practiceValue(pc: number, r: PcRate, city: City): string {
 export interface BarPrice {
   pub_id: number; pub_name: string; area: string | null; latitude: number; longitude: number;
   price: number; checked_at: string | null; confidence: number; on_pint_trader: boolean;
+  /** The size that price is for (42a; null = the city's size). The server ranks per 500 ml in Cape Town */
+  serving_ml?: number | null;
 }
 
 /** The cheapest CONFIRMED ("Reliable") prices for one drink in a city, cheapest first. No location is sent. */

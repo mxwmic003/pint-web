@@ -267,8 +267,9 @@ export function dealSchedule(r: PriceRule): string {
 
 // MARK: report a price (signed in)
 export const DRINK_TYPES = ["Lager", "Ale", "Pale Ale", "IPA", "Stout", "Cider", "Alcohol-free"];
-export async function reportPrice(pubId: number, drinkName: string, drinkType: string, price: number) {
-  const { error } = await supabase.from("price_reports").insert({ pub_id: pubId, drink_name: drinkName, drink_type: drinkType, price });
+/** servingMl: Cape Town's "Size" (42a); London sends none, exactly as today */
+export async function reportPrice(pubId: number, drinkName: string, drinkType: string, price: number, servingMl?: number) {
+  const { error } = await supabase.from("price_reports").insert({ pub_id: pubId, drink_name: drinkName, drink_type: drinkType, price, ...(servingMl ? { serving_ml: servingMl } : {}) });
   if (error) throw error;
 }
 export async function fetchCatalogue(): Promise<{ name: string; type: string }[]> {

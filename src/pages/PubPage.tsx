@@ -5,7 +5,7 @@ import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
-import { type City, money, priceWithSize, servingLabel, useCity } from "../lib/city";
+import { type City, LONDON, money, priceWithSize, servingLabel, useCity } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
   fetchMyAnswers, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
@@ -235,6 +235,9 @@ function ReportPubProblem({ pubId }: { pubId: number }) {
 }
 
 /** Report a price (the app's ReportPriceView), within the city's price limits */
+/** The sizes Report a price offers in Cape Town (42a, the same list as the app) */
+const REPORT_SIZES = [330, 340, 440, 500, 750];
+
 function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; startDrink?: string; onDone: () => void }) {
   const queryClient = useQueryClient();
   const catalogue = useQuery({ queryKey: ["catalogue"], queryFn: fetchCatalogue, staleTime: 3600_000 });
@@ -243,6 +246,8 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   const known = (n: string) => pub.drinks.find((d) => d.name.toLowerCase() === n.toLowerCase()) ?? catalogue.data?.find((d) => d.name.toLowerCase() === n.toLowerCase());
   const [type, setType] = useState(known(name)?.type ?? "Lager");
   const [price, setPrice] = useState(first ? livePrice(first).toFixed(2) : "");
+  const asksSize = city.id !== LONDON;   // Cape Town asks the size (42a); London asks none
+  const [size, setSize] = useState(500);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [sending, setSending] = useState(false);
   const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
@@ -252,7 +257,7 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   async function send() {
     setSending(true);
     try {
-      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100);
+      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined);
       // Points for it (Price Scout): the server decides; show what happened, like the app
       const row = LIVE_SQL.rewards ? (await fetchRewardHistory(1).catch(() => []))[0] : undefined;
       setMessage({ text: row ? `Thanks! Your price is in. ${describePoints(row.points, row.status, row.reason)}` : "Thanks! 🍺 Your price is in.", error: false });
@@ -271,7 +276,12 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
       <label>Type
         <select value={type} onChange={(e) => setType(e.target.value)}>{[...new Set([...DRINK_TYPES, type])].map((t) => <option key={t}>{t}</option>)}</select>
       </label>
-      <label>Price for a {servingLabel(city)} ({city.currency_symbol})
+      {asksSize && (
+        <label>Size
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>{REPORT_SIZES.map((ml) => <option key={ml} value={ml}>{ml} ml</option>)}</select>
+        </label>
+      )}
+      <label>Price for a {asksSize ? `${size} ml` : servingLabel(city)} ({city.currency_symbol})
         <input type="number" inputMode="decimal" step="0.05" min={city.price_min} max={city.price_max} value={price} onChange={(e) => setPrice(e.target.value)} />
       </label>
       {!valid && price !== "" && <p className="muted small">Prices between {money(city.price_min, city)} and {money(city.price_max, city)}.</p>}

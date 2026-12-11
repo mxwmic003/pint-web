@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
-import { money, useCity } from "../lib/city";
+import { money, useCity, priceWithSize } from "../lib/city";
+import { CityPrice } from "../components/CityPrice";
 import { metres } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
 import { useCheapestFor } from "../lib/barPrice";
@@ -36,9 +37,9 @@ export function WhereToGetPage() {
             {list.map((r) => (
               <li key={r.pub_id}>
                 <Link to={`/prices/pub/${r.pub_id}`} className="k-price-row k-where-row" data-testid="where-row"
-                  aria-label={`${r.pub_name}, ${money(r.price, city)}${r.m != null ? `, ${Math.round(r.m)} m away` : ""}, confirmed ${confirmedWhen(r.checked_at)}, Reliable`}>
+                  aria-label={`${r.pub_name}, ${priceWithSize(r.price, r.serving_ml, city)}${r.m != null ? `, ${Math.round(r.m)} m away` : ""}, confirmed ${confirmedWhen(r.checked_at)}, Reliable`}>
                   <span className="k-drink">{r.pub_name}<span className="k-sub">{[r.area, `confirmed ${confirmedWhen(r.checked_at)}`].filter(Boolean).join(" · ")}</span></span>
-                  <span>{money(r.price, city)}</span>
+                  <span><CityPrice price={r.price} ml={r.serving_ml} city={city} className="" /></span>
                   <span className="k-where-right">{r.m != null && <span>{r.m < 1000 ? `${Math.round(r.m)} m` : `${(r.m / 1000).toFixed(1)} km`}</span>}
                     <span className="k-reliable">Reliable</span></span>
                 </Link>
