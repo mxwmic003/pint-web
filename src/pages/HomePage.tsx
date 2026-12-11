@@ -14,6 +14,7 @@ import { CheapestNearCard } from "../components/CheapestNearCard";
 import { PintsHere } from "../components/PintsHere";
 import { HomePortfolioCard } from "../components/HomePortfolioCard";
 import { HomeTiles } from "../components/HomeTiles";
+import { CityHereCard } from "../components/CityHereCard";
 import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
@@ -50,6 +51,7 @@ export function HomePage() {
     <div className="stack">
       <PageHeader title="Pint Trader" action={<CityChip />}
         display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
+      <CityHereCard at={me.at} />
       <h2 className="k-home-for-you">For you</h2>
       {/* The app's order (KHome, 11 Dec): the pub you're near, the cheapest pint, the tiles, the portfolio, picks,
           rate where you've been, Best rated and Pint Stats, then the Pint Index near you */}
