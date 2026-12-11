@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import { money, useCity, priceWithSize } from "../lib/city";
+import { useCity, priceWithSize } from "../lib/city";
 import { CityPrice } from "../components/CityPrice";
 import { metres } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
