@@ -37,5 +37,3 @@ export async function stripeFor(publishableKey: string): Promise<StripeLike> {
   return byKey.get(publishableKey)!;
 }
 
-/** "pk_test_…" = Stripe test mode: no real money moves (the Buy screen says so, as the app does) */
-export const isTestKey = (publishableKey: string) => publishableKey.startsWith("pk_test_");
