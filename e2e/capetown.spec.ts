@@ -138,3 +138,22 @@ test("Buy at a pub in Cape Town: Castle Lager at R prices, and buying isn't open
   await expect(page.locator(".k-stat").filter({ hasText: "Highest now" })).toContainText("R55");
   await context.close();
 });
+
+// 42b: the practice market per city: a separate Cape Town account (1000 PC start), its own drinks, its own leaderboard
+test("practice in Cape Town: its own account starting at 1000 PC, in rand; London's stays separate", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.goto("#/market");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  const start = page.getByRole("button", { name: "Start with 1000 Pint Credits (PC)" });
+  if (await start.isVisible().catch(() => false)) await start.tap();
+  await expect(page.getByText("YOUR PRACTICE ACCOUNT")).toBeVisible();
+  await expect(page.getByTestId("pc-currency")).toHaveText(/^≈ R\d+(\.\d\d)? practice value, not real money$/);
+  await expect(page.getByTestId("practice-money-note")).toContainText("Practice money, worth nothing in real R");
+  await expect(page.getByText("Castle Lager").first()).toBeVisible();            // Cape Town's market
+  await expect(page.getByText("£")).toHaveCount(0);
+
+  // London: the London account and market, not Cape Town's
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("london");
+  await expect(page.getByText("Castle Lager")).toHaveCount(0);
+  await context.close();
+});
