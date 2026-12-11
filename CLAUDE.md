@@ -106,6 +106,9 @@ demand; its worker file is handed over with `setWorkerUrl`).
 
 ## Rules that must never be broken
 
+- **Nothing writes to the live project by accident** (Michael, 11 Dec): any script that can write to live goes through
+  `scripts/live-guard.mjs`: a dry run by default, `--live` AND typing `LIVE` to write, refused with no keyboard.
+  `src/live-writes.test.ts` fails the build otherwise. The browser tests write only to TEST (`e2e/env.ts` refuses live).
 - **Only publishable keys:** the Supabase URL and publishable key, the Turnstile *site* key and the Sentry DSN.
   Never a Supabase secret/service-role key, Stripe key, Turnstile secret key or Anthropic key. `src/no-secrets.test.ts`
   fails the build if one appears.
