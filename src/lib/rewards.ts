@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 
 // Price Scout (rewards part 1, 21a-rewards.sql): points for prices and "Still £5.50?" confirmations, and levels.
 // Every rule is on the server: points start pending and count once 3 independent visitors (or the pub) back the price
@@ -132,14 +133,14 @@ export function photoMessage(r: PhotoResult): string {
 
 /** Price Scout leaderboards (27a): verified points only, opt-in names only */
 export interface ScoutRow { rank: number; name: string; points: number; prices: number; is_me: boolean }
-export async function fetchScoutLeaderboard(area: string | null, days = 30): Promise<ScoutRow[]> {
-  const { data, error } = await supabase.rpc("scout_leaderboard", { p_area: area, p_days: days });
+export async function fetchScoutLeaderboard(area: string | null, city: City, days = 30): Promise<ScoutRow[]> {
+  const { data, error } = await supabase.rpc("scout_leaderboard", { p_area: area, p_days: days, ...cityArg(city) });
   if (error) throw error;
   return (data ?? []) as ScoutRow[];
 }
 export interface ScoutWeek { top: { rank: number; name: string; points: number; is_me: boolean }[]; me: { points: number; prices: number; pubs: number } | null }
-export async function fetchScoutOfTheWeek(): Promise<ScoutWeek> {
-  const { data, error } = await supabase.rpc("scout_of_the_week");
+export async function fetchScoutOfTheWeek(city: City): Promise<ScoutWeek> {
+  const { data, error } = await supabase.rpc("scout_of_the_week", cityArg(city));
   if (error) throw error;
   return data as ScoutWeek;
 }

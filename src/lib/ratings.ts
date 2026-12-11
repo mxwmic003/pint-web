@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 
 // Ratings (the app's RatingsData.swift; server rules in 18a-ratings.sql): only after a real visit in the last 48
 // hours, one rating per drink per visit, scores are totals only (nobody sees who rated what, or when).
@@ -81,9 +82,9 @@ export const fetchMyRatings = () => call<MyRating[]>("my_ratings");
 export const deleteMyRating = (kind: string, id: number) => call<void>("delete_my_rating", { p_kind: kind, p_rating_id: id });
 export const reportRating = (pubId: number, drink: string | null, reason: string | null) =>
   call<void>("report_rating", { p_pub_id: pubId, p_drink_name: drink, p_reason: reason });
-export const fetchBestRated = (drink: string | null, area: string | null, limit = 10) =>
-  call<BestRatedRow[]>("best_rated", { p_drink_name: drink, p_area: area, p_limit: limit });
-export const fetchRatedDrinks = (area: string | null) => call<RatedDrinkCount[]>("rated_drinks", { p_area: area });
+export const fetchBestRated = (drink: string | null, area: string | null, city: City, limit = 10) =>
+  call<BestRatedRow[]>("best_rated", { p_drink_name: drink, p_area: area, p_limit: limit, ...cityArg(city) });
+export const fetchRatedDrinks = (area: string | null, city: City) => call<RatedDrinkCount[]>("rated_drinks", { p_area: area, ...cityArg(city) });
 
 /** Any drink in the catalogue whose name contains the text ("guin" finds Guinness) */
 export async function searchDrinkNames(text: string): Promise<string[]> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILT_IN_CITIES, cityClock, fromServer, inCity, money, servingLabel, type City } from "./city";
+import { BUILT_IN_CITIES, cityArg, cityClock, comparePrice, fromServer, inCity, money, perCompareText, priceWithSize, servingLabel, type City } from "./city";
 import { confidenceLevel, isOpen, trustLine, type DrinkRow, type Pub } from "./pubs";
 import { matchPub, OPEN_NOW, SUN_OUT } from "./filters";
 import { sunAltitude, sunReason } from "./sun";
@@ -10,7 +10,7 @@ const london = BUILT_IN_CITIES[0];
 const capeTown: City = {
   ...london, id: "cape-town", name: "Cape Town", country: "ZA", currency: "ZAR", currency_symbol: "R", locale: "en_ZA",
   time_zone: "Africa/Johannesburg", centre_lat: -33.92, centre_lng: 18.42, min_lat: -34.36, min_lng: 18.3, max_lat: -33.47, max_lng: 18.99,
-  price_min: 20, price_max: 150, serving_ml: 500, weather_source: null, short_whole_amounts: true, buying_enabled: false,
+  price_min: 20, price_max: 150, serving_ml: 500, compare_ml: 500, launch_status: "testers", weather_source: null, short_whole_amounts: true, buying_enabled: false,
 };
 
 describe("one city source", () => {
@@ -23,12 +23,28 @@ describe("one city source", () => {
     const cape = fromServer({ ...row, id: "cape-town", whole_amounts_short: true });
     expect(cape.weather_source).toBeNull();
     expect(cape.short_whole_amounts).toBe(true);
+    expect(c).toMatchObject({ compare_ml: 568, launch_status: "public" });   // older rows without the new columns
+    expect(fromServer({ ...row, id: "cape-town", serving_ml: 500, compare_ml: 500, launch_status: "testers" })).toMatchObject({ compare_ml: 500, launch_status: "testers" });
   });
   it("money follows the city: £5.90, R45, R45.50", () => {
     expect(money(5.9, london)).toBe("£5.90");
     expect(money(6, london)).toBe("£6.00");
-    expect(money(45, capeTown).replace(/\s/g, "")).toBe("R45");
-    expect(money(45.5, capeTown).replace(/\s/g, "")).toMatch(/^R45[.,]50$/);
+    expect(money(45, capeTown)).toBe("R45");          // exactly the server's format_price: no space, a full stop
+    expect(money(45.5, capeTown)).toBe("R45.50");
+    expect(money(1234.5, london)).toBe("£1234.50");
+  });
+  it("Cape Town sizes and per-500 ml comparisons (42a); London unchanged", () => {
+    expect(priceWithSize(45, 440, capeTown)).toBe("R45 · 440 ml");
+    expect(priceWithSize(45, null, capeTown)).toBe("R45");
+    expect(priceWithSize(6.4, 568, london)).toBe("£6.40");
+    expect(comparePrice(40, 330, capeTown)).toBe(60.61);      // the server's own example
+    expect(perCompareText(45, 440, capeTown)).toBe("R51.14 per 500 ml");
+    expect(perCompareText(45, null, capeTown)).toBe("R45 per 500 ml");
+    expect(perCompareText(6.4, 568, london)).toBeNull();
+  });
+  it("the city goes to the server only outside London", () => {
+    expect(cityArg(london)).toEqual({});
+    expect(cityArg(capeTown)).toEqual({ p_city: "cape-town" });
   });
   it("what a pint means, and the city's box", () => {
     expect(servingLabel(london)).toBe("pint");

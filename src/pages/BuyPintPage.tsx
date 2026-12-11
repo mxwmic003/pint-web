@@ -60,7 +60,7 @@ function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow
   const balance = credit.data ?? 0;
   const o = orderPreview(unitPrice, quantity, balance, useCredit);
   const closed = isClosedTonight(pub);
-  const open = buyingOpen(rate.live);
+  const open = buyingOpen(rate.live) && city.buying_enabled;   // Cape Town: not yet (42a)
   const canBuy = open && pub.on_pint_trader === true && drink.available !== false && (!offerWanted || (!!offer && offerLive(offer)));
   const gbp = (n: number) => money(n, city);
 
@@ -169,7 +169,7 @@ function BuyPint({ pub, drink, offer, offerWanted }: { pub: Pub; drink: DrinkRow
 
       {closed && <p className="notice strong">🌙 {pub.name} is closed tonight. You can still buy now for another night: your pint lasts 30 days.</p>}
 
-      {!open ? <p className="notice" data-testid="buying-not-open">Buying pints with real money isn't open yet. It opens at launch.</p>
+      {!open ? <p className="notice" data-testid="buying-not-open">{buyingOpen(rate.live) ? `Buying isn't open in ${city.name} yet` : "Buying pints with real money isn't open yet. It opens at launch."}</p>
        : !canBuy ? <p className="notice" data-testid="cant-buy">{offerWanted ? "That offer has ended." : drink.available === false ? `${drink.name} is out of stock here.` : "Pints can't be bought ahead at this pub yet."}</p>
        : stage.kind === "order" ? (
         <>

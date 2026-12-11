@@ -63,8 +63,8 @@ export function BestRatedPage() {
   const [drinkSearch, setDrinkSearch] = useState("");
   const [finding, setFinding] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const rows = useQuery({ queryKey: ["best_rated", drink, area], queryFn: () => fetchBestRated(drink, area) });
-  const rated = useQuery({ queryKey: ["rated_drinks", area], queryFn: () => fetchRatedDrinks(area) });
+  const rows = useQuery({ queryKey: ["best_rated", city.id, drink, area], queryFn: () => fetchBestRated(drink, area, city) });
+  const rated = useQuery({ queryKey: ["rated_drinks", city.id, area], queryFn: () => fetchRatedDrinks(area, city) });
   const searched = useQuery({ queryKey: ["drink-names", drinkSearch.trim()], queryFn: () => searchDrinkNames(drinkSearch), enabled: drinkSearch.trim().length >= 2 });
   const place = area ?? city.name;
   const title = drink ? `Best ${drink} in ${place}` : `Best pubs in ${place}`;

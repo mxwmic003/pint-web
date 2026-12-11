@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 
 // Match-day mode (30a, the app's match-day screens): games pubs say they're showing, from the server's screenings()
 // (live cities only, no owner ids). "Match on now" filter, a badge on the map, a line in the list, "Showing" on the pub.
@@ -9,8 +10,8 @@ export interface Screening {
   starts_at: string; ends_at: string; sound: boolean | null; note: string | null; deal_percent: number | null; on_now: boolean;
 }
 
-export async function fetchScreenings(hours = 36): Promise<Screening[]> {
-  const { data, error } = await supabase.rpc("screenings", { p_hours: hours });
+export async function fetchScreenings(city: City, hours = 36): Promise<Screening[]> {
+  const { data, error } = await supabase.rpc("screenings", { p_hours: hours, ...cityArg(city) });
   if (error) throw error;
   return (data ?? []) as Screening[];
 }

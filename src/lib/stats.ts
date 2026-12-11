@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { cityArg, type City } from "./city";
 
 // Pint Stats (the app's PintStatsData.swift): worked out on the server every hour (pint_stats), read in one call.
 // The city's price stats stay locked until enough pubs are priced; trading stats are always there.
@@ -29,13 +30,13 @@ export interface PintStats {
 }
 export interface StatsLeader { rank: number; display_name: string; total: number; gain_pct: number; trades: number; is_me: boolean; named: boolean }
 
-export async function fetchPintStats(): Promise<PintStats> {
-  const { data, error } = await supabase.rpc("pint_stats");
+export async function fetchPintStats(city: City): Promise<PintStats> {
+  const { data, error } = await supabase.rpc("pint_stats", cityArg(city));
   if (error) throw error;
   return data as PintStats;
 }
-export async function fetchStatsLeaderboard(limit = 20): Promise<StatsLeader[]> {
-  const { data, error } = await supabase.rpc("stats_leaderboard", { p_limit: limit });
+export async function fetchStatsLeaderboard(city: City, limit = 20): Promise<StatsLeader[]> {
+  const { data, error } = await supabase.rpc("stats_leaderboard", { p_limit: limit, ...cityArg(city) });
   if (error) throw error;
   return (data ?? []) as StatsLeader[];
 }

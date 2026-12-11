@@ -19,8 +19,8 @@ import { useAuth } from "../lib/auth";
 export function PintStatsPage() {
   const { city } = useCity();
   const [part, setPart] = useState<"prices" | "trading">("prices");
-  const stats = useQuery({ queryKey: ["pint_stats"], queryFn: fetchPintStats, refetchInterval: 5 * 60_000 });
-  const leaders = useQuery({ queryKey: ["stats_leaderboard"], queryFn: () => fetchStatsLeaderboard(), refetchInterval: 60_000 });
+  const stats = useQuery({ queryKey: ["pint_stats", city.id], queryFn: () => fetchPintStats(city), refetchInterval: 5 * 60_000 });
+  const leaders = useQuery({ queryKey: ["stats_leaderboard", city.id], queryFn: () => fetchStatsLeaderboard(city), refetchInterval: 60_000 });
   const s = stats.data;
   return (
     <div className="stack">

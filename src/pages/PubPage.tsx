@@ -5,7 +5,7 @@ import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
-import { money, servingLabel, useCity, type City } from "../lib/city";
+import { type City, money, priceWithSize, servingLabel, useCity } from "../lib/city";
 import {
   answerFeature, confidenceLevel, dealSchedule, dealTitle, DRINK_TYPES, featured, fetchCatalogue, fetchDeals, fetchFeatureStates,
   fetchMyAnswers, fetchPub, fetchPubScores, isClosedTonight, isConfirmed, isDeal, isOpen, isStale, livePrice,
@@ -44,7 +44,9 @@ export function PubPage() {
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
   const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
-  const canBuyHere = buyingOpen(usePcRate(city).live) && pub.data?.on_pint_trader === true;
+  const pcLive = usePcRate(city).live;
+  // Buying is open (real money on, or TEST), the city sells pints (Cape Town doesn't yet, 42a) and the pub is on Pint Trader
+  const canBuyHere = buyingOpen(pcLive) && city.buying_enabled && pub.data?.on_pint_trader === true;
   const offers = useQuery({ queryKey: ["offers", id], queryFn: () => fetchOffers(id), enabled: canBuyHere, refetchInterval: 30_000 });
 
   if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
@@ -77,7 +79,7 @@ export function PubPage() {
 
       {isClosedTonight(p) && <p className="notice strong">🌙 {canBuyHere ? "Closed tonight. You can still buy pints here for another night." : "Closed tonight."}</p>}
       {p.on_pint_trader
-        ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> Buying pints here opens at launch.</p>
+        ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> {buyingOpen(pcLive) && !city.buying_enabled ? `Buying isn't open in ${city.name} yet` : "Buying pints here opens at launch."}</p>
         : <p className="notice small">Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>}
 
       {activeDeals.length > 0 && (
@@ -172,7 +174,7 @@ function PricesAtTheBar({ drinks, featuredId, city, buyAt }: { drinks: DrinkRow[
           const body = (
             <>
               <span className="k-bar-name">{d.name}{d.id === featuredId && <span className="k-featured"> · Featured</span>}</span>
-              <span className="k-bar-price">{money(livePrice(d), city)}{isDeal(d) && <s className="muted tiny mono"> {money(d.price, city)}</s>}</span>
+              <span className="k-bar-price">{priceWithSize(livePrice(d), d.serving_ml, city)}{isDeal(d) && <s className="muted tiny mono"> {money(d.price, city)}</s>}</span>
               <span className={`k-bar-trust ${stale ? "bad" : ""}`}>
                 {d.available === false && <span className="bad strong">✕ Out of stock · </span>}
                 {stale ? "Needs a check" : <span className={`confidence ${level.toLowerCase()}`}>{level}</span>}
