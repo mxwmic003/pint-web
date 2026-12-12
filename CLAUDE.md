@@ -114,7 +114,13 @@ demand; its worker file is handed over with `setWorkerUrl`).
   fails the build if one appears.
 - **All rules live on the server** (row level security and database functions), shared with the app. The website only
   calls the same functions the app calls; never put game, price or privacy logic only in TypeScript.
-- **No real money:** no Stripe, no buying or redeeming pints. Deals say "buy in the app".
+- **Real money only through Stripe, only behind `real_money_live`** (web checkout built 10 Dec, WEB_CHECKOUT_PLAN.md):
+  buying a pint is open only when `pc_rates().real_money_live` is on, and always on the TEST project (`buyingOpen` in
+  `src/lib/payments.ts`). The server prices every order (`quote_pint`) and makes the pint; the web never sets a price
+  or makes a pint itself. Card details go straight into Stripe's own form (js.stripe.com, loaded only on the Buy
+  screen) and never touch this site or our database. No Stripe key is ever in the code: the publishable key comes from
+  `create-payment` at checkout, as in the app. The web still never redeems pints, and owners' Stripe payouts stay in
+  the app (PARITY GAP 6).
 - **Wallet codes are tickets** (changed by Michael 1 Dec so friends on the web can redeem): the list never downloads
   a code; a pint's QR code shows only on its own page, for a pint you hold that's ready to use. The web never
   redeems, swaps, refunds or sells pints on: the pub scans the QR in its app.
