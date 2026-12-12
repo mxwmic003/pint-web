@@ -49,8 +49,8 @@ export async function fetchWeather(city: City): Promise<Weather | null> {
   // Outside London it names the city (43a); London's call is exactly as before
   const body = city.id === LONDON ? undefined : { city: city.id };
   const fresh = IS_TEST_PROJECT ? null : await supabase.functions.invoke("weather-now", body ? { body } : undefined).catch(() => null);
-  const w = fresh?.data as (Weather & { available?: boolean }) | null | undefined;
-  if (!fresh?.error && w && w.available !== false && w.fetched_at) {
+  const w = fresh?.data as (Weather & { available?: boolean; city_id?: string }) | null | undefined;
+  if (!fresh?.error && w && w.available !== false && w.fetched_at && readingIsFor(city, w.city_id)) {
     return { sunny: !!w.sunny, summary: w.summary, temperature: w.temperature, fetched_at: w.fetched_at };
   }
   if (city.id !== LONDON) return null;   // only London has a saved reading to fall back on
@@ -68,3 +68,7 @@ export function sunReason(city: City, weather: Weather | null, date = new Date()
   if (weather.fetched_at && date.getTime() - new Date(weather.fetched_at).getTime() > 2 * 3600_000) return "No recent weather reading";
   return weather.sunny ? null : `${weather.summary ?? "Cloudy"} in ${city.name} now`;
 }
+
+/** Outside London a reading counts only if it names that city (43a): an older weather-now ignores the city and answers
+ *  with London's reading and no city_id, and Cape Town must never show London's weather (the same rule as the app) */
+export const readingIsFor = (city: City, cityId: string | undefined) => city.id === LONDON || cityId === city.id;
