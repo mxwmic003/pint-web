@@ -81,12 +81,25 @@ test("mug pins: Fill shows price by default, then rating, with a key; Busy hidde
   await expect(map.locator(".map-pint").first()).toHaveAttribute("aria-label", /rated \d|not rated enough yet/);
 });
 
-test("Busy: once there's enough data it shows in Fill shows, and the glasses fill by how busy each pub is", async ({ page }) => {
+// The Lamplighter (test), from the test project's seed (pint-scraper supabase/test-project/seed.sql)
+const AT_LAMPLIGHTER = { latitude: 51.508, longitude: -0.1265 };
+
+test("Busy: once there's enough data it shows in Fill shows, and the glasses fill by how busy each pub is", async ({ page, context }) => {
+  // Go straight to The Lamplighter: the phone is there and Find me zooms to street level, where every pub is its own
+  // mug (tapping clusters landed somewhere different each time, so The Lamplighter wasn't always on screen)
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation(AT_LAMPLIGHTER);
   // The server's answer when enough pubs have 3+ people (41a): faked here, as the test project has too few check-ins
   await page.route("**/rest/v1/rpc/pub_busy_levels", (route) => route.fulfill({ json: {
     enough: true, window_minutes: 120, pubs: [{ pub_id: 165, level: 0.8, band: "packed" }],
   } }));
-  const map = await toPints(page);
+  await page.goto("#/map");
+  const map = page.getByRole("region", { name: "Map of London pubs" });
+  await expect(map.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await mapIdle(page);
+  await page.getByRole("button", { name: "Find me" }).click();
+  await expect(map.locator('.map-pint[aria-label*="The Lamplighter (test)"]')).toBeVisible({ timeout: 15_000 });
+  await mapIdle(page);
   await page.getByRole("button", { name: "Filters" }).click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await sheet.getByRole("group", { name: "Fill shows" }).getByRole("button", { name: "Busy" }).click();
