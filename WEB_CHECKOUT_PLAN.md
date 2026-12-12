@@ -5,7 +5,7 @@ Stripe and the two money functions (e2e/checkout.spec.ts). Still to do: real Str
 Stripe test keys, confirm-purchase and stripe-webhook deployed, and a test payments account for pub 165 (Michael's
 steps), then checkout-stripe.spec.ts. Approved 9 Dec (decisions in section 9).**
 
-Known PARITY GAP left: the web's Buy at a pub drink page has no price chart (the app's DrinkMarketView has one).
+The Buy at a pub drink page's price chart (1H/1D/1W/1M, like the app's DrinkMarketView) was added 11 Dec, so no PARITY GAP is left here.
 
 This closes the PARITY GAP: the web can't buy a real pint today. The goal is that buying a pint on the web feels like
 the app's **Buy at a pub**: same screens, same wording, same prices, same rules, same Wallet ticket at the end. It goes
