@@ -10,7 +10,7 @@ import { monthFromPints } from "../lib/monthPints";
 import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { PracticeTag } from "../components/PracticeTag";
-import { useCity } from "../lib/city";
+import { LONDON, useCity } from "../lib/city";
 
 // Me > Your month (33a): pubs explored, money saved, best-rated pints, practice trading and units. Private, never shared.
 export function MyMonthPage() {
@@ -82,7 +82,7 @@ export function MyMonthPage() {
             <Card title="Your best-rated pints">{r.best_pints.map((p) => <div key={`${p.drink}-${p.pub}`}>{stat(`${p.drink} at ${p.pub}`, `${p.score}/10`)}</div>)}</Card>
           )}
           <section className="card">
-            <div className="row-between"><h2>Practice market</h2><PracticeTag /></div>
+            <div className="row-between"><h2>{r.practice_city && r.practice_city !== LONDON ? `Practice market · ${city.name}` : "Practice market"}</h2><PracticeTag /></div>
             {stat("Practice trades", String(r.practice_trades))}
             {r.practice_change != null && stat("Practice portfolio", `${r.practice_change >= 0 ? "▲" : "▼"} ${pc(Math.abs(r.practice_change))}`)}
           </section>

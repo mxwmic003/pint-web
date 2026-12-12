@@ -174,3 +174,21 @@ test("a Cape Town pub shows its own city's money even with London on the chip (t
   await expect(page.getByText("Buying isn't open in Cape Town yet")).toBeVisible();
   await context.close();
 });
+
+// 43a: Your month's practice figures are per city; everything else is the same everywhere. London's call is unchanged.
+test("Your month: the practice part follows the city (p_city only outside London)", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  const sent: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/rpc/my_month")) sent.push(r.postData() ?? ""); });
+  await page.goto("#/account/month");
+  await expect(page.getByRole("heading", { name: "Practice market", exact: true })).toBeVisible();
+  expect(sent.length).toBeGreaterThan(0);
+  expect(sent.every((b) => !b.includes("p_city"))).toBe(true);
+  await page.goto("#/market");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  sent.length = 0;
+  await page.goto("#/account/month");
+  await expect(page.getByRole("heading", { name: "Practice market · Cape Town" })).toBeVisible();
+  expect(sent.some((b) => b.includes('"p_city":"cape-town"'))).toBe(true);
+  await context.close();
+});
