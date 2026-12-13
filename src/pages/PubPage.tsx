@@ -61,7 +61,9 @@ export function PubPage() {
     : `https://www.openstreetmap.org/directions?route=%3B${p.latitude}%2C${p.longitude}`;
 
   const allDrinks = pint ? [pint, ...p.drinks.filter((d) => d.id !== pint.id)] : p.drinks;
-  const bounty = LIVE_SQL.rewardsPhotos && !p.on_pint_trader && isBounty(p);
+  // The 30-day Bounty banner and the BOUNTY ×2 badge are for pubs whose prices have gone stale. A pub with no price at
+  // all has the "No price yet" box instead, which already says ×2 (Michael, 13 Dec: say it once)
+  const bounty = LIVE_SQL.rewardsPhotos && !p.on_pint_trader && !!pint && isBounty(p);
 
   return (
     <div className="stack k-pub">
