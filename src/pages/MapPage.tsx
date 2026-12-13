@@ -63,6 +63,11 @@ export function MapPage() {
   const [failed, setFailed] = useState(false);
   const filters = useFilters();
   const me = useMyLocation();
+  // Your location is remembered across cities, so only use it when it's inside this city's box: after Find me in
+  // Cape Town, switching to London used to send the map to the edge of London's box with no pubs (13 Dec)
+  const meHere = me.at && me.at.lat >= city.min_lat && me.at.lat <= city.max_lat && me.at.lng >= city.min_lng && me.at.lng <= city.max_lng ? me.at : null;
+  const tapped = useRef(false);
+  const [outside, setOutside] = useState(false);
   const { session } = useAuth();
   const [showFriends] = useStored("friendsMapLayer", false);
   const friendsHere = useQuery({ queryKey: ["friends_here_map", session?.user.id], queryFn: fetchFriendsHereMap, enabled: !!session && showFriends, refetchInterval: 60_000 });
@@ -190,9 +195,9 @@ export function MapPage() {
         onClick: () => { const p = (pubs.data ?? []).find((x) => x.id === f.pub_id); if (p) setSelected(p); else window.location.hash = `#/prices/pub/${f.pub_id}`; },
       });
     }
-    if (me.at) out.push({ key: "me", lat: me.at.lat, lng: me.at.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
+    if (meHere) out.push({ key: "me", lat: meHere.lat, lng: meHere.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
     return out;
-  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill, selected]);
+  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill, selected, meHere]);
 
   // Keep the markers in step with the shapes (add new ones, remove old ones)
   useEffect(() => {
@@ -209,11 +214,17 @@ export function MapPage() {
   }, [shapes]);
 
   function findMe() {
+    tapped.current = true;
+    setOutside(false);
     me.ask();
   }
   useEffect(() => {
-    if (me.at && mapRef.current) mapRef.current.easeTo({ center: [me.at.lng, me.at.lat], zoom: 15.5 });
-  }, [me.at]);
+    setOutside(false);
+    if (!me.at || !mapRef.current) return;
+    if (meHere) mapRef.current.easeTo({ center: [meHere.lng, meHere.lat], zoom: 15.5 });
+    else if (tapped.current) setOutside(true);   // only say so when you asked; opening the map stays quiet
+    tapped.current = false;
+  }, [me.at, city.id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const credit = city.weather_source ? WEATHER_CREDIT[city.weather_source] : undefined;
   return (
@@ -233,6 +244,7 @@ export function MapPage() {
       {zoom === "city" && filters.selected.length > 0 && <p className="map-note notice small">Zoom in to use filters</p>}
       {zoom !== "city" && filters.selected.length > 0 && pubs.data && matching.length === 0 && <p className="map-note notice small">No pubs here match your filters</p>}
       {me.problem && <p className="map-note notice small">{me.problem}</p>}
+      {outside && !me.problem && <p className="map-note notice small" role="status" data-testid="map-outside-city">You're not in {city.name}, so the map stays here.</p>}
       {showSunChip && credit && <p className="map-credit tiny">{credit}</p>}
       {zoom !== "city" && <MapKey fill={fill} />}
 

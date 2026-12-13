@@ -54,3 +54,9 @@ export { accounts };
 export async function flip(scope: Page | import("@playwright/test").Locator, name: string | RegExp) {
   await scope.locator("label.toggle", { hasText: name }).click();
 }
+
+/** The map has drawn everything and stopped moving (MapPage marks its box data-map-idle) */
+export async function mapIdle(page: Page) {
+  await expect(page.locator('[data-map-idle="false"]')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator('[data-map-idle="true"]')).toHaveCount(1, { timeout: 15_000 });
+}
