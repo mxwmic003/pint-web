@@ -47,6 +47,10 @@ test("signed in, the empty state's Report a price opens the form, and there's on
   const empty = page.getByTestId("no-price-yet");
   await expect(empty).toBeVisible();
   await expect(page.getByRole("button", { name: "＋ Report a price" })).toHaveCount(1);
+  // ×2 is said once, in the "No price yet" box: no 30-day Bounty banner and no BOUNTY ×2 badge here (Michael, 13 Dec)
+  await expect(page.getByTestId("bounty")).toHaveCount(0);
+  await expect(page.locator(".k-bounty-badge")).toHaveCount(0);
+  await expect(page.getByText("×2")).toHaveCount(1);
   await empty.getByRole("button", { name: "＋ Report a price" }).click();
   await expect(page.getByRole("region", { name: "Report a price" })).toBeVisible();
   await context.close();
