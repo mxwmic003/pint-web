@@ -593,7 +593,11 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 @media (prefers-reduced-motion: reduce) { .pin-pour { animation: none; } }
 .map-pint-price { padding: 2px 6px; border-radius: 8px; background: #FFFFFF; color: #2A1706; border: 2px solid var(--k-amber, #FFB81C);
   font: 700 12px var(--k-mono, monospace); }
-.map-pint.bounty svg { filter: drop-shadow(0 0 3px #FFB81C) drop-shadow(0 0 2px #FFB81C); }
+/* Bounty ×2 (PARITY gap 10): the app's BountyMark, an amber pill at the mug's bottom-left, outside London only */
+.map-pint-mug { position: relative; display: block; }
+.map-pint-bounty { position: absolute; left: -4px; bottom: -4px; transform: translateX(-30%); font: 700 9px/1.2 var(--k-mono);
+  padding: 1px 4px; border-radius: 999px; background: var(--k-amber); color: #2A1706; border: 1px solid #2A1706;
+  pointer-events: none; white-space: nowrap; }
 .map-pint.faded { opacity: .55; }
 .map-pint.selected { z-index: 2; }
 .map-pint.match-on::after { content: "⚽"; position: absolute; top: 0; right: 0; font-size: 13px; line-height: 1; }
