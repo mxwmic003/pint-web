@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useEffect, useLayoutEffect } from "react";
 import { useAuth } from "../lib/auth";
 import { InstallHint } from "./InstallHint";
@@ -57,7 +57,7 @@ export function Layout() {
       </main>
       <footer>
         <p>Practice market prices are in Pint Credits, which aren't money. Please drink responsibly.</p>
-        <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors.</p>
+        <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors. <Link to="/account/about">About and data sources</Link></p>
       </footer>
       {bubble && <AskBubble />}
       <nav className="tabbar" aria-label="Main">

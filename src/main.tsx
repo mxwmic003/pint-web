@@ -66,6 +66,7 @@ const router = createHashRouter([
       { path: "account", element: <AccountPage /> },
       { path: "account/settings", element: <SettingsPage /> },
       { path: "account/preferences", element: <PreferencesPage /> },
+      { path: "account/about", lazy: () => import("./pages/AboutPage").then((m) => ({ Component: m.AboutPage })) },
       { path: "account/pubs/:id", element: <OwnerPage /> },
       ...(LIVE_SQL.pubPortal ? [
         { path: "account/pubs", element: <MyPubsPage /> },
