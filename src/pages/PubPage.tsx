@@ -91,9 +91,12 @@ export function PubPage() {
       )}
 
       {pint ? <PricesAtTheBar drinks={allDrinks} featuredId={pint.id} city={city} buyAt={canBuyHere ? p.id : null} /> : (
-        <section className="card empty">
-          <h2>No prices yet</h2>
-          <p className="muted">Been to {p.name}? Be the first to add a price.</p>
+        <section className="card empty" data-testid="no-price-yet">
+          <h2>No price yet</h2>
+          <p className="muted">Be the first (×2 points). Been to {p.name}? Add what you paid.</p>
+          {session
+            ? reporting == null && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>
+            : <p className="small muted"><Link to="/account">Sign in</Link> to report a price.</p>}
         </section>
       )}
 
@@ -109,7 +112,7 @@ export function PubPage() {
         <section className="card k-seen" aria-label="Seen a price here?">
           <div className="row-between"><h2>Seen a price here?</h2>{bounty && <span className="k-bounty-badge">BOUNTY ×2</span>}</div>
           {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
-          {reporting == null && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
+          {reporting == null && pint && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
         </section>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
       {session && reporting != null && <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />}

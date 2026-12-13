@@ -131,6 +131,10 @@ export const featured = (p: Pub): DrinkRow | undefined => p.drinks[0];
  *  price is a pint, so this is just the price */
 export const rankPrice = (d: DrinkRow, city: City) => (city.id === LONDON ? livePrice(d) : comparePrice(livePrice(d), d.serving_ml, city));
 /** The bounty map (27a): no price checked here in 30 days, so a report or photo earns double Price Scout points */
+/** What an unpriced pub says wherever it shows (PARITY gap 12, Michael 13 Dec: never a blank; the same words as the app).
+ *  An unpriced pub is always a bounty (no price checked in 30 days), so a report earns double Price Scout points. */
+export const NO_PRICE_YET = "No price yet: be the first (×2 points)";
+
 export const isBounty = (p: { drinks: { price: number | null; price_checked_at: string | null }[] }, now = Date.now()) =>
   !p.drinks.some((d) => d.price != null && d.price_checked_at != null && Date.parse(d.price_checked_at) > now - 30 * 86_400_000);
 
