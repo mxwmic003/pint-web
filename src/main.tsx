@@ -44,6 +44,7 @@ const router = createHashRouter([
       { path: "explore", element: <ExploreStart /> },
       { path: "prices", element: <PricesPage /> },
       { path: "prices/pub/:id", element: <PubPage /> },
+      { path: "prices/report", lazy: () => import("./pages/ReportPickerPage").then((m) => ({ Component: m.ReportPickerPage })) },
       // The map library is big, so the Map loads on demand
       { path: "map", lazy: () => import("./pages/MapPage").then((m) => ({ Component: m.MapPage })) },
       { path: "market", element: <MarketPage /> },

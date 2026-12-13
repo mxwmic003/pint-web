@@ -42,7 +42,8 @@ export function PubPage() {
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
-  const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
+  // null = closed; "" = open; a name = "It's changed". ?report=1 (from Report a price's pub picker) opens it straight away
+  const [reporting, setReporting] = useState<string | null>(() => (params.get("report") === "1" ? "" : null));
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
   const pcLive = usePcRate(city).live;
   // Buying is open (real money on, or TEST), the city sells pints (Cape Town doesn't yet, 42a) and the pub is on Pint Trader
