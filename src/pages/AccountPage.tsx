@@ -174,6 +174,7 @@ export function SettingsPage() {
         <p className="muted small">Candlesticks, moving averages, Bollinger bands, RSI, volume and a depth chart on practice market drinks.</p>
       </Card>
       <AddToHomeScreen />
+      <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
       <ReportBug />
       {session && <button className="secondary danger" onClick={signOut}>Sign out</button>}
       {session && LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
