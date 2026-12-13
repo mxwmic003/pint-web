@@ -1,10 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-
-/** Wait until the map has finished moving and drawing (MapLibre's "idle" event, marked on the map's box) */
-async function mapIdle(page: Page) {
-  await expect(page.locator('[data-map-idle="false"]')).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator('[data-map-idle="true"]')).toHaveCount(1, { timeout: 15_000 });
-}
+import { mapIdle } from "./helpers";
 
 // Session 8: the Map as a visitor on the TEST project: tiles draw, pubs show as clusters or beer mugs, tapping one opens its
 // card and then its page, and the OpenStreetMap credit is there.

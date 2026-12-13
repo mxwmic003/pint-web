@@ -1,5 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-import { personOnIPhone } from "./helpers";
+import { test, expect, devices, type Page } from "@playwright/test";
+import { mapIdle, personOnIPhone } from "./helpers";
 
 // Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): open to everyone since 44a (13 Dec,
 // practice only; before that only testers saw it), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
@@ -238,4 +238,36 @@ test("map: no ×2 in London, even at street level", async ({ page, context }) =>
   await expect(london.locator(".map-pint").nth(1)).toBeVisible();          // single pubs at street level
   await expect(page.locator(".map-pint-bounty")).toHaveCount(0);
   await expect(page.locator('.map-pint[aria-label*="bounty"]')).toHaveCount(0);
+});
+
+// 13 Dec (Michael): your location is remembered across cities. After Find me in Cape Town, switching to London sent the
+// London map to the edge of its box with no pubs. Now a location outside the city is ignored, and Find me says so.
+test("map: after Find me in Cape Town, London's map still opens on London; Find me there says you're not in London", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["iPhone 15"], geolocation: AT_LONG_STREET_BAR, permissions: ["geolocation"] });
+  const page = await context.newPage();
+  const chooseCity = async (id: string) => {
+    await page.goto("#/prices");
+    await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption(id);
+  };
+  await chooseCity("cape-town");
+  await page.goto("#/map");
+  const cape = page.getByRole("region", { name: "Map of Cape Town pubs" });
+  await expect(cape.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Find me" }).tap();
+  await expect(cape.locator('.map-pint[aria-label^="Long Street Bar CPT (test)"]')).toBeVisible({ timeout: 15_000 });
+
+  await chooseCity("london");
+  await page.goto("#/map");
+  const london = page.getByRole("region", { name: "Map of London pubs" });
+  await expect(london.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await mapIdle(page);
+  await expect(london.locator(".map-bubble, .map-pint").first()).toBeVisible();   // still pubs after it settles
+  await expect(london.locator(".map-me")).toHaveCount(0);
+  await expect(page.getByTestId("map-outside-city")).toHaveCount(0);            // opening the map stays quiet
+
+  await page.getByRole("button", { name: "Find me" }).tap();
+  await expect(page.getByTestId("map-outside-city")).toHaveText("You're not in London, so the map stays here.");
+  await mapIdle(page);
+  await expect(london.locator(".map-bubble, .map-pint").first()).toBeVisible();
+  await context.close();
 });

@@ -28,6 +28,9 @@ jobs:
       - run: npm run build
         env:
           VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          # The owner invite's contact line (scripts/fill-invite.mjs): Michael's, set as repository variables, never in git
+          OWNER_WHATSAPP: ${{ vars.OWNER_WHATSAPP }}
+          OWNER_EMAIL: ${{ vars.OWNER_EMAIL }}
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

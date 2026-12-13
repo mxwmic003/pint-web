@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/fill-invite.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "caffeinate -d -u playwright test",
