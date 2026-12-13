@@ -27,6 +27,7 @@ export function ClaimBarPage() {
   const back = `/prices/pub/${id}`;
   const mine = (claims.data ?? []).find((c) => c.pub_id === id && c.status !== "declined");
 
+  // noValidate on the form: the server checks the fields, in its own words (as the app)
   async function send(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -57,7 +58,7 @@ export function ClaimBarPage() {
             </p>
           </Card>
         ) : (
-          <form className="card stack-s" onSubmit={send} aria-label="Claim your bar">
+          <form className="card stack-s" onSubmit={send} aria-label="Claim your bar" noValidate>
             <h2>Run {p.name}?</h2>
             <p>Ask to manage it on Pint Trader: list your prices free and see how your bar is doing.</p>
             <p className="muted small">We'll phone the bar on its public number to check it's you, then link it to your account. Nothing changes until then.</p>

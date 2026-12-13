@@ -83,8 +83,8 @@ test("Not a bar: an imported venue hidden by the import check; the admin says it
     delete from pubs where name = :'n';`, { n: name });
   cleanUp();
   try {
-    const id = testValue(`insert into pubs (name, area, latitude, longitude, city_id, source, source_id, website)
-      values (:'n', 'City Bowl', -33.92, 18.42, 'cape-town', 'overture', 'web-test-not-a-bar', 'https://example.com') returning id`, { n: name });
+    const id = testValue(`with p as (insert into pubs (name, area, latitude, longitude, city_id, source, source_id, website)
+      values (:'n', 'City Bowl', -33.92, 18.42, 'cape-town', 'overture', 'web-test-not-a-bar', 'https://example.com') returning id) select id from p`, { n: name });
     expect(testValue("select public.hide_not_a_bar(:'i', 'Test: a tour company')", { i: id })).toBe("hidden");
 
     const o = await personOnIPhone(browser, "OWNER");
