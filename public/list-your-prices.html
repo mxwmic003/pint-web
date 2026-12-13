@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List your prices on Pint Trader. It's free.</title>
+<meta name="description" content="For Cape Town bar, pub and tavern owners: list your drink prices on Pint Trader for free.">
+<meta name="theme-color" content="#2A1706">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- The owner invite (Chat 2's outreach/cape-town/invite.html, 13 Dec), as a web page. The contact details are NOT in
+     git: the Publish build fills the CONTACT block from the repository variables OWNER_WHATSAPP and OWNER_EMAIL
+     (scripts/fill-invite.mjs). Until they're set, it says "Contact details coming soon". -->
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  :root { --ink: #2A1706; --text: #2A1706; --muted: #6B5440; --amber: #FFB81C; --cream: #FFF8EC; --line: #EADBC4;
+    --page: #FFFFFF; --box: #FFFCF6; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --text: #F3E6D2; --muted: #C9B597; --cream: #3A2A1A; --line: #5A4632; --page: #1E140A; --box: #2A1D10; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 820px; padding: 16px; font: 17px/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text); background: var(--page); }
+  header { background: var(--ink); color: #FFF8EC; padding: 18px 20px 20px; border-radius: 14px; }
+  .brand { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; color: var(--amber); }
+  h1 { margin: 6px 0 6px; font-size: 30px; line-height: 1.15; }
+  header p { margin: 0; font-size: 18px; color: #F3E6D2; }
+  h2 { font-size: 19px; margin: 18px 0 6px; }
+  p { margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 20px; } li { margin: 3px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 8px; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px 12px; background: var(--box); }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 4px 0 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 8px 0 8px 42px; margin: 0; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 30px; height: 30px;
+    border-radius: 50%; background: var(--amber); color: #2A1706; font-weight: 800; text-align: center; line-height: 30px; }
+  a { color: inherit; }
+  .button { display: inline-block; margin-top: 6px; min-height: 44px; padding: 10px 18px; border-radius: 999px;
+    background: var(--amber); color: #2A1706; font-weight: 800; text-decoration: none; }
+  .button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+  .honest { border-left: 4px solid var(--amber); padding: 8px 14px; background: var(--cream); border-radius: 0 10px 10px 0; margin-top: 18px; }
+  footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  @media print { body { max-width: none; padding: 0; font-size: 11pt; background: #fff; color: #2A1706; } .button { padding: 0; background: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Pint Trader · Cape Town</div>
+  <h1>List your prices on Pint Trader. It's free.</h1>
+  <p>People in Cape Town use Pint Trader to see what drinks cost at bars near them. Make sure they see your real prices.</p>
+</header>
+
+<main>
+<div class="grid">
+  <section class="box">
+    <h2>What it is</h2>
+    <p>A free website and iPhone app that shows drink prices at bars, pubs and taverns, on a map and in a list.
+      Your bar may already be on it: we started from open map data, and drinkers add prices they've paid.</p>
+  </section>
+  <section class="box">
+    <h2>What you can do</h2>
+    <ul>
+      <li>Add your drinks and prices, and change them any time</li>
+      <li>Add specials and mark nights you're closed</li>
+      <li>Get a simple weekly report</li>
+      <li>Add your staff or a manager if you like</li>
+    </ul>
+  </section>
+  <section class="box">
+    <h2>What it costs</h2>
+    <p><strong>Nothing.</strong> No fee to list, no contract, and you can stop whenever you want.</p>
+  </section>
+  <section class="box">
+    <h2>How long it takes</h2>
+    <p>About 5 minutes to sign up and add your main drinks.</p>
+  </section>
+</div>
+
+<h2>How to start</h2>
+<ol class="steps">
+  <li>Create a free account.<br><a class="button" href="./#/account?create=1" data-testid="invite-sign-up">Create a free account</a></li>
+  <li>Send us your bar's name and the email you signed up with (WhatsApp or email, below).</li>
+  <li>We check with you that you run the bar, then link it to your account.</li>
+  <li>Open <strong>Me › Manage my pubs</strong> and add your prices. From then on, the prices shown for your bar are yours.</li>
+</ol>
+
+<div class="honest">
+  <strong>To be straight with you:</strong> we can't promise listing will bring you more customers, and nobody can
+  buy drinks through Pint Trader in Cape Town yet. Listing just makes sure the prices people see for your bar are right.
+</div>
+</main>
+
+<footer>
+  <p data-testid="invite-contact"><!--CONTACT-->Questions? Contact details coming soon.<!--/CONTACT--></p>
+  <p><a href="./">Open Pint Trader</a></p>
+  <p>We never sell your details. Pint Trader is about fair prices, never about drinking more.</p>
+</footer>
+</body>
+</html>
