@@ -1,8 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { personOnIPhone } from "./helpers";
 
-// Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): listed only to testers (A is one, B and
-// guests aren't), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
+// Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): open to everyone since 44a (13 Dec,
+// practice only; before that only testers saw it), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
 // Town" card from the city's box (worked out here, never sent), and no buying there yet. London stays exactly as it was.
 
 const IN_CAPE_TOWN = { latitude: -33.9249, longitude: 18.4241 };
@@ -14,13 +14,14 @@ const londonChosen = (page: Page) => page.addInitScript(() => {
 });
 const cityChoices = (page: Page) => page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).locator("option");
 
-test("guests and non-testers see London only; a tester also sees Cape Town", async ({ browser, page }) => {
+// 44a (Michael, 13 Dec): Cape Town is public, so guests and every account see it, not just the tester list
+test("guests, non-testers and testers all see London and Cape Town", async ({ browser, page }) => {
   await page.goto("#/home");
-  await expect(cityChoices(page)).toHaveText(["London"]);
+  await expect(cityChoices(page)).toHaveText(["London", "Cape Town"]);
 
   const b = await personOnIPhone(browser, "B");
   await b.page.goto("#/home");
-  await expect(cityChoices(b.page)).toHaveText(["London"]);
+  await expect(cityChoices(b.page)).toHaveText(["London", "Cape Town"]);
   await b.context.close();
 
   const a = await personOnIPhone(browser, "A");
@@ -83,13 +84,18 @@ test("You're in Cape Town: offered once per trip, from this device's location", 
   await context.close();
 });
 
-test("a guest in Cape Town isn't offered a city they can't see", async ({ browser }) => {
+test("a guest in Cape Town is offered Cape Town too (44a: it's public), and still can't buy there", async ({ browser }) => {
   const context = await browser.newContext({ geolocation: IN_CAPE_TOWN, permissions: ["geolocation"] });
   const page = await context.newPage();
   await londonChosen(page);
   await page.goto("#/home");
-  await expect(page.getByRole("heading", { name: "For you", exact: true })).toBeVisible();
-  await expect(page.getByTestId("city-here")).toHaveCount(0);
+  const card = page.getByTestId("city-here");
+  await expect(card).toContainText("You're in Cape Town. Switch to Cape Town?");
+  await card.getByRole("button", { name: "Switch" }).click();
+  await expect(page.getByTestId("city-chip").first()).toContainText("Cape Town");
+  await page.goto("#/prices/pub/178");                                  // Bree Street Beerhouse, on Pint Trader
+  await expect(page.getByText("Buying isn't open in Cape Town yet")).toBeVisible();
+  await expect(page.getByTestId("buy-drink")).toHaveCount(0);
   await context.close();
 });
 
