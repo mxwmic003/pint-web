@@ -101,6 +101,10 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - **Clusters**: a full mug with the count on the body in Space Mono bold `#2A1706`, 32 / 36 / 40 tall (under 10 / 10–49 / 50+).
 - **Selected** pin: 34 tall instead of 28, with an **amber ring** (handle and body stroked 5.5 wide in amber behind the outline).
 - At least **28 px tall** with a **44 px tap area**. The beer pours in over 0.45 s (ease-out); **reduced motion: no pour**.
+- **Bounty ×2** (12 Dec, Michael: so Cape Town testers know where to report): outside London, a pub with no price checked in
+  30 days (`rewards_is_bounty`) has a small amber **"×2" pill** at the mug's bottom-left (Space Mono 9 bold, `#2A1706`
+  text and 1 px outline); screen readers add ", bounty: double Price Scout points". **London's map has no ×2** (its
+  unpriced pubs are still bounties: the list and the pub page say so). Same in the app (`BountyMark`).
 - **How full = Filters › "Fill shows: Price / Rating / Busy"** (map only, remembered on the device; Price by default):
   Price = cheaper is fuller, against the other pubs on screen; Rating = the pub's score out of 10; Busy = people there in
   the last 2 hours from Pint Trader check-ins and "I'm here" (`pub_busy_levels`, 41a). **Busy only shows once the server

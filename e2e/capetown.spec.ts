@@ -198,3 +198,44 @@ test("Your month: the practice part follows the city (p_city only outside London
   expect(sent.some((b) => b.includes('"p_city":"cape-town"'))).toBe(true);
   await context.close();
 });
+
+// PARITY gap 10 (12 Dec, Michael: so Cape Town testers know where to report): on the map an unpriced pub outside London
+// (no price checked in 30 days) has a small amber "×2" on its mug, and a screen reader hears "bounty: double Price Scout
+// points". London's map has no ×2, like the app's.
+const AT_LONG_STREET_BAR = { latitude: -33.9235, longitude: 18.416 };   // unpriced in the seed (seed-cape-town.sql)
+test("map: ×2 on unpriced Cape Town pubs, none on priced ones", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_LONG_STREET_BAR, permissions: ["geolocation"] });
+  await page.goto("#/prices");
+  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.goto("#/map");
+  const map = page.getByRole("region", { name: "Map of Cape Town pubs" });
+  await expect(map.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Find me" }).tap();               // street level at Long Street Bar
+  const bar = map.locator('.map-pint[aria-label^="Long Street Bar CPT (test)"]');
+  await expect(bar).toBeVisible({ timeout: 15_000 });
+  await expect(bar).toHaveAttribute("aria-label", /, bounty: double Price Scout points$/);
+  await expect(bar.locator(".map-pint-bounty")).toHaveText("×2");
+  await expect(bar.locator(".map-pint-bounty")).toHaveAttribute("aria-hidden", "true");
+  // the ×2 sits at the mug's bottom-left
+  const [mug, pill] = [(await bar.locator("svg").boundingBox())!, (await bar.locator(".map-pint-bounty").boundingBox())!];
+  expect(pill.x).toBeLessThan(mug.x + mug.width / 2);
+  expect(pill.y + pill.height).toBeGreaterThan(mug.y + mug.height / 2);
+  const bree = map.locator('.map-pint[aria-label^="Bree Street Beerhouse CPT (test)"]');   // priced in the seed
+  await expect(bree).toBeVisible();
+  await expect(bree.locator(".map-pint-bounty")).toHaveCount(0);
+
+  await context.close();
+});
+
+test("map: no ×2 in London, even at street level", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 51.508, longitude: -0.1265 });   // The Lamplighter (test)
+  await page.goto("#/map");
+  const london = page.getByRole("region", { name: "Map of London pubs" });
+  await expect(london.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Find me" }).click();
+  await expect(london.locator('.map-pint[aria-label*="The Lamplighter (test)"]')).toBeVisible({ timeout: 15_000 });
+  await expect(london.locator(".map-pint").nth(1)).toBeVisible();          // single pubs at street level
+  await expect(page.locator(".map-pint-bounty")).toHaveCount(0);
+  await expect(page.locator('.map-pint[aria-label*="bounty"]')).toHaveCount(0);
+});
