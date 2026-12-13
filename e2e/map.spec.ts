@@ -19,8 +19,15 @@ test("the map draws the pubs and opens a pub", async ({ page }) => {
   await mapIdle(page);
 
   // Tap bubbles until a single pub shows, then open it
-  for (let i = 0; i < 4 && (await map.locator(".map-pint").count()) === 0; i++) {
-    await map.locator(".map-bubble").first().click();
+  // Wait a moment for single pins before tapping a cluster: right after the map settles the markers can still be
+  // redrawing, and tapping on an empty count zoomed past the clusters (13 Dec flake)
+  for (let i = 0; i < 4; i++) {
+    if (await map.locator(".map-pint").first().isVisible().catch(() => false)) break;
+    await page.waitForTimeout(500);
+    if (await map.locator(".map-pint").count()) break;
+    const bubble = map.locator(".map-bubble").first();
+    if (!(await bubble.count())) continue;
+    await bubble.click();
     await mapIdle(page);
   }
   await map.locator(".map-pint").first().click();
@@ -48,8 +55,15 @@ async function toPints(page: Page) {
   const map = page.getByRole("region", { name: "Map of London pubs" });
   await expect(map.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
   await mapIdle(page);
-  for (let i = 0; i < 4 && (await map.locator(".map-pint").count()) === 0; i++) {
-    await map.locator(".map-bubble").first().click();
+  // Wait a moment for single pins before tapping a cluster: right after the map settles the markers can still be
+  // redrawing, and tapping on an empty count zoomed past the clusters (13 Dec flake)
+  for (let i = 0; i < 4; i++) {
+    if (await map.locator(".map-pint").first().isVisible().catch(() => false)) break;
+    await page.waitForTimeout(500);
+    if (await map.locator(".map-pint").count()) break;
+    const bubble = map.locator(".map-bubble").first();
+    if (!(await bubble.count())) continue;
+    await bubble.click();
     await mapIdle(page);
   }
   await expect(map.locator(".map-pint").first()).toBeVisible();
