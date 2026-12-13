@@ -6,7 +6,7 @@ import { signIn } from "./helpers";
 const MAIN = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
 // K_EXTRA=1 also shoots other screens (light, motion only) to check the reskin didn't break them
 const EXTRA = [["me", "#/account"], ["explore", "#/explore"], ["portfolio", "#/market/portfolio"], ["plan", "#/crawl/plan"],
-               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["mugs", "#/map"], ["bounty", "#/map"], ["newcity", "#/home"], ["picker", "#/prices/report"], ["noprice", "#/prices"], ["about", "#/account/about"], ["invite", "list-your-prices.html"], ["outside", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
+               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["mugs", "#/map"], ["bounty", "#/map"], ["newcity", "#/home"], ["picker", "#/prices/report"], ["noprice", "#/prices"], ["about", "#/account/about"], ["invite", "list-your-prices.html"], ["claim", "#/prices"], ["outside", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
 const SCREENS: readonly (readonly [string, string])[] = process.env.K_EXTRA ? EXTRA : MAIN;
 const only = process.env.K_ONLY?.split(",");
 
@@ -42,6 +42,13 @@ for (const scheme of ["light", "dark"] as const) {
             await page.getByLabel("Search pubs by name").fill("Long Street");
             await page.getByRole("link", { name: /^Long Street Bar/ }).click();
             await page.getByTestId("no-price-yet").scrollIntoViewIfNeeded();
+          }
+          if (name === "claim") {   // Claim your bar (44c): Long Street Bar, not on Pint Trader
+            await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+            await page.getByLabel("Search pubs by name").fill("Long Street");
+            await page.getByRole("link", { name: /^Long Street Bar/ }).click();
+            await page.getByTestId("claim-bar-link").click();
+            await page.getByTestId("claim-name").waitFor();
           }
           if (name === "outside") { await page.getByRole("button", { name: "Find me" }).click(); await page.getByTestId("map-outside-city").waitFor(); }
           if (name === "bounty") { await page.getByRole("button", { name: "Find me" }).click(); await page.locator(".map-pint-bounty").first().waitFor(); }
