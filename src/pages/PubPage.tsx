@@ -42,7 +42,8 @@ export function PubPage() {
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
   const manages = !!roles.data?.some((r) => r.pub_id === id && r.role !== "staff");
-  const [reporting, setReporting] = useState<string | null>(null); // null = closed; "" = open; a name = "It's changed"
+  // null = closed; "" = open; a name = "It's changed". ?report=1 (from Report a price's pub picker) opens it straight away
+  const [reporting, setReporting] = useState<string | null>(() => (params.get("report") === "1" ? "" : null));
   const [here, setHere] = useState(0);   // the header's "I'm here": runs the check in Ratings
   const pcLive = usePcRate(city).live;
   // Buying is open (real money on, or TEST), the city sells pints (Cape Town doesn't yet, 42a) and the pub is on Pint Trader
@@ -91,9 +92,12 @@ export function PubPage() {
       )}
 
       {pint ? <PricesAtTheBar drinks={allDrinks} featuredId={pint.id} city={city} buyAt={canBuyHere ? p.id : null} /> : (
-        <section className="card empty">
-          <h2>No prices yet</h2>
-          <p className="muted">Been to {p.name}? Be the first to add a price.</p>
+        <section className="card empty" data-testid="no-price-yet">
+          <h2>No price yet</h2>
+          <p className="muted">Be the first (×2 points). Been to {p.name}? Add what you paid.</p>
+          {session
+            ? reporting == null && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>
+            : <p className="small muted"><Link to="/account">Sign in</Link> to report a price.</p>}
         </section>
       )}
 
@@ -109,7 +113,7 @@ export function PubPage() {
         <section className="card k-seen" aria-label="Seen a price here?">
           <div className="row-between"><h2>Seen a price here?</h2>{bounty && <span className="k-bounty-badge">BOUNTY ×2</span>}</div>
           {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
-          {reporting == null && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
+          {reporting == null && pint && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
         </section>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
       {session && reporting != null && <ReportPrice key={reporting} pub={p} city={city} startDrink={reporting} onDone={() => setReporting(null)} />}

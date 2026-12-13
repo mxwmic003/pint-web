@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { distanceText, featured, isDeal, livePrice, metres, type Pub } from "../lib/pubs";
+import { distanceText, featured, isDeal, livePrice, metres, NO_PRICE_YET, type Pub } from "../lib/pubs";
 import { money, type City } from "../lib/city";
 import { CityPrice } from "./CityPrice";
 import type { Match } from "../lib/filters";
@@ -12,7 +12,7 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
   const game = useScreenings().get(pub.id)?.[0];
   return (
     <li>
-      <Link to={`/prices/pub/${pub.id}`} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : ", no price yet"}`}>
+      <Link to={`/prices/pub/${pub.id}`} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : `, ${NO_PRICE_YET}`}`}>
         <span className={`pint-badge${pint ? "" : " empty"}`} aria-hidden="true">🍺</span>
         <span className="grow">
           <span className="row-title block">{pub.name}</span>
@@ -30,7 +30,7 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
             <CityPrice price={livePrice(pint)} ml={pint.serving_ml} city={city} />
             {isDeal(pint) && <span className="deal-tag">DEAL</span>}
           </span>
-        ) : <span className="muted small">No price yet</span>}
+        ) : <span className="muted small no-price-yet" data-testid="no-price-yet">{NO_PRICE_YET}</span>}
       </Link>
     </li>
   );

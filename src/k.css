@@ -650,3 +650,6 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 .k-city-here p { margin: 0 0 10px; }
 .k-city-here .row { gap: 10px; }
 .k-cheapest-right { text-align: right; }
+
+/* "New in <city>" (PARITY gap 11): amber edge, like the bounty banner */
+.new-city-banner { display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--k-amber); text-decoration: none; color: inherit; }

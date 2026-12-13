@@ -1,3 +1,4 @@
+import { NewCityBanner } from "../components/NewCityBanner";
 import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -62,6 +63,7 @@ export function PricesPage() {
       <PageHeader title="Explore" action={<CityChip />} />
       <ExploreBar />
       <ExploreSwitch showing="list" />
+      <NewCityBanner />
       {!searching && <IndexCard pubs={nearby} nearMe={!!me.at} />}
 
       <input type="search" className="search" placeholder="Search pubs by name" aria-label="Search pubs by name" value={search}

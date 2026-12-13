@@ -8,7 +8,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre works out its worker's address while running, so the build wouldn't copy it: hand it over explicitly
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { fetchPubPoints, fetchPubsIn, featured, livePrice, type Pub, type PubPoint } from "../lib/pubs";
+import { fetchPubPoints, fetchPubsIn, featured, livePrice, NO_PRICE_YET, type Pub, type PubPoint } from "../lib/pubs";
 import { LONDON, money, useCity, type City } from "../lib/city";
 import { matchPub, OUTSIDE_KEYS, setFilters, SUN_OUT, useFilters } from "../lib/filters";
 import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
@@ -240,8 +240,8 @@ export function MapPage() {
         <div className="map-card card" role="dialog" aria-label={selected.name}>
           <div className="row-between">
             <span className="grow"><span className="row-title block">{selected.name}</span>
-              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : "No price yet"}
-                {LIVE_SQL.rewardsPhotos && !selected.on_pint_trader && isBounty(selected) && <span className="strong accent"> · Bounty ×2</span>}</span></span>
+              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : <span data-testid="no-price-yet">{NO_PRICE_YET}</span>}
+                {featured(selected) && LIVE_SQL.rewardsPhotos && !selected.on_pint_trader && isBounty(selected) && <span className="strong accent"> · Bounty ×2</span>}</span></span>
             <button className="link" aria-label="Close" onClick={() => setSelected(null)}>✕</button>
           </div>
           <div className="button-row start">
