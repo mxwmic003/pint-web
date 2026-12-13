@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 // Design K's colour pairs (design/K_DESIGN.md section 6): body text needs 4.5:1, large text and icons 3:1.
-// Glass is translucent, so each glass pair is checked over the LIGHTEST part of the gradient (#E08A12, the bottom),
+// Glass is translucent, so each glass pair is checked over the LIGHTEST part of the gradient (#AC600B, the bottom; #E08A12 until 13 Dec),
 // the worst case. If you change a token in src/k.css, change it here too.
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
@@ -12,7 +12,7 @@ const lum = ([r, g, b]: RGB) => {
 };
 export const contrast = (a: RGB, b: RGB) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-const GRADIENT_LIGHTEST = hex("#E08A12");
+const GRADIENT_LIGHTEST = hex("#AC600B");   // 13 Dec (contrast, same as the app): was #E08A12
 const DARK = hex("#1A0F05");
 const glassCard = over(DARK, 0.42, GRADIENT_LIGHTEST);                       // rgba(26,15,5,.42)
 const glassHero = over(hex("#FFFFFF"), 0.18, over(DARK, 0.62, GRADIENT_LIGHTEST)); // white .18 on the .62 tint
@@ -105,6 +105,19 @@ const pairs: [string, RGB, RGB, number][] = [
   // Explore chips (9 Dec)
   ["map chip: white on the dark fill over the map", hex("#FFFFFF"), mapChip, BODY],
   ["map chip (stout): #FFF3E0 on the dark fill over the map", hex("#FFF3E0"), mapChip, BODY],
+  // Contrast audit (Michael, 13 Dec): the pairs that failed on screen, as fixed
+  ["link-button (Sign up or sign in): #3A1F04 on the white button", hex("#3A1F04"), hex("#FFFFFF"), BODY],
+  ["tab label #FFF6E0 at .86 on the lager tab bar (.8) over a white card", over(hex("#FFF6E0"), 0.86, over(DARK, 0.8, hex("#FFFFFF"))), over(DARK, 0.8, hex("#FFFFFF")), BODY],
+  ["tab label on the lager tab bar (.8) over the gradient bottom", over(hex("#FFF6E0"), 0.86, over(DARK, 0.8, GRADIENT_LIGHTEST)), over(DARK, 0.8, GRADIENT_LIGHTEST), BODY],
+  ["stout: tab label at .86 on the tab bar (.72) over a white card", over(hex("#FFF6E0"), 0.86, over(hex("#0E0806"), 0.72, hex("#FFFFFF"))), over(hex("#0E0806"), 0.72, hex("#FFFFFF")), BODY],
+  ["selected segment: #3A1F04 on the white pill", hex("#3A1F04"), hex("#FFFFFF"), BODY],
+  ["map credit link #2A1706 on MapLibre's white box", hex("#2A1706"), hex("#FFFFFF"), BODY],
+  ["map note: white on the dark fill over the light map", hex("#FFFFFF"), mapChip, BODY],
+  ["tag (LIVE): white on its dark tint over a glass card", hex("#FFFFFF"), over(DARK, 0.4, glassCard), BODY],
+  ["tag (LIVE): white on its dark tint straight on the gradient bottom", hex("#FFFFFF"), over(DARK, 0.4, GRADIENT_LIGHTEST), BODY],
+  ["stout: tag (LIVE) #FFF3E0 on its dark tint over a card", hex("#FFF3E0"), over(DARK, 0.4, stoutCard), BODY],
+  ["Market, not-yet pubs: muted #9A9284 on a board row (no fade)", hex("#9A9284"), boardRow, BODY],
+  ["plain look (/admin): link gold #7A5C18 on the cream page #F4EDE1 (was #8A6A1F, 4.3:1)", hex("#7A5C18"), hex("#F4EDE1"), BODY],
 ];
 
 // STOUT variety (10 Dec, Michael): a deep ruby band mid-gradient (stout held to the light), a creamy head glow at the top,
@@ -127,7 +140,18 @@ describe("Design K contrast", () => {
   for (const [name, fg, bg, need] of pairs) {
     it(`${name} ≥ ${need}:1`, () => { expect(contrast(fg, bg)).toBeGreaterThanOrEqual(need); });
   }
-  it("loose white body text straight on the gradient bottom fails (so it must sit on a scrim)", () => {
-    expect(contrast(hex("#FFFFFF"), GRADIENT_LIGHTEST)).toBeLessThan(BODY);
+  // The rule Michael set (13 Dec): text on white or light uses dark ink, never white, cream or amber
+  it("white, cream and amber text on white all fail (so they're never used there)", () => {
+    for (const ink of ["#FFFFFF", "#FFF3E0", "#FFF6E0", "#FFE7B0", "#E8CBA0", "#FFB81C"]) expect(contrast(hex(ink), hex("#FFFFFF"))).toBeLessThan(BODY);
+  });
+  it("fading a whole list to 75% takes the board's muted text below AA (why .k-not-yet isn't faded)", () => {
+    expect(contrast(over(hex("#9A9284"), 0.75, boardRow), boardRow)).toBeLessThan(BODY);
+  });
+  // 13 Dec: the bottom is dark enough for white body text straight on the gradient (the app's section headers sit there)
+  it("white body text straight on the gradient bottom passes", () => {
+    expect(contrast(hex("#FFFFFF"), GRADIENT_LIGHTEST)).toBeGreaterThanOrEqual(BODY);
+  });
+  it("cream #FFE7B0 straight on the gradient bottom still fails: cream is for cards only", () => {
+    expect(contrast(hex("#FFE7B0"), GRADIENT_LIGHTEST)).toBeLessThan(BODY);
   });
 });

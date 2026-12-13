@@ -27,7 +27,13 @@ export const decide = (item: QcItem, decision: Decision, fix: Record<string, unk
 
 /** What a fix needs: a price, a name, yes/no, or which of two pubs to hide */
 export type FixField = "price" | "name" | "value" | "remove";
-export interface KindInfo { label: string; approve: string; reject?: string; fix?: { label: string; field: FixField } }
+export interface KindInfo {
+  label: string; approve: string; reject?: string; fix?: { label: string; field: FixField };
+  /** Approving needs a note (the server refuses without one): the box's label */
+  approveNote?: string;
+  /** Evidence to list on the card, in this order: [key, label] */
+  show?: [string, string][];
+}
 
 // What each button does, per kind (the server does exactly this in qc_decide)
 export const KINDS: Record<string, KindInfo> = {
@@ -58,6 +64,13 @@ export const KINDS: Record<string, KindInfo> = {
   name_drift: { label: "Drink-name drift", approve: "Keep the name", fix: { label: "Rename", field: "name" } },
   rating_burst: { label: "Rating bursts", approve: "Ratings are fine", reject: "Stop counting them" },
   owner_circle: { label: "Rated by the owner's friends", approve: "Ratings are fine", reject: "Stop counting them" },
+  // 44c (13 Dec): open-data venues hidden as not a bar, and Claim your bar requests. No fix button for either.
+  not_a_bar: { label: "Not a bar? (open-data venues)", approve: "Not a bar: keep it hidden", reject: "It's a bar: show it",
+    show: [["hidden", "Hidden now"], ["reason", "Why"], ["website", "Website"], ["area", "Area"], ["source_id", "Source id"]] },
+  pub_claim: { label: "Bar claims", approve: "Phoned the bar: link them", reject: "Decline",
+    approveNote: "How you checked (needed to link)",
+    show: [["name", "Name"], ["role", "Role"], ["phone", "Phone given"], ["email", "Email given"], ["area", "Area"],
+      ["address", "Address"], ["website", "Website"], ["city", "City"], ["other_open_claims", "Other open claims for this bar"]] },
 };
 
 /** The automatic checks' health (36a): each check against its threshold, the last sweep, the AI re-reads */
