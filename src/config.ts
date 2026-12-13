@@ -67,6 +67,7 @@ export const LIVE_SQL = {
   capeTown: true,      // 42a, live 11 Dec (cities for testers, drinks.serving_ml, p_city on the city-aware functions)
   cityPractice: true,  // 42b, live 11 Dec (the practice market per city: p_city on sim_* and the practice functions)
   // On the test project only until Michael runs it on live, then true:
+  claims: IS_TEST_PROJECT, // 44c-not-a-bar-and-claims.sql (Claim your bar; the QC hub's Bar claims and Not a bar). On TEST 13 Dec; true once live
   cityWeather: true, // live 13 Dec (checked read-only): 43a + weather-now with a city ("Sun's out" from each city's own Met Office reading; my_month p_city)
 };
 

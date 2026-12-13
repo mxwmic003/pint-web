@@ -81,8 +81,22 @@ function QcRow({ item, onDone }: { item: QcItem; onDone: () => void }) {
       <span className="muted small block">{item.detail}</span>
       {typeof ev.source_url === "string" && <a className="small" href={ev.source_url} target="_blank" rel="noreferrer noopener">Source ↗</a>}
       {typeof ev.menu_url === "string" && <a className="small" href={ev.menu_url} target="_blank" rel="noreferrer noopener">Menu ↗</a>}
+      {info?.show && (
+        <dl className="qc-evidence small">
+          {info.show.filter(([k]) => ev[k] != null && ev[k] !== "").map(([k, label]) => (
+            <div key={k}><dt className="muted">{label}</dt><dd>{k === "website" && typeof ev[k] === "string" && /^https?:\/\//.test(ev[k] as string)
+              ? <a href={ev[k] as string} target="_blank" rel="noreferrer noopener">{String(ev[k])} ↗</a>
+              : typeof ev[k] === "boolean" ? (ev[k] ? "Yes" : "No") : String(ev[k])}</dd></div>
+          ))}
+        </dl>
+      )}
       {item.kind === "spot_check" && (
         <input aria-label="Note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+      )}
+      {info?.approveNote && (
+        <label className="small">{info.approveNote}
+          <input aria-label={info.approveNote} placeholder="e.g. phoned the bar's listed number, spoke to the owner" value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
       )}
       {fixing && info?.fix && (
         <div className="inline-form">
@@ -104,7 +118,7 @@ function QcRow({ item, onDone }: { item: QcItem; onDone: () => void }) {
         </div>
       )}
       <div className="button-row start">
-        <button className="button small" disabled={busy} onClick={() => act("approve")}>{approveLabel(item)}</button>
+        <button className="button small" disabled={busy || (!!info?.approveNote && !note.trim())} onClick={() => act("approve")}>{approveLabel(item)}</button>
         {info?.fix && !fixing && <button className="secondary small" disabled={busy} onClick={() => setFixing(true)}>{info.fix.label}</button>}
         {info?.reject && <button className="secondary danger small" disabled={busy} onClick={() => act("reject")}>{info.reject}</button>}
       </div>
