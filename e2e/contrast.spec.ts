@@ -1,5 +1,5 @@
 import { test, expect, devices, type Page } from "@playwright/test";
-import { authFile } from "./helpers";
+import { authFile, testValue } from "./helpers";
 import { contrastFails, describeFails } from "./contrast";
 
 // Contrast on every screen (Michael, 13 Dec: "Sign in to rate" was white on white). WCAG AA: 4.5:1 for normal text,
@@ -13,14 +13,19 @@ const EVERY = ["#/welcome", "#/home", "#/home/ask", "#/explore", "#/prices", "#/
   "#/account/ratings", "#/account/passport", "#/account/price-scout", "#/account/month", "#/account/crawls",
   "#/crawl/plan", "#/friends", "#/friends/add", "#/friends/code", "#/friends/privacy", "#/friends/check-ins",
   "#/friends/check-in", "#/nowhere"];
-const SIGNED_OUT_ONLY = ["#/account?create=1", "#/reset-password"];
-const SIGNED_IN_ONLY = ["#/friends/ious", "#/friends/seat", "#/account/pubs", "#/account/work", "#/account/two-step"];
+const CLAIM = "#/claim";   // Claim your bar (44c) at Long Street Bar CPT (test), which isn't on Pint Trader: looked up below
+const SIGNED_OUT_ONLY = ["#/account?create=1", "#/reset-password", CLAIM];
+const SIGNED_IN_ONLY = [CLAIM, "#/friends/ious", "#/friends/seat", "#/account/pubs", "#/account/work", "#/account/two-step"];
 // the pixel check (slower): the screens people see most, and the tab bar floating over them
 const PIXELS = new Set(["#/home", "#/explore", "#/prices", "#/prices/pub/165", "#/map", "#/account", "#/account/settings", "#/friends"]);
 
+let claimRoute: string | null = null;
+const real = (route: string) => route !== CLAIM ? route
+  : (claimRoute ??= `#/prices/pub/${testValue("select id from pubs where name = 'Long Street Bar CPT (test)'")}/claim`);
+
 async function sweep(page: Page, routes: string[]) {
   for (const route of routes) {
-    await page.goto(route);
+    await page.goto(real(route));
     // some screens keep asking the server (live prices), so don't wait for the network to go quiet for long
     await page.waitForLoadState("networkidle", { timeout: 3_000 }).catch(() => {});
     await page.waitForTimeout(500);
