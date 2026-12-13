@@ -6,7 +6,7 @@ import { signIn } from "./helpers";
 const MAIN = [["welcome", "#/welcome"], ["home", "#/home"], ["market", "#/market"], ["wallet", "#/wallet"]] as const;
 // K_EXTRA=1 also shoots other screens (light, motion only) to check the reskin didn't break them
 const EXTRA = [["me", "#/account"], ["explore", "#/explore"], ["portfolio", "#/market/portfolio"], ["plan", "#/crawl/plan"],
-               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["mugs", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
+               ["pub", "#/prices/pub/165"], ["friends", "#/friends"], ["drink", "#/market/drink/Guinness"], ["map", "#/map"], ["mugs", "#/map"], ["bounty", "#/map"], ["passport", "#/account/passport"], ["month", "#/account/month"]] as const;
 const SCREENS: readonly (readonly [string, string])[] = process.env.K_EXTRA ? EXTRA : MAIN;
 const only = process.env.K_ONLY?.split(",");
 
@@ -19,8 +19,18 @@ for (const scheme of ["light", "dark"] as const) {
         test(name, async ({ page }) => {
           if (name !== "welcome") await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); localStorage.setItem("installHintDismissed", "1"); } catch { /* */ } });
           if (name !== "welcome") await signIn(page, "A");   // each shot signs in itself: a shared saved session gets used up mid-run
+          // Bounty ×2 (13 Dec, PARITY gap 10): Cape Town at street level by Long Street Bar (unpriced in the seed)
+          if (name === "bounty") {
+            await page.context().grantPermissions(["geolocation"]);
+            await page.context().setGeolocation({ latitude: -33.9235, longitude: 18.416 });
+          }
+          if (name === "bounty") {
+            await page.goto("#/prices");
+            await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+          }
           await page.goto(url);
           await page.waitForLoadState("networkidle");
+          if (name === "bounty") { await page.getByRole("button", { name: "Find me" }).click(); await page.locator(".map-pint-bounty").first().waitFor(); }
           // the map's beer mugs (11 Dec): tap clusters until single pubs show
           if (name === "mugs") for (let i = 0; i < 4 && (await page.locator(".map-pint").count()) === 0; i++) {
             await page.locator(".map-mug-cluster").first().click();

@@ -197,10 +197,11 @@ test("Your month: the practice part follows the city (p_city only outside London
 // (no price checked in 30 days) has a small amber "×2" on its mug, and a screen reader hears "bounty: double Price Scout
 // points". London's map has no ×2, like the app's.
 const AT_LONG_STREET_BAR = { latitude: -33.9235, longitude: 18.416 };   // unpriced in the seed (seed-cape-town.sql)
-test("map: ×2 on unpriced Cape Town pubs, none on priced ones, none in London", async ({ browser }) => {
+test("map: ×2 on unpriced Cape Town pubs, none on priced ones", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_LONG_STREET_BAR, permissions: ["geolocation"] });
-  await page.goto("#/map");
+  await page.goto("#/prices");
   await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");
+  await page.goto("#/map");
   const map = page.getByRole("region", { name: "Map of Cape Town pubs" });
   await expect(map.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Find me" }).tap();               // street level at Long Street Bar
@@ -217,10 +218,18 @@ test("map: ×2 on unpriced Cape Town pubs, none on priced ones, none in London",
   await expect(bree).toBeVisible();
   await expect(bree.locator(".map-pint-bounty")).toHaveCount(0);
 
-  await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("london");
+  await context.close();
+});
+
+test("map: no ×2 in London, even at street level", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 51.508, longitude: -0.1265 });   // The Lamplighter (test)
+  await page.goto("#/map");
   const london = page.getByRole("region", { name: "Map of London pubs" });
   await expect(london.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Find me" }).click();
+  await expect(london.locator('.map-pint[aria-label*="The Lamplighter (test)"]')).toBeVisible({ timeout: 15_000 });
+  await expect(london.locator(".map-pint").nth(1)).toBeVisible();          // single pubs at street level
   await expect(page.locator(".map-pint-bounty")).toHaveCount(0);
   await expect(page.locator('.map-pint[aria-label*="bounty"]')).toHaveCount(0);
-  await context.close();
 });
