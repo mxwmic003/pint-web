@@ -411,3 +411,7 @@ button.copy-code { background: none; border: 0; color: inherit; cursor: pointer;
 /* "PC 88.30 · practice £": Pint Credits next to the city's currency, so it's clear what they stand for (never money) */
 .pc-currency { font: 600 14px var(--sans); color: var(--hero-muted); margin-left: 8px; }
 .ledger-sum { display: grid; gap: 4px; } .ledger-sum .total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 800; }
+
+/* About and data sources (13 Dec): Foursquare's notice shown whole */
+.about-notice { white-space: pre-wrap; word-break: break-word; font: inherit; margin: 8px 0 0; }
+.plain-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }

@@ -8,8 +8,8 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre works out its worker's address while running, so the build wouldn't copy it: hand it over explicitly
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { fetchPubPoints, fetchPubsIn, featured, livePrice, type Pub, type PubPoint } from "../lib/pubs";
-import { money, useCity, type City } from "../lib/city";
+import { fetchPubPoints, fetchPubsIn, featured, livePrice, NO_PRICE_YET, type Pub, type PubPoint } from "../lib/pubs";
+import { LONDON, money, useCity, type City } from "../lib/city";
 import { matchPub, OUTSIDE_KEYS, setFilters, SUN_OUT, useFilters } from "../lib/filters";
 import { useFeatureList, useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { WEATHER_CREDIT } from "../lib/sun";
@@ -135,6 +135,10 @@ export function MapPage() {
     };
   }, [onScreen, fill, inputs.pins, busy.data]);
 
+  // Bounty ×2 (PARITY gap 10, 12 Dec, Michael: so Cape Town testers know where to report): unpriced pubs outside London,
+  // no price checked in 30 days (rewards_is_bounty). London's map stays as it is, like the app's.
+  const showsBounty = (pub: Pub) => LIVE_SQL.rewardsPhotos && city.id !== LONDON && isBounty(pub);
+
   // What to draw at this zoom
   const shapes = useMemo(() => {
     if (!view) return [];
@@ -154,8 +158,8 @@ export function MapPage() {
         const pub = c.ids.length === 1 ? byId.get(c.ids[0]) : undefined;
         const glass = pub && levelOf(pub);
         if (pub && glass) out.push({
-          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}`, lat: pub.latitude, lng: pub.longitude,
-          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words), selected?.id === pub.id), onClick: () => setSelected(pub),
+          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}`, lat: pub.latitude, lng: pub.longitude,
+          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words), selected?.id === pub.id, showsBounty(pub)), onClick: () => setSelected(pub),
         });
         else bubble(c);
       }
@@ -167,10 +171,9 @@ export function MapPage() {
         const faded = filters.selected.length > 0 && matchPub(pub, filters, inputs) === "unconfirmed";
         const glass = levelOf(pub);
         out.push({
-          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}`, lat: pub.latitude, lng: pub.longitude,
+          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}`, lat: pub.latitude, lng: pub.longitude,
           el: () => {
-            const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words), selected?.id === pub.id);
-            if (LIVE_SQL.rewardsPhotos && !pub.on_pint_trader && isBounty(pub)) e.classList.add("bounty");
+            const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words), selected?.id === pub.id, showsBounty(pub));
             if (faded) e.classList.add("faded");
             if (inputs.matchOn?.has(pub.id)) { e.classList.add("match-on"); e.setAttribute("aria-label", `${e.getAttribute("aria-label") ?? pub.name}, match on now`); }
             return e;
@@ -237,8 +240,8 @@ export function MapPage() {
         <div className="map-card card" role="dialog" aria-label={selected.name}>
           <div className="row-between">
             <span className="grow"><span className="row-title block">{selected.name}</span>
-              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : "No price yet"}
-                {LIVE_SQL.rewardsPhotos && !selected.on_pint_trader && isBounty(selected) && <span className="strong accent"> · Bounty ×2</span>}</span></span>
+              <span className="muted small">{featured(selected) ? `${featured(selected)!.name} · ${money(livePrice(featured(selected)!), city)}` : <span data-testid="no-price-yet">{NO_PRICE_YET}</span>}
+                {featured(selected) && LIVE_SQL.rewardsPhotos && !selected.on_pint_trader && isBounty(selected) && <span className="strong accent"> · Bounty ×2</span>}</span></span>
             <button className="link" aria-label="Close" onClick={() => setSelected(null)}>✕</button>
           </div>
           <div className="button-row start">
@@ -269,13 +272,17 @@ const pinLabel = (p: Pub, city: City, extra = "") => {
 
 /** A pub on the map: a beer mug filled to its level (28 tall, 34 with the amber ring when selected), with the price
  *  beside it on the best value */
-function pint(level: number | null, price: string | null, label: string, selected = false): HTMLElement {
+function pint(level: number | null, price: string | null, label: string, selected = false, bounty = false): HTMLElement {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = `map-pint${level == null ? " empty" : ""}${price ? " priced" : ""}${selected ? " selected" : ""}`;
-  b.setAttribute("aria-label", label);
+  b.className = `map-pint${level == null ? " empty" : ""}${price ? " priced" : ""}${selected ? " selected" : ""}${bounty ? " bounty" : ""}`;
+  b.setAttribute("aria-label", bounty ? `${label}, bounty: double Price Scout points` : label);
   if (selected) b.setAttribute("aria-pressed", "true");
-  b.innerHTML = mugSvg(level, { height: selected ? 34 : 28, selected });
+  const mug = document.createElement("span");
+  mug.className = "map-pint-mug";
+  mug.innerHTML = mugSvg(level, { height: selected ? 34 : 28, selected });
+  if (bounty) { const x = document.createElement("span"); x.className = "map-pint-bounty"; x.textContent = "×2"; x.setAttribute("aria-hidden", "true"); mug.append(x); }
+  b.append(mug);
   if (price) { const t = document.createElement("span"); t.className = "map-pint-price"; t.textContent = price; b.append(t); }
   return b;
 }

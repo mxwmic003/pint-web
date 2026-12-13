@@ -70,6 +70,7 @@ test("a pub with no price checked in 30 days is a bounty: the banner on its page
   await expect(page.getByTestId("bounty")).toHaveText("🎯 Bounty: no price checked here for 30 days. Report a price or photograph the menu for double Price Scout points.");
   await openPub(page, "Old Bell", "The Old Bell (test)");
   await expect(page.getByTestId("bounty")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" }); // a request still in flight mustn't fail the next test (13 Dec)
   await context.close();
 });
 
