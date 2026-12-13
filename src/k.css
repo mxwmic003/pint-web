@@ -7,7 +7,7 @@
 
 :root {
   --k-amber: #FFB81C;
-  --k-glass-bg: linear-gradient(180deg, #2A1706 0%, #8A4A08 45%, #E08A12 100%);
+  --k-glass-bg: linear-gradient(180deg, #2A1706 0%, #8A4A08 45%, #AC600B 100%);   /* bottom was #E08A12 (2.7:1 for white); 13 Dec, same as the app */
   --k-glass-card: rgba(26, 15, 5, .42);
   --k-glass-card-line: rgba(255, 255, 255, .25);
   --k-glass-hero: rgba(255, 255, 255, .18);
@@ -28,7 +28,7 @@
   --k-move-pill: rgba(10, 9, 7, .88);
   --k-info: #6CB8FF;                 /* the Reliable label (not a price move) */
   --k-btn-glass-text: #3A1F04;
-  --k-tabbar-glass: rgba(26, 15, 5, .55);
+  --k-tabbar-glass: rgba(26, 15, 5, .8);         /* contrast 13 Dec: .55 let white cards under it drop labels to 2.8:1 */
   --k-tabbar-board: #0E0C09;
   --k-flap-top: #232019; --k-flap-bottom: #1B1813; --k-flap-seam: #060504; --k-flap-text: #FFF6E0;
   --k-font: "Archivo Variable", Archivo, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -116,6 +116,9 @@ html[data-look="glass"] h1, html[data-look="board"] h1 { font-size: 1.75rem; }
 html[data-look="glass"] :is(.mono, .number, .label, .hero .label, code), html[data-look="board"] :is(.mono, .number, .label, .hero .label, code) { font-family: var(--k-mono); }
 html[data-look="glass"] .label, html[data-look="board"] .label { letter-spacing: .16em; text-transform: uppercase; }
 html[data-look="glass"] a { color: var(--k-on-glass); }
+/* A link styled as a button keeps the button's dark ink: the line above made small link-buttons ("Sign up or sign in"
+   under Ratings) white on the white button (contrast bug, Michael 13 Dec) */
+html[data-look="glass"] a:is(.button, .primary):not(.secondary-button) { color: var(--button-text); }
 html[data-look="board"] a { color: var(--k-amber); }
 
 /* ---- cards: glass-card everywhere, glass-hero for the one key card; board rows ---- */
@@ -123,7 +126,7 @@ html[data-look="glass"] :is(.card, .banner, .hero, .sheet, .install, .notice, .t
   border: 1px solid var(--line); border-radius: var(--k-radius); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
 }
 html[data-look="glass"] :is(.card, .banner, .install, .notice) { background: var(--k-glass-card); }
-/* the hero's white .18 sits on a .62 dark tint so white text keeps 4.5:1 even over the light bottom (#E08A12): see kContrast.test.ts */
+/* the hero's white .18 sits on a .62 dark tint so white text keeps 4.5:1 even over the light bottom (#AC600B, was #E08A12): see kContrast.test.ts */
 html[data-look="glass"] :is(.hero, .ticket, .k-hero) { background: linear-gradient(var(--k-glass-hero), var(--k-glass-hero)), rgba(26, 15, 5, .62);
   border-color: var(--k-glass-hero-line); }
 html[data-look="glass"] .sheet { background: var(--k-glass-sheet); }
@@ -160,7 +163,7 @@ html[data-look="glass"] .tabbar, html[data-look="board"] .tabbar {
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) ease;
 }
 html[data-look="board"] .tabbar { background: var(--k-tabbar-board); border-color: var(--k-board-line-2); }
-html[data-look="glass"] .tab, html[data-look="board"] .tab { height: 66px; color: rgba(255, 246, 224, .72); font: 700 12px var(--k-font); }
+html[data-look="glass"] .tab, html[data-look="board"] .tab { height: 66px; color: rgba(255, 246, 224, .86); font: 700 12px var(--k-font); }
 html[data-look="glass"] .tab.on { color: #FFFFFF; }
 html[data-look="board"] .tab.on { color: var(--k-amber); }
 html[data-look="glass"] .page, html[data-look="board"] .page { padding-bottom: calc(66px + 40px + env(safe-area-inset-bottom)); }
@@ -638,7 +641,7 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 .k-mode-explainer { gap: 10px; align-items: flex-start; }
 .k-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .k-stat { padding: 12px; }
-.k-not-yet .rows { opacity: .75; }
+/* .k-not-yet .rows used to be faded to 75%: muted text fell to 3.9:1 (contrast, 13 Dec). The heading says it. */
 
 /* Home's two tiles (the app's HomeTiles): friends here now, gardens near you */
 .k-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -653,3 +656,14 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 
 /* "New in <city>" (PARITY gap 11): amber edge, like the bounty banner */
 .new-city-banner { display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--k-amber); text-decoration: none; color: inherit; }
+
+/* ---------- Contrast fixes (Michael, 13 Dec; every pair checked by e2e/contrast.spec.ts and kContrast.test.ts) ---------- */
+/* Selected segment (Nearest / Sign in / City / Appearance): pale text on a light-grey pill was 3.3:1 in stout. Now the
+   chips' white pill with dark ink, in both looks */
+html[data-look="glass"] .segmented button.on { background: var(--button); color: var(--button-text); }
+/* The map's credit box is white (MapLibre's): its links were cream or white on white */
+html[data-look] .maplibregl-ctrl-attrib, html[data-look] .maplibregl-ctrl-attrib a { color: #2A1706; }
+/* Notes over the map ("You're not in London…", "Zoom in to use filters"): solid, like the map's buttons */
+html[data-look] main .map-page p.map-note.notice { background: rgba(26, 15, 5, .94); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .45); }
+/* Tags (LIVE on news): the muted cream on its tint was 4.2:1 in stout; full text colour */
+html[data-look="glass"] .tag { color: var(--k-on-glass); background: rgba(26, 15, 5, .4); }

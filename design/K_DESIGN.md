@@ -17,7 +17,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 | Token | Value | Use |
 |---|---|---|
 | `amber` | `#FFB81C` | THE accent everywhere: Market buttons, ticker, active tab in Market, loader beer, QR ring |
-| **LAGER** (light mode) `glass-bg` | gradient 180°: `#2A1706` 0% → `#8A4A08` 45% → `#E08A12` 100% | background of all glass screens in light mode |
+| **LAGER** (light mode) `glass-bg` | gradient 180°: `#2A1706` 0% → `#8A4A08` 45% → `#AC600B` 100% (was `#E08A12` until 13 Dec) | background of all glass screens in light mode |
 | **STOUT** (dark mode, 10 Dec) `glass-bg` | gradient 180°: `#0E0806` 0% → `#2A0D10` 32% → **ruby `#4A1219` 52%** (stout held to the light) → `#3A1A10` 76% → `#4A2412` 100%, under a **creamy head glow** at the top: radial 130% × 42% at the top centre, `rgba(255,228,188,.2)` → `.07` at 45% → clear at 75% | glass screens in dark mode. **The Market stays the board in both modes** |
 | `glass-card` | LAGER: fill `rgba(26,15,5,.42)`, 1px border `rgba(255,255,255,.25)`. STOUT: fill `rgba(255,236,205,.08)`, border `rgba(255,236,205,.18)`. Blur 22, radius 24 | normal cards on glass |
 | `glass-hero` | LAGER: fill `rgba(255,255,255,.18)`, border `rgba(255,255,255,.5)`. STOUT: fill `rgba(255,236,205,.12)`, border `rgba(255,236,205,.32)`. Both on a `rgba(26,15,5,.62)` tint, blur 22, radius 24–26 | the one key card per screen ("You're near", the Wallet pint) |
@@ -163,7 +163,7 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 
 ## 6. Accessibility (non-negotiable)
 
-- **Contrast:** body text needs 4.5:1, and large text and icons need 3:1. The bottom of the glass gradient (`#E08A12`) is too light for white body text. Text there must sit on a `glass-card` scrim, or the gradient must be darker behind it. **Add an automated contrast check** for the token pairs.
+- **Contrast:** body text needs 4.5:1, and large text and icons need 3:1. The bottom of the glass gradient is `#AC600B` (13 Dec; it was `#E08A12`, 2.7:1 for white): white body text passes straight on the gradient (4.75:1). **Cream (`#FFE7B0`) is for cards only**: on the gradient it's 3.9:1. Text on white or light surfaces is always dark ink (`#3A1F04` / `#2A1706`), never white, cream or amber. Checked by `src/lib/kContrast.test.ts` (tokens, `npm test`) and `e2e/contrast.spec.ts` (every screen, axe-core + pixels).
 - **Reduced motion:** with reduced motion on (both platforms), there's no flipping, ticking, cycling letters, pouring, bubbles, ticker scroll or fade. The final letters and numbers show at once.
 - **Glass blur:** if "Reduce transparency" is on (iOS, and the `prefers-reduced-transparency` setting on the web), use solid fills (`#3A2008` for cards) instead of blur.
 - All buttons are at least 44×44, and the focus styles show on glass and board.
