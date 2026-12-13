@@ -21,7 +21,7 @@ describe("one city source", () => {
     const c = fromServer(row);
     expect(c).toMatchObject({ centre_lng: -0.1276, min_lng: -0.52, max_lng: 0.34, price_min: 1, price_max: 20, short_whole_amounts: false, weather_source: "met_office" });
     const cape = fromServer({ ...row, id: "cape-town", whole_amounts_short: true });
-    expect(cape.weather_source).toBeNull();
+    expect(cape.weather_source).toBe("met_office");   // 43a live 13 Dec: every city has its own Met Office reading
     expect(cape.short_whole_amounts).toBe(true);
     expect(c).toMatchObject({ compare_ml: 568, launch_status: "public" });   // older rows without the new columns
     expect(fromServer({ ...row, id: "cape-town", serving_ml: 500, compare_ml: 500, launch_status: "testers" })).toMatchObject({ compare_ml: 500, launch_status: "testers" });
