@@ -1,6 +1,6 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 import { authFile, testValue } from "./helpers";
-import { contrastFails, describeFails } from "./contrast";
+import { contrastFails, describeFails, pixelContrast } from "./contrast";
 
 // Contrast on every screen (Michael, 13 Dec: "Sign in to rate" was white on white). WCAG AA: 4.5:1 for normal text,
 // 3:1 for large text. Both looks (lager light, stout dark), signed out and signed in, London and Cape Town.
@@ -63,3 +63,28 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+// The two "LIVE" tags (Chat 2, 14 Dec: the app's were 1.2:1 and 2.8:1). They show only while a story or the weekend
+// cup is live, so the sweep above can miss them: put one in each real spot and measure it against what's behind it.
+test("LIVE tags: on a news story (glass) and on the weekend cup (board), light and dark", async ({ browser }) => {
+  const results: string[] = [];
+  for (const scheme of ["light", "dark"] as const) {
+    const context = await browser.newContext({ ...devices["iPhone 15"], colorScheme: scheme });
+    const page = await context.newPage();
+    await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); localStorage.setItem("installHintDismissed", "1"); } catch { /* */ } });
+    for (const [route, spot] of [["#/market/news", ".row-between.small"], ["#/market", "section.card:has(h2:text('Weekend cup')) .row-between"]] as const) {
+      await page.goto(route);
+      await page.locator(spot).first().waitFor();
+      await page.locator(spot).first().evaluate((el) => {
+        el.querySelectorAll(".tag").forEach((t) => t.remove());
+        const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "LIVE"; tag.dataset.probe = ""; el.append(tag);
+      });
+      const r = await pixelContrast(page, "span.tag[data-probe]");
+      expect(r, `${route} ${scheme}: the tag was measured`).not.toBeNull();
+      results.push(`${route} ${scheme}: ${r!.ratio.toFixed(2)}:1`);
+      expect.soft(r!.ratio, `${route} ${scheme} LIVE tag`).toBeGreaterThanOrEqual(r!.need);
+    }
+    await context.close();
+  }
+  console.log(results.join("\n"));
+});

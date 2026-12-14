@@ -120,6 +120,9 @@ function QcRow({ item, onDone }: { item: QcItem; onDone: () => void }) {
       <div className="button-row start">
         <button className="button small" disabled={busy || (!!info?.approveNote && !note.trim())} onClick={() => act("approve")}>{approveLabel(item)}</button>
         {info?.fix && !fixing && <button className="secondary small" disabled={busy} onClick={() => setFixing(true)}>{info.fix.label}</button>}
+        {info?.oneTapFix && ev[info.oneTapFix.when] != null && ev[info.oneTapFix.when] !== "" && (
+          <button className="secondary small" disabled={busy} onClick={() => act("fix")}>{info.oneTapFix.label}</button>
+        )}
         {info?.reject && <button className="secondary danger small" disabled={busy} onClick={() => act("reject")}>{info.reject}</button>}
       </div>
       {message && <p className="error small" role="alert">{message}</p>}

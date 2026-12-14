@@ -79,11 +79,15 @@ test("B claims a bar: plain refusals, then Request sent; the admin sees it, link
   }
 });
 
-test("Not a bar: an imported venue hidden by the import check; the admin says it's a bar and it shows again", async ({ browser }) => {
-  const name = "Web Not A Bar Test (test)";
-  const cleanUp = () => testValue(`delete from qc_reviews where kind = 'not_a_bar' and ref_id in (select 'flag:' || id from qc_flags where kind = 'not_a_bar' and pub_id in (select id from pubs where name = :'n'));
-    delete from qc_flags where kind = 'not_a_bar' and pub_id in (select id from pubs where name = :'n');
-    delete from pubs where name = :'n';`, { n: name });
+test("Not a bar: an imported venue hidden by the import check; the admin says it's a bar and it shows again; Clear website, keep the bar", async ({ browser }) => {
+  const name = "Web Not A Bar Test (test)", WRONG = "Web Wrong Website Test (test)", BARE = "Web No Website Test (test)";
+  const names = "pubs where name in (:'n', :'w', :'b')";
+  const cleanUp = () => testValue(`delete from qc_reviews where kind = 'not_a_bar' and ref_id in (select 'flag:' || id from qc_flags where kind = 'not_a_bar' and pub_id in (select id from ${names}));
+    delete from qc_flags where kind = 'not_a_bar' and pub_id in (select id from ${names});
+    delete from ${names};`, { n: name, w: WRONG, b: BARE });
+  const plant = (n: string, website: string | null) => testValue(`with p as (insert into pubs (name, area, latitude, longitude, city_id, source, source_id, website)
+    values (:'n', 'City Bowl', -33.92, 18.42, 'cape-town', 'overture', :'s', nullif(:'u', '')) returning id) select id from p`,
+    { n, s: `web-test-${n.toLowerCase().replace(/[^a-z]+/g, "-")}`, u: website ?? "" });
   cleanUp();
   try {
     const id = testValue(`with p as (insert into pubs (name, area, latitude, longitude, city_id, source, source_id, website)
@@ -101,6 +105,30 @@ test("Not a bar: an imported venue hidden by the import check; the admin says it
     await item.getByRole("button", { name: "It's a bar: show it" }).click();
     await expect(item).toHaveCount(0);
     expect(testValue("select removed_at is null from pubs where id = :'i'", { i: id })).toBe("t");
+
+    // 44d: a real bar with the wrong website: one tap clears the website and shows the bar. With no website, no button
+    const wrong = plant(WRONG, "https://example.org/a-charity");
+    const bare = plant(BARE, null);
+    expect(testValue("select public.hide_not_a_bar(:'i', 'Test: website is a charity')", { i: wrong })).toBe("hidden");
+    expect(testValue("select public.hide_not_a_bar(:'i', 'Test: a lodge, no website')", { i: bare })).toBe("hidden");
+    await o.page.reload();
+    const queue = o.page.getByRole("region", { name: "Review queue" });
+    const w = queue.getByRole("listitem").filter({ hasText: "Test: website is a charity" });
+    await expect(w).toBeVisible({ timeout: 15_000 });
+    if (process.env.QC_SHOTS) for (const scheme of ["light", "dark"] as const) {   // design/k-screenshots
+      await o.page.emulateMedia({ colorScheme: scheme });
+      await w.scrollIntoViewIfNeeded();
+      await o.page.waitForTimeout(600);
+      await w.screenshot({ path: `${process.env.QC_SHOTS}/qc-clear-website-${scheme}.png` });
+    }
+    await w.getByRole("button", { name: "Clear website, keep the bar" }).click();
+    await expect(w).toHaveCount(0);
+    expect(testValue("select (removed_at is null) || ' ' || coalesce(website, 'none') from pubs where id = :'i'", { i: wrong })).toBe("true none");
+    const b = queue.getByRole("listitem").filter({ hasText: "Test: a lodge, no website" });
+    await expect(b).toBeVisible();
+    await expect(b.getByRole("button", { name: "Clear website, keep the bar" })).toHaveCount(0);
+    await b.getByRole("button", { name: "Not a bar: keep it hidden" }).click();
+    await expect(b).toHaveCount(0);
     await o.context.close();
   } finally {
     cleanUp();
