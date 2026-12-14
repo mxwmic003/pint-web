@@ -2,6 +2,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { LIVE_SUPABASE_URL } from "./src/liveProject";
+import { ownerContact } from "./scripts/owner-contact.mjs";
 
 // Content Security Policy: the page may only load code from itself, Cloudflare's Turnstile check and Stripe's card form
 // (only what Stripe documents for Stripe.js, WEB_CHECKOUT_PLAN.md section 3), and only talk to our Supabase project,
@@ -43,6 +44,8 @@ export default defineConfig(({ command, mode }) => {
   return {
     base: "/pint-web/",   // published at https://mxwmic003.github.io/pint-web/
     plugins: [react(), securityPolicy],
+    // the table-talker's contact line (OWNER_WHATSAPP / OWNER_EMAIL, set at publish; empty on this computer)
+    define: { __OWNER_CONTACT__: JSON.stringify(ownerContact()) },
     // React + Supabase come to ~190 KB compressed: normal. The map library (~300 KB compressed) only loads on the Map
     // tab, so only warn above 1,100 KB (uncompressed)
     build: { sourcemap: false, chunkSizeWarningLimit: 1100 },
