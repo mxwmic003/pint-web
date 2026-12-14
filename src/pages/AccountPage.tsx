@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchStamps } from "../lib/passport";
+import { ScoutBadgesRow } from "../components/ScoutWeek";
 import { fetchMyRewards } from "../lib/rewards";
 import { fetchMyMonth, londonMonthStart } from "../lib/reports";
 import { fetchMyCrawls } from "../lib/crawls";
@@ -66,6 +67,7 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
         </span>
         {gear}
       </header>
+      {LIVE_SQL.scoutWeek && <ScoutBadgesRow />}
       <div className="k-me-tiles">
         <Tile label="Pubs" value={sum.pubs} />
         <Tile label="Prices" value={sum.prices} />

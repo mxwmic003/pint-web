@@ -77,11 +77,13 @@ export async function drawShareCard(c: ShareCardContent, date = new Date()): Pro
 }
 
 /** The small share button on each card; opens the card with Share and Save */
-export function ShareButton({ content }: { content: ShareCardContent }) {
+export function ShareButton({ content, label, "data-testid": testid }: { content: ShareCardContent; label?: string; "data-testid"?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="share-btn" aria-label="Share this stat" onClick={() => setOpen(true)}>⤴︎</button>
+      {label
+        ? <button type="button" className="primary" data-testid={testid} onClick={() => setOpen(true)}>{label}</button>
+        : <button type="button" className="share-btn" aria-label="Share this stat" data-testid={testid} onClick={() => setOpen(true)}>⤴︎</button>}
       {open && <ShareSheet content={content} onClose={() => setOpen(false)} />}
     </>
   );

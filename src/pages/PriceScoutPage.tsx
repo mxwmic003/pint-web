@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { money, useCity } from "../lib/city";
 import { fetchMyRewards, fetchRewardCredit, fetchRewardHistory, fetchScoutLeaderboard, fetchScoutOfTheWeek, progress, statusText } from "../lib/rewards";
 import { ShareButton } from "../components/ShareCard";
+import { ScoutWeekSection, useScoutWeek } from "../components/ScoutWeek";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
 
@@ -112,12 +113,14 @@ function ScoutBoards({ cityName }: { cityName: string }) {
   const [area, setArea] = useState("");
   const typed = useDeferredValue(area.trim());
   const { city } = useCity();
-  const week = useQuery({ queryKey: ["scout_of_the_week", city.id], queryFn: () => fetchScoutOfTheWeek(city) });
+  const scoutWeek = useScoutWeek(LIVE_SQL.scoutWeek);   // the same query as the section below (shared, asked once)
+  const needOld = !LIVE_SQL.scoutWeek || scoutWeek.isError || (scoutWeek.isSuccess && !scoutWeek.data);
+  const week = useQuery({ queryKey: ["scout_of_the_week", city.id], queryFn: () => fetchScoutOfTheWeek(city), enabled: needOld });
   const board = useQuery({ queryKey: ["scout_leaderboard", city.id, typed], queryFn: () => fetchScoutLeaderboard(typed.length >= 2 ? typed : null, city) });
   const me = week.data?.me;
   const areaTitle = typed.length >= 2 ? typed : cityName;
-  return (
-    <>
+  // the rolling 7 days (27a): shown until Price Scout week (44e) answers
+  const scoutOfTheWeek = (
       <section className="card" aria-label="Scout of the week">
         <div className="row-between"><h2>Scout of the week</h2>
           {me && me.prices > 0 && <ShareButton content={{ kicker: "PRICE SCOUT", headline: `${me.prices} ${me.prices === 1 ? "price" : "prices"}`,
@@ -133,6 +136,10 @@ function ScoutBoards({ cityName }: { cityName: string }) {
         </ol>
         {me && <p className="muted small" data-testid="scout-week-me">Your week: {me.points} points, {me.prices} prices confirmed at {me.pubs} {me.pubs === 1 ? "pub" : "pubs"}</p>}
       </section>
+  );
+  return (
+    <>
+      {LIVE_SQL.scoutWeek ? <ScoutWeekSection fallback={scoutOfTheWeek} /> : scoutOfTheWeek}
       <section className="card" aria-label="Top scouts">
         <h2>Top scouts in {areaTitle}</h2>
         <p className="muted small">Verified points in the last 30 days.</p>

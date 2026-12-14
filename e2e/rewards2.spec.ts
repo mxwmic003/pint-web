@@ -74,11 +74,18 @@ test("a pub with no price checked in 30 days is a bounty: the banner on its page
   await context.close();
 });
 
-test("Price Scout: Scout of the week and the top scouts by area", async ({ browser }) => {
+test("Price Scout: Price Scout week (44e), the old Scout of the week if it fails, and the top scouts by area", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A");
+  // if Price Scout week can't load, the rolling Scout of the week (27a) shows instead
+  await page.route("**/rest/v1/rpc/price_scout_week*", (r) => r.fulfill({ status: 404, contentType: "application/json", body: '{"code":"PGRST202","message":"not found"}' }));
   await page.goto("#/account/price-scout");
-  const week = page.getByRole("region", { name: "Scout of the week" });
-  await expect(week.getByTestId("scout-week-me")).toHaveText(/^Your week: \d+ points, \d+ prices confirmed at \d+ pubs?$/);
+  const old = page.getByRole("region", { name: "Scout of the week" });
+  await expect(old.getByTestId("scout-week-me")).toHaveText(/^Your week: \d+ points, \d+ prices confirmed at \d+ pubs?$/, { timeout: 15_000 });
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.reload();
+  const week = page.getByRole("region", { name: "Price Scout week" });
+  await expect(week.getByRole("heading", { name: "Price Scout week · London" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("region", { name: "Scout of the week" })).toHaveCount(0);
   const top = page.getByRole("region", { name: "Top scouts" });
   await expect(top.getByRole("heading", { name: "Top scouts in London" })).toBeVisible();
   await top.getByLabel("Area or postcode").fill("Nowhere-on-earth");
