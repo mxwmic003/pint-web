@@ -31,6 +31,8 @@ export interface KindInfo {
   label: string; approve: string; reject?: string; fix?: { label: string; field: FixField };
   /** Approving needs a note (the server refuses without one): the box's label */
   approveNote?: string;
+  /** A fix with nothing to fill in, one tap (shown only when the evidence has `when`) */
+  oneTapFix?: { label: string; when: string };
   /** Evidence to list on the card, in this order: [key, label] */
   show?: [string, string][];
 }
@@ -64,8 +66,10 @@ export const KINDS: Record<string, KindInfo> = {
   name_drift: { label: "Drink-name drift", approve: "Keep the name", fix: { label: "Rename", field: "name" } },
   rating_burst: { label: "Rating bursts", approve: "Ratings are fine", reject: "Stop counting them" },
   owner_circle: { label: "Rated by the owner's friends", approve: "Ratings are fine", reject: "Stop counting them" },
-  // 44c (13 Dec): open-data venues hidden as not a bar, and Claim your bar requests. No fix button for either.
+  // 44c (13 Dec): open-data venues hidden as not a bar, and Claim your bar requests. 44d (14 Dec): a real bar with the
+  // wrong website (a charity, a lodge): the fix clears the website and shows the bar
   not_a_bar: { label: "Not a bar? (open-data venues)", approve: "Not a bar: keep it hidden", reject: "It's a bar: show it",
+    oneTapFix: { label: "Clear website, keep the bar", when: "website" },
     show: [["hidden", "Hidden now"], ["reason", "Why"], ["website", "Website"], ["area", "Area"], ["source_id", "Source id"]] },
   pub_claim: { label: "Bar claims", approve: "Phoned the bar: link them", reject: "Decline",
     approveNote: "How you checked (needed to link)",
