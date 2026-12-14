@@ -31,6 +31,9 @@ test("B claims a bar: plain refusals, then Request sent; the admin sees it, link
     await expect(page.getByText("Ask to manage it on Pint Trader: list your prices free and see how your bar is doing.")).toBeVisible();
     await expect(page.getByText("We'll phone the bar on its public number to check it's you, then link it to your account. Nothing changes until then.")).toBeVisible();
     await expect(page.getByText("A phone number or an email (or both). Only our team sees them.")).toBeVisible();
+    // every field the same height (iPhone Safari drew the role list shorter, 13 Dec)
+    const h = async (id: string) => Math.round((await page.getByTestId(id).boundingBox())!.height);
+    expect(await h("claim-role")).toBe(await h("claim-name"));
 
     await page.getByTestId("claim-send").click();                                     // the server's own words
     await expect(page.getByTestId("claim-error")).toHaveText("Enter your name");

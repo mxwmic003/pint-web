@@ -64,10 +64,12 @@ export function ClaimBarPage() {
             <p className="muted small">We'll phone the bar on its public number to check it's you, then link it to your account. Nothing changes until then.</p>
             <label>Your name<input data-testid="claim-name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></label>
             <label>Your role
-              <select data-testid="claim-role" value={role} onChange={(e) => setRole(e.target.value as ClaimRole | "")}>
-                <option value="">Choose…</option>
-                {CLAIM_ROLES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-              </select>
+              <span className="select-wrap">
+                <select data-testid="claim-role" value={role} onChange={(e) => setRole(e.target.value as ClaimRole | "")}>
+                  <option value="">Choose…</option>
+                  {CLAIM_ROLES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+                </select>
+              </span>
             </label>
             <label>Phone<input data-testid="claim-phone" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
             <label>Email<input data-testid="claim-email" type="email" autoComplete="email" maxLength={120} value={email} onChange={(e) => setEmail(e.target.value)} /></label>

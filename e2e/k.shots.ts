@@ -48,7 +48,7 @@ for (const scheme of ["light", "dark"] as const) {
             await page.getByLabel("Search pubs by name").fill("Long Street");
             await page.getByRole("link", { name: /^Long Street Bar/ }).click();
             await page.getByTestId("claim-bar-link").click();
-            await page.getByTestId("claim-name").waitFor();
+            await page.getByTestId("claim-role").scrollIntoViewIfNeeded();   // the fields, side by side (14 Dec)
           }
           if (name === "outside") { await page.getByRole("button", { name: "Find me" }).click(); await page.getByTestId("map-outside-city").waitFor(); }
           if (name === "bounty") { await page.getByRole("button", { name: "Find me" }).click(); await page.locator(".map-pint-bounty").first().waitFor(); }
