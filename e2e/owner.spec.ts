@@ -100,3 +100,24 @@ test("someone who isn't the owner can't open the owner page", async ({ browser }
   await expect(page.getByText("This account doesn't manage that pub.")).toBeVisible();
   await context.close();
 });
+
+test("table talker: the owner downloads an A6 PDF for their tables, with the QR to the bar's page", async ({ page }) => {
+  await openManage(page);
+  await expect(page.getByText("An A6 card for your tables: your prices are on Pint Trader, with a QR code to this bar's page so drinkers can check a price or report one. Print it at actual size (100%).")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("owner-table-talker").tap()]);
+  expect(download.suggestedFilename()).toBe("pint-trader-table-talker-the-lamplighter-test.pdf");
+  const pdf = (await import("node:fs")).readFileSync((await download.path())!, "latin1");
+  expect(pdf.startsWith("%PDF-1.4")).toBe(true);
+  expect(pdf).toContain("/MediaBox [0 0 297.64 419.53]");                      // A6
+  const hex = (s: string) => `<${Buffer.from(s, "latin1").toString("hex").toUpperCase()}>`;
+  for (const s of ["The Lamplighter (test)", "Our prices are on", "Pint Trader", "Scan to check or report one"]) expect(pdf).toContain(hex(s));
+  expect(pdf).toContain(hex("Pint Trader table talker: The Lamplighter (test)"));
+  if (process.env.TALKER_SHOTS) {   // design/k-screenshots: the card on the owner's page, light and dark
+    await page.getByTestId("owner-table-talker").scrollIntoViewIfNeeded();
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${process.env.TALKER_SHOTS}/owner-page-${scheme}.png` });
+    }
+  }
+});

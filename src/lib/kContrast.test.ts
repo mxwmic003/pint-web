@@ -155,3 +155,18 @@ describe("Design K contrast", () => {
     expect(contrast(hex("#FFE7B0"), GRADIENT_LIGHTEST)).toBeLessThan(BODY);
   });
 });
+
+// The printed table-talker (src/lib/tableTalker.ts, 14 Dec): the lager gradient with no glass on top
+describe("table talker", () => {
+  const mix = (a: RGB, b: RGB, t: number): RGB => a.map((c, i) => c + (b[i] - c) * t) as RGB;
+  it("white text passes on all of the gradient, down to its bottom", () => {
+    for (let t = 0; t <= 1; t += 0.05) {
+      const bg = t <= 0.45 ? mix(hex("#2A1706"), hex("#8A4A08"), t / 0.45) : mix(hex("#8A4A08"), GRADIENT_LIGHTEST, (t - 0.45) / 0.55);
+      expect(contrast(hex("#FFFFFF"), bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it("the amber PINT TRADER at the top (the top 15%) and the QR's dark squares on white", () => {
+    expect(contrast(hex("#FFB81C"), mix(hex("#2A1706"), hex("#8A4A08"), 0.15 / 0.45))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(DARK, hex("#FFFFFF"))).toBeGreaterThanOrEqual(15);
+  });
+});

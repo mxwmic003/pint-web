@@ -14,7 +14,7 @@ import { serverMessage } from "../lib/sim";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { Toggle } from "../components/Toggle";
 import { TwoStepGate } from "../components/TwoStepGate";
-import { LIVE_SQL } from "../config";
+import { LIVE_SQL, SITE_URL } from "../config";
 import {
   addScreening, fetchMyPubRoles, fetchOwnerScreenings, fetchPintsToServe, leavePub, removeScreening, roleName, type PubRole,
 } from "../lib/portal";
@@ -45,6 +45,20 @@ export function MyPubsPage() {
       )}
     </div>
   );
+}
+
+/** The table-talker as a PDF file, made on this device (src/lib/tableTalker.ts), QR to the bar's page on the website */
+async function downloadTalker(pubId: number, pubName: string) {
+  const { tableTalkerPdf, talkerFileName } = await import("../lib/tableTalker");
+  const pdf = tableTalkerPdf({ pubName, url: `${SITE_URL}#/prices/pub/${pubId}`, contact: __OWNER_CONTACT__ });
+  const href = URL.createObjectURL(new Blob([pdf as BlobPart], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = talkerFileName(pubName);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
 }
 
 export function useMyPubRoles() {
@@ -135,6 +149,10 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
 
       <Card title="Weekly report" subtitle="Sales, ratings, prices and visitors, week by week. Visitor numbers only from 5 up, so nobody can be picked out.">
         <Link className="row link-row" to={`/account/pubs/${p.id}/report`} data-testid="owner-week-report"><span className="row-title">📊 Weekly report</span><span className="chev" aria-hidden="true">›</span></Link>
+      </Card>
+
+      <Card title="Table talker" subtitle="An A6 card for your tables: your prices are on Pint Trader, with a QR code to this bar's page so drinkers can check a price or report one. Print it at actual size (100%).">
+        <button type="button" className="secondary-button" data-testid="owner-table-talker" onClick={() => downloadTalker(p.id, p.name)}>⬇ Download the table talker (PDF)</button>
       </Card>
 
       <OwnerGames pubId={p.id} />
