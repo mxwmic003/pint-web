@@ -69,6 +69,7 @@ export const LIVE_SQL = {
   claims: true, // 44c-not-a-bar-and-claims.sql, live 14 Dec (checked read-only): Claim your bar; the QC hub's Bar claims and Not a bar
   scoutWeek: true, // 44e-price-scout-week.sql, live 14 Dec (checked read-only): Price Scout week, badges on Me, the Home card outside London
   cityWeather: true, // live 13 Dec (checked read-only): 43a + weather-now with a city ("Sun's out" from each city's own Met Office reading; my_month p_city)
+  freshness: false, // a freshness 0–2 on rate_pint (NAV_PROTO.md, new navigation's pour to rate): Chat 2 writes the SQL; true once it's on live
 };
 
 // Where people write to for help (shown on Delete my account)

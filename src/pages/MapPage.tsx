@@ -1,5 +1,7 @@
 import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { isBounty } from "../lib/pubs";
+import { ForYouSheet } from "../nav/NavBar";
+import { NEW_NAV } from "../nav/flag";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -263,6 +265,7 @@ export function MapPage() {
         </div>
       )}
 
+      {NEW_NAV && !selected && <ForYouSheet />}
       <FilterSheet open={sheet} onClose={() => setSheet(false)} count={matching.length} features={featureList} pins={inputs.pins}
         sunReason={inputs.sunReason} city={city} onMap busyEnough={LIVE_SQL.busyPins && busyEnough} />
     </div>

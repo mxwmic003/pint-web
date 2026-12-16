@@ -26,6 +26,17 @@ import { useFriendsMe } from "./FriendsPage";
 // Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
 // "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
 export function HomePage() {
+  return (
+    <div className="stack">
+      <PageHeader title="Pint Trader" action={<CityChip />}
+        display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
+      <ForYouCards />
+    </div>
+  );
+}
+
+/** Home's cards ("For you" and around it). The new navigation (NAV_PROTO.md) shows them in a sheet over the map */
+export function ForYouCards() {
   const { city } = useCity();
   const me = useMyLocation();
   const centre = me.at ?? { lat: city.centre_lat, lng: city.centre_lng };
@@ -51,9 +62,7 @@ export function HomePage() {
   const r = radius.data ?? HERE_METRES;
 
   return (
-    <div className="stack">
-      <PageHeader title="Pint Trader" action={<CityChip />}
-        display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
+    <>
       <CityHereCard at={me.at} />
       <NewCityBanner />
       {LIVE_SQL.scoutWeek && <ScoutWeekHomeCard />}
@@ -88,7 +97,7 @@ export function HomePage() {
         <span className="muted" aria-hidden="true">›</span>
       </Link>
       <IndexCard pubs={nearby} nearMe={!!me.at} />
-    </div>
+    </>
   );
 }
 

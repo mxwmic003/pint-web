@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchStamps } from "../lib/passport";
+import { NEW_NAV } from "../nav/flag";
 import { ScoutBadgesRow } from "../components/ScoutWeek";
 import { fetchMyRewards } from "../lib/rewards";
 import { fetchMyMonth, londonMonthStart } from "../lib/reports";
@@ -73,6 +74,7 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
         <Tile label="Prices" value={sum.prices} />
         <Tile label="Points" value={sum.points} />
       </div>
+      {NEW_NAV && <MeCard to="/wallet" data-testid="nav-wallet" title="👛 Wallet" detail="Your pints, vouchers and credit." />}
       {LIVE_SQL.passport && (
         <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail={sum.passport ?? "A stamp for every pub you've been to. Only you can see it."}
           right={sum.passportCount} />
