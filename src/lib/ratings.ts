@@ -74,8 +74,11 @@ async function call<T>(name: string, params?: Record<string, unknown>): Promise<
 export const fetchRatingStatus = (pubId: number) => call<RatingStatus>("ratings_status", { p_pub_id: pubId });
 /** Only call after the browser has checked you're within the "I'm here" distance of the pub */
 export const ratingsHere = (pubId: number) => call<RatingStatus>("ratings_here", { p_pub_id: pubId });
-export const ratePint = (pubId: number, drink: string, score: number, tags: string[]) =>
-  call<RatingStatus>("rate_pint", { p_pub_id: pubId, p_drink_name: drink, p_score: score, p_tags: [...tags].sort() });
+/** freshness (45a, behind LIVE_SQL.freshness): 0 = flat, 1 = OK, 2 = fresh. Left out of the call when not chosen, so
+ *  changing a rating keeps the earlier value, and calls work before 45a is live. */
+export const ratePint = (pubId: number, drink: string, score: number, tags: string[], freshness: number | null = null) =>
+  call<RatingStatus>("rate_pint", { p_pub_id: pubId, p_drink_name: drink, p_score: score, p_tags: [...tags].sort(),
+    ...(freshness == null ? {} : { p_freshness: freshness }) });
 export const ratePub = (pubId: number, r: { overall: number; service: number | null; atmosphere: number | null; value: number | null; toilets: number | null }) =>
   call<RatingStatus>("rate_pub", { p_pub_id: pubId, p_overall: r.overall, p_service: r.service, p_atmosphere: r.atmosphere, p_value: r.value, p_toilets: r.toilets });
 export const fetchMyRatings = () => call<MyRating[]>("my_ratings");

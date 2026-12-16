@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../lib/auth";
 import { KExploreIcon, KMarketIcon } from "../components/k/KIcons";
@@ -43,24 +43,35 @@ export function MeAvatar() {
   );
 }
 
-/** Home's "For you" cards in a pull-up sheet over the map: a peek at the bottom, tap or drag the handle to open */
-export function ForYouSheet() {
-  const [up, setUp] = useState(false);
+/** Home's "For you" cards in a panel over the map, as on the app (Michael, 16 Dec: not a pull-up sheet, which would
+ *  cover the 🍺 and the tab bar). It opens from "For you ⌃" next to List | Map and sits between your picture and that
+ *  switch. Close it with "For you ⌄", "Map", Escape, or by pulling its top edge down. */
+export function ForYouPanel({ onClose }: { onClose: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const startY = useRef<number | null>(null);
-  const swiped = useRef(false);
+  useEffect(() => {
+    heading.current?.focus();
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [onClose]);
+  // when it closes, focus goes back to "For you" (unless you've already moved on, e.g. tapped a card's link)
+  useEffect(() => () => {
+    const a = document.activeElement;
+    if (!a || a === document.body || a.closest("#nav-foryou") || a.closest(".explore-switch")) {
+      (document.querySelector("[data-testid='nav-foryou-toggle']") as HTMLElement | null)?.focus();
+    }
+  }, []);
   return (
-    <section className={`nav-foryou${up ? " nav-open" : ""}`} aria-label="For you">
-      <button type="button" className="nav-handle" aria-expanded={up} data-testid="nav-foryou-handle"
-        onClick={() => { if (swiped.current) { swiped.current = false; return; } setUp(!up); }}
-        onPointerDown={(e) => { startY.current = e.clientY; swiped.current = false; }}
-        onPointerUp={(e) => {
-          const y0 = startY.current; startY.current = null;
-          if (y0 != null && Math.abs(e.clientY - y0) > 30) { swiped.current = true; setUp(e.clientY < y0); }
-        }}>
-        <span className="nav-grip" aria-hidden="true" /><span className="strong">For you</span>
-        <span className="muted small">{up ? "Swipe down for the map" : "Swipe up"}</span>
-      </button>
-      {up && <div className="nav-foryou-body stack"><ForYouCards /></div>}
+    <section id="nav-foryou" className="nav-foryou" aria-labelledby="nav-foryou-title" data-testid="nav-foryou">
+      <div className="nav-foryou-head"
+        onPointerDown={(e) => { startY.current = e.clientY; }}
+        onPointerUp={(e) => { const y0 = startY.current; startY.current = null; if (y0 != null && e.clientY - y0 > 30) onClose(); }}>
+        <span className="nav-grip" aria-hidden="true" />
+        <h2 id="nav-foryou-title" ref={heading} tabIndex={-1}>For you</h2>
+        <span className="muted small">Pull down or tap Map for the map</span>
+      </div>
+      <div className="nav-foryou-body stack"><ForYouCards /></div>
     </section>
   );
 }

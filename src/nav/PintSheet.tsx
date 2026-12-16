@@ -158,10 +158,10 @@ function RateHere({ here, status, onDone }: { here: Here; status: RatingStatus |
         </div>
       )}
       {drink && (
-        <PourRate key={drink} initial={rated(drink)?.score ?? null} saving={saving} onSave={async ({ score }) => {
+        <PourRate key={drink} initial={rated(drink)?.score ?? null} saving={saving} onSave={async ({ score, freshness }) => {
           setSaving(true); setProblem(null);
           try {
-            await ratePint(here.pubId, drink, score, rated(drink)?.tags ?? []);
+            await ratePint(here.pubId, drink, score, rated(drink)?.tags ?? [], freshness);
             qc.invalidateQueries({ queryKey: ["ratings_status", here.pubId] }); qc.invalidateQueries({ queryKey: ["pub_scores", here.pubId] });
             onDone(`Saved: ${drink} ${score}/10. You can change it for 24 hours.`);
           } catch (e) { setProblem(serverMessage(e)); } finally { setSaving(false); }

@@ -18,18 +18,27 @@ export function ExploreBar() {
 
 /** The floating List | Map switch, bottom-centre just above the tab bar (10 Dec, Michael). On the map it sits in its
  *  own strip under the map, so it never covers a pin, a button or the map's credit. */
-export function ExploreSwitch({ showing }: { showing: "list" | "map" }) {
+export function ExploreSwitch({ showing, forYou }: { showing: "list" | "map";
+  /** The new navigation only (PARITY GAP 16): a "For you ⌃" button that opens Home's cards over the map; "Map" closes it */
+  forYou?: { open: boolean; setOpen: (open: boolean) => void } }) {
   const navigate = useNavigate();
   const [, setShowsMap] = useStored(EXPLORE_SHOWS_MAP, false);
   const go = (map: boolean) => { setShowsMap(map); navigate(map ? "/map" : "/prices"); };
+  const panel = !!forYou?.open;
   return (
     <div className="explore-switch" role="group" aria-label="Show the pubs as">
       {(["list", "map"] as const).map((v) => (
-        <button key={v} type="button" aria-pressed={showing === v} data-testid={showing === v ? `explore-${v}` : "explore-toggle"}
-          onClick={() => showing !== v && go(v === "map")}>
+        <button key={v} type="button" aria-pressed={showing === v && !panel} data-testid={showing === v ? `explore-${v}` : "explore-toggle"}
+          onClick={() => { if (showing !== v) go(v === "map"); else if (panel) forYou!.setOpen(false); }}>
           {v === "list" ? "☰ List" : "🗺 Map"}
         </button>
       ))}
+      {forYou && (
+        <button type="button" className="nav-foryou-toggle" aria-expanded={panel} aria-controls="nav-foryou" data-testid="nav-foryou-toggle"
+          onClick={() => forYou.setOpen(!panel)}>
+          For you <span aria-hidden="true">{panel ? "⌄" : "⌃"}</span>
+        </button>
+      )}
     </div>
   );
 }

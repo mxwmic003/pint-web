@@ -35,13 +35,25 @@ test("three tabs, Me from your picture, the Wallet in Me, Your pints on Market, 
   await expect(bar.getByRole("button", { name: "I'm here: rate a pint or report a price" })).toBeVisible();
   await expect(bar.getByRole("link", { name: /Wallet|Home|Me/ })).toHaveCount(0);
 
-  const handle = page.getByTestId("nav-foryou-handle");               // For you: a peek, tap to open, tap to close
-  await expect(handle).toHaveAttribute("aria-expanded", "false");
-  await handle.click();
-  await expect(handle).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("region", { name: "For you" }).getByText("Cheapest pint near you")).toBeVisible();
-  await handle.click();
-  await expect(handle).toHaveAttribute("aria-expanded", "false");
+  // For you: a panel over the map, as on the app (Michael 16 Dec), opened from "For you ⌃" next to List | Map
+  const forYou = page.getByTestId("nav-foryou-toggle");
+  const panel = page.getByRole("region", { name: "For you", exact: true });
+  await expect(forYou).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toHaveCount(0);
+  await forYou.click();
+  await expect(forYou).toHaveAttribute("aria-expanded", "true");
+  await expect(panel.getByText("Cheapest pint near you")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "For you", exact: true })).toBeFocused();
+  // it never covers the 🍺, the tab bar or the List | Map switch
+  const p = (await panel.boundingBox())!;
+  for (const el of [page.getByTestId("nav-pint"), bar, page.getByRole("group", { name: "Show the pubs as" })]) {
+    expect(p.y + p.height, "the panel stops above it").toBeLessThanOrEqual((await el.boundingBox())!.y);
+  }
+  await page.getByRole("button", { name: "🗺 Map" }).click();               // "Map" closes it
+  await expect(panel).toHaveCount(0);
+  await forYou.click(); await page.keyboard.press("Escape");                  // so does Escape
+  await expect(panel).toHaveCount(0);
+  await expect(forYou).toBeFocused();
 
   await page.getByRole("button", { name: "Me", exact: true }).click();               // your picture opens Me, with the Wallet
   await expect(page).toHaveURL(/#\/account$/);
@@ -71,9 +83,12 @@ test("the 🍺 is the private I'm here: pick the pub, pour to rate with the keyb
 
   await sheet.getByRole("button", { name: "Rate a pint" }).click();
   await sheet.getByRole("group", { name: "Which pint" }).getByRole("button").first().click();
-  const glass = sheet.getByRole("slider", { name: "Score, 0 to 10" });
+  const glass = sheet.getByRole("slider", { name: "Score, 1 to 10" });
   await expect(glass).toHaveAttribute("aria-valuetext", "Not rated yet");
   await glass.focus();
+  await page.keyboard.press("Home");                                    // 1 to 10 on the glass (Michael 16 Dec): never 0
+  await page.keyboard.press("ArrowDown");
+  await expect(glass).toHaveAttribute("aria-valuetext", "1 out of 10");
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowDown");
   await expect(glass).toHaveAttribute("aria-valuenow", "9");
@@ -106,6 +121,9 @@ test("pour by sliding a finger up the glass; reduced motion: no pouring animatio
   await page.mouse.up();
   const v = Number(await sheet.getByTestId("pour-glass").getAttribute("aria-valuenow"));
   expect(v).toBeGreaterThan(4);
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);                // the lowest pour counts as 1
+  await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height - 2); await page.mouse.up();
+  await expect(sheet.getByTestId("pour-glass")).toHaveAttribute("aria-valuenow", "1");
   expect(await sheet.locator(".pour-beer").evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
   await context.close();
 });
@@ -144,8 +162,8 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("#/map");
     await page.locator(".map-pint").first().waitFor({ timeout: 30_000 });
     await shot("1-explore-map");
-    await page.getByTestId("nav-foryou-handle").click(); await shot("2-for-you");
-    await page.getByTestId("nav-foryou-handle").click();
+    await page.getByTestId("nav-foryou-toggle").click(); await shot("2-for-you");
+    await page.getByTestId("nav-foryou-toggle").click();
     await page.getByTestId("nav-pint").click();
     const sheet = page.getByRole("dialog", { name: "I'm here" });
     await expect(sheet.getByText("Which pub are you in?")).toBeVisible({ timeout: 20_000 });

@@ -6,12 +6,18 @@
   live until both sides pass. The 3 tabs (Explore on the map · centre 🍺 · Market), Me from your picture, the Wallet in
   Me with "Your pints" on Market, the For you cards over the map. The 🍺 is the **private "I'm here"** (checked on the
   phone, the location never sent); **"Tell friends I'm here"** (friends' check-in) is a separate, optional step after it.
-  **Pour to rate** with the VoiceOver / keyboard and − / + alternative; scores **0–10** (the server's scale, as today);
-  freshness waits for a small server change. **Haptics on the app only.**
+  **Pour to rate** with the VoiceOver / keyboard and − / + alternative; freshness waits for a small server change.
+  **Haptics on the app only.**
 - **Phase 2**: the pub crown (the top Price Scout over 30 days, never drinks or visits), with a setting so people can
   opt out of being shown.
 - **On hold until the lawyer answers**: pub photos and "Pint with me?" (Online Safety Act; invites also need push
   notifications). They stay in this document only; nothing is built for them outside the `nav-proto` branch.
+- **Later the same day (Michael, 16 Dec):**
+  1. **The switch:** no beta row on live on either side. The app shows its "New navigation (beta)" row only in test
+     builds; the web's stays a test-build switch. Both flip on together when both pass.
+  2. **Pour score 1–10 on the glass.** The server stays 0–10, so no SQL; the lowest pour counts as 1.
+  3. **For you: a panel over the map, as on the app**, not a pull-up sheet (a sheet covers the 🍺 and the tab bar). It
+     opens from "For you ⌃" next to List | Map; "Map", "For you ⌄", Escape or pulling its top edge down closes it.
 - The `nav-proto` branch stays as the clickable reference (`npm run proto` there). Phase 1 is built on `new-nav`.
 
 **Web phase 1 (branch `new-nav`):** `src/nav/` (flag, NavBar, PintSheet, PourRate, nav.css), the same page edits as the
@@ -68,7 +74,7 @@ own picker, which offers the camera).
 - **Centre button:** location (on the phone) → pubs within `im_here_radius_m` → the private I'm here → Rate a pint,
   Report a price, Tell friends I'm here (separate, optional), the pub's page. No photo or invite buttons in phase 1.
 - **Pour to rate:** a `DragGesture` on the glass; `UISelectionFeedbackGenerator` per step (**haptics on the app only**: the web has none); `.accessibilityAdjustableAction`
-  for VoiceOver; − / + buttons; `accessibilityReduceMotion` = no animation. Scores 0–10. Ratings gain **freshness** (0–2) once the SQL is in.
+  for VoiceOver; − / + buttons; `accessibilityReduceMotion` = no animation. Scores 1–10 on the glass (the server stays 0–10). Ratings gain **freshness** (0–2) once the SQL is in.
 - **Pint with me?:** a drag gesture with release velocity picking the friend; push notification to the friend with Yes /
   Maybe / Can't as notification actions.
 - **Photos:** PhotosPicker / camera after a check-in; Report and Block on each photo; the map pin and pub page crown.
@@ -111,9 +117,12 @@ table. Friends' check-in (17a) stays a separate step that you choose, with its o
 - The sender and the friend can read it; only the friend can answer.
 - Push notification to the app; on the web, a "Pint with me?" list in Me.
 
-**e) Ratings: freshness (phase 1).** A `freshness smallint` (0–2, null = not given) on pint ratings, and a
-`p_freshness` on `rate_pint` (default null, so old callers keep working). Chat 2 writes it. **Scores stay 0–10**
-(`rate_pint` / `rate_pub` already take 0–10), so the pour goes from an empty glass (0) to full (10): no change.
+**e) Ratings: freshness (phase 1).** *Written by Chat 2 as `45a-pint-freshness.sql` (pint-scraper branch
+`pint-freshness`, 16 Dec; not on live yet): `pint_ratings.freshness` null or 0 = flat, 1 = OK, 2 = fresh; `rate_pint(...,
+p_freshness int default null)`, left out of the call when nothing is chosen (the earlier value is kept). The web sends it
+only when chosen and shows the foam when `LIVE_SQL.freshness` is true.* Original plan: A `freshness smallint` (0–2, null = not given) on pint ratings, and a
+`p_freshness` on `rate_pint` (default null, so old callers keep working). Chat 2 writes it. **The server stays 0–10**
+(`rate_pint` / `rate_pub` already take 0–10); the glass is 1–10 (Michael, 16 Dec), so no change.
 
 **Also (Chat 2, 16 Dec):** deleting an account (20a) must delete invites, blocks and crowns too, not only photos.
 "Pint with me?" follows the Rounds rule: never nudge anyone to drink (no reminders, re-sends, streaks or "you haven't

@@ -1,6 +1,6 @@
 import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { isBounty } from "../lib/pubs";
-import { ForYouSheet } from "../nav/NavBar";
+import { ForYouPanel } from "../nav/NavBar";
 import { NEW_NAV } from "../nav/flag";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -62,6 +62,8 @@ export function MapPage() {
   const [view, setView] = useState<View | null>(null);
   const [selected, setSelected] = useState<Pub | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [forYou, setForYou] = useState(false);   // the new navigation's For you panel
+  const closeForYou = useMemo(() => () => setForYou(false), []);
   const [failed, setFailed] = useState(false);
   const filters = useFilters();
   const me = useMyLocation();
@@ -233,7 +235,7 @@ export function MapPage() {
     <div className="map-page">
       <h1 className="visually-hidden">Explore: map</h1>
       <ExploreBar />
-      <ExploreSwitch showing="map" />
+      <ExploreSwitch showing="map" forYou={NEW_NAV ? { open: forYou, setOpen: setForYou } : undefined} />
       <div ref={box} className="map" role="region" aria-label={`Map of ${city.name} pubs`} />
       {failed && <p className="notice map-note">This browser can't draw the map (WebGL is off). The Prices tab has every pub.</p>}
       <div className="map-controls">
@@ -265,7 +267,7 @@ export function MapPage() {
         </div>
       )}
 
-      {NEW_NAV && !selected && <ForYouSheet />}
+      {NEW_NAV && forYou && <ForYouPanel onClose={closeForYou} />}
       <FilterSheet open={sheet} onClose={() => setSheet(false)} count={matching.length} features={featureList} pins={inputs.pins}
         sunReason={inputs.sunReason} city={city} onMap busyEnough={LIVE_SQL.busyPins && busyEnough} />
     </div>
