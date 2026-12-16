@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth";
 import { fetchPub, fetchPubsIn, metres, type Pub } from "../lib/pubs";
 import { distanceWords, fetchHereRadius, HERE_METRES, ratePint, ratingsHere, type RatingStatus } from "../lib/ratings";
 import { serverMessage } from "../lib/sim";
+import { fetchFriendsMe } from "../lib/friends";
 import { PourRate } from "./PourRate";
 
 // The big centre 🍺 (NAV_PROTO.md, phase 1): "I'm here", the PRIVATE one (26a). The browser works out which pubs are
@@ -28,6 +29,8 @@ function whereAmI(): Promise<{ lat: number; lng: number }> {
 
 export function PintSheet({ onClose }: { onClose: () => void }) {
   const { session } = useAuth();
+  // "Tell friends I'm here" shows only once friends is set up (as on the app); the same query the Friends page uses
+  const friends = useQuery({ queryKey: ["friends_me", session?.user.id], queryFn: fetchFriendsMe, enabled: !!session });
   const qc = useQueryClient();
   const [here, setHere] = useState<Here | null>(remembered);
   const [status, setStatus] = useState<RatingStatus | null>(null);
@@ -112,10 +115,10 @@ export function PintSheet({ onClose }: { onClose: () => void }) {
         <div className="nav-actions">
           <button type="button" className="nav-action" onClick={() => setStep("rate")}>⭐<span>Rate a pint</span></button>
           <Link className="nav-action" to={`/prices/pub/${here.pubId}`} onClick={onClose}>🏷️<span>Report a price</span></Link>
-          <Link className="nav-action" to={`/friends/check-in/${here.pubId}`} onClick={onClose} data-testid="nav-tell-friends">👥<span>Tell friends I'm here</span></Link>
+          {friends.data?.set_up && <Link className="nav-action" to={`/friends/check-in/${here.pubId}`} onClick={onClose} data-testid="nav-tell-friends">👥<span>Tell friends I'm here</span></Link>}
           <Link className="nav-action" to={`/prices/pub/${here.pubId}`} onClick={onClose}>🍺<span>The pub's page</span></Link>
         </div>
-        <p className="muted tiny">"Tell friends I'm here" is a separate step: you choose who sees it, and nothing is shared until you do.</p>
+        {friends.data?.set_up && <p className="muted tiny">"Tell friends I'm here" is a separate step: you choose who sees it, and nothing is shared until you do.</p>}
         <button type="button" className="link small" onClick={() => { sessionStorage.removeItem(KEY); setHere(null); setStatus(null); setNote(null); findPubs(); }}>Not here? Find another pub</button>
       </>
     );

@@ -47,6 +47,8 @@ test("three tabs, Me from your picture, the Wallet in Me, Your pints on Market, 
   await expect(page).toHaveURL(/#\/account$/);
   await page.getByTestId("nav-wallet").click();
   await expect(page).toHaveURL(/#\/wallet$/);
+  await page.getByRole("link", { name: "Me", exact: true }).click();     // "‹ Me" back from the Wallet, as on the app
+  await expect(page).toHaveURL(/#\/account$/);
   await bar.getByRole("link", { name: "Market" }).click();              // Market: Your pints
   await page.getByTestId("nav-your-pints").click();
   await expect(page).toHaveURL(/#\/wallet$/);
@@ -57,6 +59,8 @@ test("the 🍺 is the private I'm here: pick the pub, pour to rate with the keyb
   const { context, page } = await newNav(browser, "A", { geolocation: LAMP, permissions: ["geolocation"] });
   const sent: string[] = [];
   page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
+  // friends is set up inside friends.spec and cleared by the reset, so here the answer is faked: A has friends set up
+  await page.route("**/rest/v1/rpc/friends_me", (route) => route.fulfill({ json: { set_up: true, username: "pretend_a" } }));
   await page.goto("#/map");
   await page.getByTestId("nav-pint").click();
   const sheet = page.getByRole("dialog", { name: "I'm here" });
@@ -106,6 +110,18 @@ test("pour by sliding a finger up the glass; reduced motion: no pouring animatio
   await context.close();
 });
 
+test("Tell friends I'm here only shows once friends is set up (as on the app)", async ({ browser }) => {
+  const { context, page } = await newNav(browser, "A", { geolocation: LAMP, permissions: ["geolocation"] });
+  await page.route("**/rest/v1/rpc/friends_me", (route) => route.fulfill({ json: { set_up: false } }));
+  await page.goto("#/map");
+  await page.getByTestId("nav-pint").click();
+  const sheet = page.getByRole("dialog", { name: "I'm here" });
+  await sheet.getByRole("button", { name: /^The Lamplighter \(test\)/ }).click({ timeout: 20_000 });
+  await expect(sheet.getByRole("button", { name: "Rate a pint" })).toBeVisible();
+  await expect(sheet.getByTestId("nav-tell-friends")).toHaveCount(0);
+  await context.close();
+});
+
 test("too far from any pub: the 🍺 says so and names the nearest", async ({ browser }) => {
   const { context, page } = await newNav(browser, "A", { geolocation: FAR_AWAY, permissions: ["geolocation"] });
   await page.goto("#/market");
@@ -124,6 +140,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.screenshot({ path: `${SHOTS}/${n}-${scheme}.png` });
       const f = await contrastFails(page); if (f.length) low.push(`${n}:\n${describeFails(f)}`);
     };
+    await page.route("**/rest/v1/rpc/friends_me", (route) => route.fulfill({ json: { set_up: true, username: "pretend_a" } }));   // show Tell friends
     await page.goto("#/map");
     await page.locator(".map-pint").first().waitFor({ timeout: 30_000 });
     await shot("1-explore-map");
