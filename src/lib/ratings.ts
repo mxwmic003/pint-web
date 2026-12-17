@@ -10,7 +10,7 @@ export const TASTE = ["crisp", "malty", "hoppy", "bitter", "sweet", "smooth", "c
 export const CONDITION = ["lively", "flat", "well_kept", "cold"] as const;
 export const noteTitle = (n: string) => (n === "well_kept" ? "Well-kept" : n[0].toUpperCase() + n.slice(1));
 
-export interface RatedDrink { drink: string; score: number; tags: string[]; editable: boolean }
+export interface RatedDrink { drink: string; score: number; tags: string[]; editable: boolean; /** 45a: 0 flat, 1 OK, 2 fresh */ freshness?: number | null }
 export interface MyPubRating { overall: number; service: number | null; atmosphere: number | null; value: number | null; editable: boolean }
 export interface RatingStatus {
   signed_in: boolean;

@@ -18,6 +18,12 @@
   2. **Pour score 1–10 on the glass.** The server stays 0–10, so no SQL; the lowest pour counts as 1.
   3. **For you: a panel over the map, as on the app**, not a pull-up sheet (a sheet covers the 🍺 and the tab bar). It
      opens from "For you ⌃" next to List | Map; "Map", "For you ⌄", Escape or pulling its top edge down closes it.
+- **Saving a rating (Michael, 17 Dec): auto-save on both sides, no Save button.** Lifting your finger saves at once;
+  − / +, the keyboard, VoiceOver and the head save about 1 s after the last change (one call). Then `Saved 7/10` · `Undo`
+  for 5 s (`Saved 7/10 (unverified)` with no proof of a visit); screen readers hear `Saved, 7 out of 10`. Undo puts back
+  the rating from before (`Undone, back to 7 out of 10`) or removes a new one (`Undone, rating removed`). Under the glass:
+  `Slide up the glass (or − and +): 1 = undrinkable, 10 = perfect. It saves as you go, and you can undo.` (Chat 2's exact
+  wording, inbox 17 Dec 01:45.) **45a (freshness) is live** (17 Dec); `LIVE_SQL.freshness` is on.
 - The `nav-proto` branch stays as the clickable reference (`npm run proto` there). Phase 1 is built on `new-nav`.
 
 **Web phase 1 (branch `new-nav`):** `src/nav/` (flag, NavBar, PintSheet, PourRate, nav.css), the same page edits as the

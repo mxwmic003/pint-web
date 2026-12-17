@@ -96,8 +96,27 @@ test("the 🍺 is the private I'm here: pick the pub, pour to rate with the keyb
   await sheet.getByRole("button", { name: "Lower score" }).click();
   await sheet.getByRole("button", { name: "Lower score" }).click();
   await expect(glass).toHaveAttribute("aria-valuetext", "8 out of 10");
-  await sheet.getByTestId("pour-save").click();
-  await expect(sheet.getByRole("status")).toHaveText(/^Saved: .+ 8\/10\. You can change it for 24 hours\.$/);
+  // no Save button (Michael 17 Dec, as on the app): about 1 s after the last key it saves by itself, once
+  await expect(sheet.getByTestId("pour-save")).toHaveCount(0);
+  await expect(sheet.getByTestId("pour-said")).toHaveText("Saved, 8 out of 10", { timeout: 5_000 });
+  await expect(sheet.getByTestId("pour-saved")).toHaveText("Saved 8/10 ·Undo");
+  const rates = sent.filter((s) => s.includes("/rpc/rate_pint"));
+  expect(rates.length, "one save for all those steps, not one per step").toBe(1);
+  expect(rates[0]).toContain('"p_score":8');
+  expect(rates[0], "no head chosen: p_freshness left out").not.toContain("p_freshness");
+  // Undo: there was no rating before, so it's removed again
+  await sheet.getByTestId("pour-saved").getByRole("button", { name: "Undo" }).click();
+  await expect(sheet.getByTestId("pour-said")).toHaveText("Undone, rating removed");
+  await expect(glass).toHaveAttribute("aria-valuetext", "Not rated yet");
+  await expect(sheet.getByRole("group", { name: "Which pint" }).getByRole("button").first()).not.toContainText("you gave");
+  // rate it again, for real
+  await glass.focus(); await page.keyboard.press("End"); await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown");
+  await expect(sheet.getByTestId("pour-said")).toHaveText("Saved, 8 out of 10", { timeout: 5_000 });
+  await expect(sheet.getByRole("group", { name: "Which pint" }).getByRole("button").first()).toContainText("you gave 8");
+  // the head (45a, live 17 Dec): Fresh saves about 1 s later, as 2; Undo puts back 8 with no head
+  await sheet.getByRole("radiogroup", { name: "Freshness" }).getByRole("radio", { name: "Fresh" }).click();
+  await expect(sheet.getByTestId("pour-said")).toHaveText("Saved, 8 out of 10", { timeout: 5_000 });
+  await expect.poll(() => sent.filter((s) => s.includes("/rpc/rate_pint") && s.includes('"p_freshness":2')).length).toBe(1);
 
   const pubCall = sent.find((s) => s.includes("/rpc/ratings_here"));
   expect(pubCall, "I'm here was sent").toBeTruthy();
@@ -121,9 +140,13 @@ test("pour by sliding a finger up the glass; reduced motion: no pouring animatio
   await page.mouse.up();
   const v = Number(await sheet.getByTestId("pour-glass").getAttribute("aria-valuenow"));
   expect(v).toBeGreaterThan(4);
-  await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);                // the lowest pour counts as 1
+  await page.mouse.move(g.x + g.width / 2, g.y + g.height - 10);               // the lowest pour counts as 1
   await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height - 2); await page.mouse.up();
   await expect(sheet.getByTestId("pour-glass")).toHaveAttribute("aria-valuenow", "1");
+  // lifting the finger saves at once; "Saved 1/10 · Undo" shows for 5 s, then goes
+  await expect(sheet.getByTestId("pour-saved")).toHaveText("Saved 1/10 ·Undo", { timeout: 3_000 });
+  await page.mouse.move(0, 0);
+  await expect(sheet.getByTestId("pour-saved")).toHaveCount(0, { timeout: 8_000 });
   expect(await sheet.locator(".pour-beer").evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
   await context.close();
 });

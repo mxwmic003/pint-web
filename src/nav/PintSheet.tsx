@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { fetchPub, fetchPubsIn, metres, type Pub } from "../lib/pubs";
-import { distanceWords, fetchHereRadius, HERE_METRES, ratePint, ratingsHere, type RatingStatus } from "../lib/ratings";
+import { deleteMyRating, distanceWords, fetchRatingStatus, fetchHereRadius, fetchMyRatings, HERE_METRES, ratePint, ratingsHere, type RatingStatus } from "../lib/ratings";
 import { serverMessage } from "../lib/sim";
 import { fetchFriendsMe } from "../lib/friends";
 import { PourRate } from "./PourRate";
@@ -39,7 +39,6 @@ export function PintSheet({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [step, setStep] = useState<"actions" | "rate">("actions");
-  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -105,13 +104,12 @@ export function PintSheet({ onClose }: { onClose: () => void }) {
       </>
     );
   } else if (step === "rate") {
-    body = <RateHere here={here} status={status} onDone={(msg) => { setNote(msg); setStep("actions"); }} />;
+    body = <RateHere here={here} status={status} />;
   } else {
     body = (
       <>
         <p className="nav-here" data-testid="nav-here">📍 You're at <strong>{here.pubName}</strong></p>
         <p className="muted small">Only you can see this. It lets you rate here and confirm prices.</p>
-        {note && <p className="notice small" role="status">{note}</p>}
         <div className="nav-actions">
           <button type="button" className="nav-action" onClick={() => setStep("rate")}>⭐<span>Rate a pint</span></button>
           <Link className="nav-action" to={`/prices/pub/${here.pubId}`} onClick={onClose}>🏷️<span>Report a price</span></Link>
@@ -119,7 +117,7 @@ export function PintSheet({ onClose }: { onClose: () => void }) {
           <Link className="nav-action" to={`/prices/pub/${here.pubId}`} onClick={onClose}>🍺<span>The pub's page</span></Link>
         </div>
         {friends.data?.set_up && <p className="muted tiny">"Tell friends I'm here" is a separate step: you choose who sees it, and nothing is shared until you do.</p>}
-        <button type="button" className="link small" onClick={() => { sessionStorage.removeItem(KEY); setHere(null); setStatus(null); setNote(null); findPubs(); }}>Not here? Find another pub</button>
+        <button type="button" className="link small" onClick={() => { sessionStorage.removeItem(KEY); setHere(null); setStatus(null); findPubs(); }}>Not here? Find another pub</button>
       </>
     );
   }
@@ -136,14 +134,18 @@ export function PintSheet({ onClose }: { onClose: () => void }) {
 }
 
 /** Rate a pint where you are: pick the drink, pour the score, saved with rate_pint (as the pub page's two taps) */
-function RateHere({ here, status, onDone }: { here: Here; status: RatingStatus | null; onDone: (msg: string) => void }) {
+function RateHere({ here, status: first }: { here: Here; status: RatingStatus | null }) {
+  // live, so "you gave 7" on the drink follows each auto-save and Undo (the same key the pub page uses)
+  const { session } = useAuth();
+  const live = useQuery({ queryKey: ["ratings_status", here.pubId, session?.user.id], queryFn: () => fetchRatingStatus(here.pubId),
+    initialData: first ?? undefined, enabled: !!session });
+  const status = live.data ?? first;
   const pub = useQuery({ queryKey: ["pub", here.pubId], queryFn: () => fetchPub(here.pubId) });
   const names = useMemo(() => [...new Set([...(pub.data?.drinks ?? []).map((d) => d.name), ...(status?.rated_drinks ?? []).map((d) => d.drink)])], [pub.data, status]);
   const rated = (n: string) => status?.rated_drinks?.find((d) => d.drink.toLowerCase() === n.toLowerCase());
   const [drink, setDrink] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
   const qc = useQueryClient();
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["ratings_status", here.pubId] }); qc.invalidateQueries({ queryKey: ["pub_scores", here.pubId] }); };
   return (
     <>
       <p className="strong">Which pint at {here.pubName}?</p>
@@ -158,16 +160,23 @@ function RateHere({ here, status, onDone }: { here: Here; status: RatingStatus |
         </div>
       )}
       {drink && (
-        <PourRate key={drink} initial={rated(drink)?.score ?? null} saving={saving} onSave={async ({ score, freshness }) => {
-          setSaving(true); setProblem(null);
-          try {
-            await ratePint(here.pubId, drink, score, rated(drink)?.tags ?? [], freshness);
-            qc.invalidateQueries({ queryKey: ["ratings_status", here.pubId] }); qc.invalidateQueries({ queryKey: ["pub_scores", here.pubId] });
-            onDone(`Saved: ${drink} ${score}/10. You can change it for 24 hours.`);
-          } catch (e) { setProblem(serverMessage(e)); } finally { setSaving(false); }
-        }} />
+        <PourRate key={drink} initial={rated(drink)?.score ?? null} initialFreshness={rated(drink)?.freshness ?? null} unverified={status?.verified === false}
+          onSave={async ({ score, freshness }) => {
+            try { await ratePint(here.pubId, drink, score, rated(drink)?.tags ?? [], freshness); }
+            catch (e) { throw new Error(serverMessage(e)); }
+            refresh();
+          }}
+          onUndo={async (before) => {
+            try {
+              if (before) await ratePint(here.pubId, drink, before.score, rated(drink)?.tags ?? [], before.freshness);
+              else {   // there was no rating before: remove the new one
+                const mine = (await fetchMyRatings()).find((r) => r.kind === "pint" && r.pub_id === here.pubId && r.drink?.toLowerCase() === drink.toLowerCase());
+                if (mine) await deleteMyRating("pint", mine.rating_id);
+              }
+            } catch (e) { throw new Error(serverMessage(e)); }
+            refresh();
+          }} />
       )}
-      {problem && <p className="error" role="alert">{problem}</p>}
       <p className="muted tiny">Ratings are anonymous: only totals are shown, never who rated.</p>
     </>
   );
