@@ -1,4 +1,5 @@
 import { PourLoader } from "../components/k/PourLoader";
+import { useFriendsExtras } from "../components/Unlocks";
 import { fetchFriendsSpots, fetchIous, fetchMyCurrentCheckIn, spotWords, tally } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
 import { PintsHere } from "../components/PintsHere";
@@ -109,7 +110,9 @@ export function FriendsPage() {
 
 function FriendsHome({ me }: { me: FriendsMe }) {
   const refresh = useRefreshFriends();
-  const [part, setPart] = useState<Part>("here");
+  const extras = useFriendsExtras();   // progression (46a): Here now, Save my seat and Pint IOUs once you have a friend
+  const [chosen, setPart] = useState<Part>("here");
+  const part: Part = !extras.on && chosen === "here" ? "recent" : chosen;
   const [message, setMessage] = useState<string | null>(null);
   const [confirmBlock, setConfirmBlock] = useState<string | null>(null);
   const feed = useQuery({ queryKey: ["friends_feed"], queryFn: () => fetchFriendsFeed(), refetchInterval: 60_000 });
@@ -130,16 +133,18 @@ function FriendsHome({ me }: { me: FriendsMe }) {
         <Link to="/friends/check-ins">{(me.new_cheers ?? 0) > 0 ? `My check-ins (${me.new_cheers} new cheers)` : "My check-ins"}</Link>
         <Link to="/friends/code">My friend code</Link>
         <Link to="/friends/privacy">Privacy</Link>
-        {LIVE_SQL.rounds && <Link to="/friends/ious" data-testid="friends-ious">Pint IOUs</Link>}
-        {LIVE_SQL.rounds && <Link to="/friends/seat" data-testid="friends-save-seat">Save my seat</Link>}
+        {LIVE_SQL.rounds && extras.on && <Link to="/friends/ious" data-testid="friends-ious">Pint IOUs</Link>}
+        {LIVE_SQL.rounds && extras.on && <Link to="/friends/seat" data-testid="friends-save-seat">Save my seat</Link>}
       </nav>
       {/* KFriends (design/k-reference-2, 9 Dec): where you're checked in (with Check out), then friends here now, then IOUs */}
       <CheckedInCard act={act} />
       {me.sharing_paused && <p className="notice small">⏸ Sharing is paused: friends can't see your check-ins.</p>}
-      {LIVE_SQL.rounds && <IousSummary />}
+      {LIVE_SQL.rounds && extras.on && <IousSummary />}
+      {extras.early && <p className="muted small">{extras.early}</p>}
+      {extras.next && <p className="muted small" data-testid="friends-coming-next">{extras.next}</p>}
 
       <Segmented label="Show" value={part} onChange={setPart} options={[
-        { label: "Here now", value: "here" }, { label: "Recent", value: "recent" }, { label: "Friends", value: "friends" },
+        ...(extras.on ? [{ label: "Here now", value: "here" as Part }] : []), { label: "Recent", value: "recent" }, { label: "Friends", value: "friends" },
         { label: incoming > 0 ? `Requests (${incoming})` : "Requests", value: "requests" },
       ]} />
       {message && <p className="error" role="alert">{message}</p>}

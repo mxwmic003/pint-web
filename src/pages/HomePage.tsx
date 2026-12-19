@@ -22,6 +22,8 @@ import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
+import { ComingNextCard, YourLocals } from "../components/Unlocks";
+import { useUnlocks } from "../lib/unlocks";
 
 // Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
 // "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
@@ -60,6 +62,7 @@ export function ForYouCards() {
     return best;
   }, [loaded.data, me.at]);
   const r = radius.data ?? HERE_METRES;
+  const unlocks = useUnlocks();   // progression (46a): which parts are ready
 
   return (
     <>
@@ -85,7 +88,9 @@ export function ForYouCards() {
       <CheapestNearCard pubs={nearby} at={me.at} city={city} />
       <HomeTiles pubs={nearby} at={me.at} city={city} />
       <HomePortfolioCard />
-      <ForYou pubs={nearby} at={me.at} city={city} />
+      <ComingNextCard />
+      {unlocks.isOn("pints_you_like") && <ForYou pubs={nearby} at={me.at} city={city} />}
+      <YourLocals />
       <RateWhereYouveBeen />
 
       <Card>

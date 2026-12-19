@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { YourTaste } from "../components/Unlocks";
 import { fetchStamps } from "../lib/passport";
 import { NEW_NAV } from "../nav/flag";
 import { ScoutBadgesRow } from "../components/ScoutWeek";
@@ -74,6 +75,7 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
         <Tile label="Prices" value={sum.prices} />
         <Tile label="Points" value={sum.points} />
       </div>
+      <YourTaste />{/* progression (46a): the notes you pick most, once there are enough */}
       {NEW_NAV && <MeCard to="/wallet" data-testid="nav-wallet" title="👛 Wallet" detail="Your pints, vouchers and credit." />}
       {LIVE_SQL.passport && (
         <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail={sum.passport ?? "A stamp for every pub you've been to. Only you can see it."}
@@ -177,6 +179,8 @@ export function SettingsPage() {
         <Toggle label="Pro charts" checked={proCharts} onChange={setProCharts} />
         <p className="muted small">Candlesticks, moving averages, Bollinger bands, RSI, volume and a depth chart on practice market drinks.</p>
       </Card>
+      {LIVE_SQL.unlocks && <MeCard to="/account/settings/features" data-testid="settings-features" title="🧩 Features"
+        detail="Some parts of the app appear once it knows you a little. Switch any of them on early, or off." />}
       <AddToHomeScreen />
       <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
       <ReportBug />
