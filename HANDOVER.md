@@ -36,7 +36,7 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 - **Progression (ROADMAP "Progression", 46a):** built on `progression` (19 Dec): Coming next card (Home and the For you
   panel), picks hidden until ready, Your locals counted in the browser, Your taste on Me, Friends extras, Me › Settings ›
   Features. Lines come from `unlock_rules`, never copied. Tests: `e2e/progression.spec.ts` (8), `src/lib/unlocks.test.ts`;
-  For you tests switch the picks on early. To do: retake its screenshots after the last CSS change (`ebfc6aa`); flip
+  For you tests switch the picks on early. Screenshots retaken and checked (`284a167`, all 8 tests pass). To do: flip
   `LIVE_SQL.unlocks` to true once Michael has run 46a on live; merge after new-nav.
 - **New navigation:** waiting for Michael to test, then flips on with the app's (both sides together).
 - On hold (Michael): recommendations parts 1–2; photos and Pint with me? (waiting for the lawyer).
