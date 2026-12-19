@@ -12,10 +12,10 @@ app exactly; the app chat sends the details as it finishes each one. Day mode (6
 ## Next (item 4 of the 5 Dec list: the web part of each app item, as the app chat finishes it)
 
 6. ✓ (nothing for the web until Cape Town is live) Cape Town city switching (once Cape Town is live in cities()); the app chat's 29a hides non-live cities' pubs from players.
-7. Match-day mode.
-8. Pub crawls (and group crawls).
-9. Rounds, IOUs, save my seat.
-10. Reports.
+7. ✓ on main (Match-day mode).
+8. ✓ on main (branch crawls): pub crawls and group crawls.
+9. ✓ on main (branch rounds): rounds, IOUs, save my seat.
+10. ✓ on main (branch reports).
 11. ✓ built 7 Dec (branch for-you): "For you" and Ask.
 12. ✓ built 7 Dec (branch auctions): practice auctions.
 
@@ -37,11 +37,17 @@ B. Plan only: RECOMMENDATIONS_PLAN.md (checklist rows 141-142), from the credibi
 
 ## Web phase 2 (after Michael's decisions)
 
-- Pub owner web portal (the app chat's PUB_PORTAL_PLAN.md, pint-scraper branch `portal-plan`, ROADMAP 15h): roles
+- ✓ on main (branch pub-portal). Pub owner web portal (the app chat's PUB_PORTAL_PLAN.md, pint-scraper branch `portal-plan`, ROADMAP 15h): roles
   owner / manager / staff via pub_role(), Today, Prices, Deals and offers, Games, Features and hours, Weekly report
   (33a's my_pub_week_report), Staff (one-time invite codes), Payouts link to Stripe, two-step sign-in for owners and
   managers, audit log. Waits for Michael's decisions listed in that plan.
 
+## Waiting (19 Dec)
+
+- Progression (ROADMAP "Progression", 46a): the web part on its own branch, stacked on `new-nav` (the Coming next
+  card goes in the For you panel), once the app chat posts 46a's functions and agrees the lines in CHAT_INBOX.
+- New navigation (`new-nav`, pushed, not merged): flips on together with the app's when both pass.
+
 ## Later
 
-- Friend QR scanning (camera) on the web.
+- ✓ on main: friend QR scanning (camera), FriendQrScanner.tsx.
