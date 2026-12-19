@@ -21,6 +21,7 @@ This repo is public: nothing private goes in this file. Last updated: 19 Dec 202
 |---|---|---|
 | `~/Projects/pint-web` | main | Published by GitHub Actions on every push to main. Main = what's live |
 | `~/Projects/pint-web-new-nav` | new-nav | New navigation (PARITY GAP 16): 3 tabs, the 🍺 (private I'm here), pour to rate 1–10 with auto-save and Undo, For you panel over the map, "‹ Me" on the Wallet. Behind `NEW_NAV` (test builds + `localStorage newNav=1`; `NEW_NAV_LIVE` false). **Pushed, not merged, not published.** Flips on together with the app's |
+| `~/Projects/pint-web-progression` | progression | Progression, the web part (46a), stacked on new-nav. Behind `LIVE_SQL.unlocks` (browser tests only until 46a is live). **Pushed, not merged, not published** |
 | `~/Projects/pint-web-nav-proto` | nav-proto | The clickable prototype, kept as a reference. **Never published, never pushed** (on purpose) |
 | `~/Projects/pint-web-queue-tidy` | queue-tidy | QUEUE.md brought up to date (19 Dec). Pushed, not merged; merge any time (text only) |
 | `~/Projects/pint-scraper-inbox` | detached at origin/main | Chat 1's own checkout for writing CHAT_INBOX.md (`git fetch`, `git checkout --detach origin/main`, edit, commit, `git push origin HEAD:main`) |
@@ -32,13 +33,11 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## In progress / waiting
 
-- **Progression (ROADMAP "Progression", decided 19 Dec; SQL 46a):** next to build. 4 features appear when the app knows
-  enough (Pints you'd like, Your taste, Your locals, Friends extras), hidden until then and switchable in
-  Me › Settings › Features (on / off / automatic, kept in the browser). Web part on a new branch `progression` stacked on
-  `new-nav` (the Coming next card goes in the For you panel). Chat 2's 19 Dec 11:00 inbox entry has the functions:
-  `unlock_rules` (the lines: read them from the table, never copy them), `my_unlocks(p_has_prefs)` (`unlocked` is null
-  for `your_locals`: count it in the browser, one pub opened or saved on 3 different days in 60 days, never sent) and
-  `my_taste()` (top 3 chips when `ready`). 46a is on TEST, not live yet: add `LIVE_SQL.unlocks` (false until Michael runs it).
+- **Progression (ROADMAP "Progression", 46a):** built on `progression` (19 Dec): Coming next card (Home and the For you
+  panel), picks hidden until ready, Your locals counted in the browser, Your taste on Me, Friends extras, Me › Settings ›
+  Features. Lines come from `unlock_rules`, never copied. Tests: `e2e/progression.spec.ts` (8), `src/lib/unlocks.test.ts`;
+  For you tests switch the picks on early. To do: retake its screenshots after the last CSS change (`ebfc6aa`); flip
+  `LIVE_SQL.unlocks` to true once Michael has run 46a on live; merge after new-nav.
 - **New navigation:** waiting for Michael to test, then flips on with the app's (both sides together).
 - On hold (Michael): recommendations parts 1–2; photos and Pint with me? (waiting for the lawyer).
 - Nothing published since 15 Dec (main `92367fa`).
