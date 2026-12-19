@@ -18,16 +18,14 @@ async function person(browser: Browser, who: Who, ready?: Ready, scheme: "light"
 
 /** my_unlocks answers as if these parts were ready (Your locals is always null: the browser decides) */
 async function fakeUnlocks(page: Page, ready: Ready) {
-  await page.route(/\/rest\/v1\/rpc\/my_unlocks/, async (route) => {
-    const real = await route.fetch();
-    const rows = (await real.json()) as { feature: string; unlocked: boolean | null }[];
-    await route.fulfill({ response: real, json: rows.map((r) => (
-      r.feature === "your_locals" ? r : { ...r, unlocked: ready[r.feature as keyof Ready] ?? false })) });
-  });
+  // the same columns my_unlocks returns, from the server's own rules (no waiting on the real answer)
+  const rows = rules().map(({ feature, label, kind, next_step, why, early_note }) => ({ feature, label, kind, next_step, why, early_note,
+    unlocked: kind === "on_device" ? null : ready[feature as keyof Ready] ?? false }));
+  await page.route(/\/rest\/v1\/rpc\/my_unlocks/, (route) => route.fulfill({ json: rows }));
 }
 
 const rules = () => JSON.parse(testValue("select json_agg(r order by sort) from unlock_rules r")) as
-  { feature: string; label: string; next_step: string; why: string; early_note: string }[];
+  { feature: string; label: string; kind: string; next_step: string; why: string; early_note: string }[];
 
 test("the real server: my_unlocks gets only a yes/no, answers all 4 parts, and never a count", async ({ browser }) => {
   const { context, page } = await person(browser, "A");
