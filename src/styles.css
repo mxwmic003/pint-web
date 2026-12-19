@@ -433,3 +433,8 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
   content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; pointer-events: none;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg);
 }
+
+/* Progression (46a): the Coming next card's Why? sits under its line, on the left; each Features row is its own block */
+.coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
+.feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
+.feature-row > p { margin: 0; }
