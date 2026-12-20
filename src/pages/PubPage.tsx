@@ -27,6 +27,7 @@ import { buyingOpen, fetchOffers, offerEnded, offerLive, offerStatus, type Offer
 import { isOn, sportIcon, when } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
+import { PubCrown } from "../components/Crown";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -132,6 +133,7 @@ export function PubPage() {
 
       {LIVE_SQL.matchDay && <Showing pubId={p.id} city={city} />}
       <WhatsHere pub={p} />
+      <PubCrown pubId={p.id} />
       {session && <ReportPubProblem pubId={p.id} />}
     </div>
   );

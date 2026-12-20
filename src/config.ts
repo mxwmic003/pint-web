@@ -73,6 +73,9 @@ export const LIVE_SQL = {
   // 46a-unlocks.sql (progression, Michael 19 Dec): live since 20 Dec (checked read-only: unlock_rules matches TEST,
   // my_unlocks and my_taste refuse guests).
   unlocks: true,
+  // 46b-crown-and-popular.sql (Michael, 20 Dec): the pub crown, its opt-out in Settings and guests' Popular near you. On
+  // the TEST project, not yet live: on in the browser tests only; set to true once Michael has run 46b on live.
+  crown: IS_TEST_PROJECT,
 };
 
 // Where people write to for help (shown on Delete my account)

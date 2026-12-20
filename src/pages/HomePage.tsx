@@ -24,6 +24,7 @@ import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
 import { ComingNextCard, YourLocals } from "../components/Unlocks";
 import { useUnlocks } from "../lib/unlocks";
+import { PopularNearYou } from "../components/Crown";
 
 // Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
 // "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
@@ -90,6 +91,7 @@ export function ForYouCards() {
       <HomePortfolioCard />
       <ComingNextCard />
       {unlocks.isOn("pints_you_like") && <ForYou pubs={nearby} at={me.at} city={city} />}
+      <PopularNearYou city={city} at={me.at} />   {/* guests: the most-rated pubs near you (46b) */}
       <YourLocals />
       <RateWhereYouveBeen />
 

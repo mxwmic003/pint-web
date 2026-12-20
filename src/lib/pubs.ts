@@ -79,6 +79,14 @@ export async function fetchPub(id: number): Promise<Pub | null> {
   return data ? tidy(data as unknown as Pub) : null;
 }
 
+/** Several pubs by id in one request (Popular near you, 46b); the order is the caller's */
+export async function fetchPubsById(ids: number[]): Promise<Pub[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from("pubs").select(PUB_COLUMNS).in("id", ids);
+  if (error) throw error;
+  return (data as unknown as Pub[]).map(tidy);
+}
+
 /** Every pub's position in the city (no drinks), for the Map's bubbles when zoomed out */
 export interface PubPoint { id: number; latitude: number; longitude: number }
 export async function fetchPubPoints(city: City): Promise<PubPoint[]> {

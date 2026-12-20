@@ -24,6 +24,7 @@ import { useMyPubRoles } from "./OwnerPage";
 import { useCity } from "../lib/city";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { LIVE_SQL } from "../config";
+import { CrownSetting } from "../components/Crown";
 
 // The Me tab (2 Dec; was Account, the app's AccountView): your profile, Friends, My ratings, Price Scout and your pubs,
 // or the sign-in form. Settings (city, appearance, Pro charts, Home Screen, report a bug, sign out, delete my account)
@@ -181,6 +182,7 @@ export function SettingsPage() {
       </Card>
       {LIVE_SQL.unlocks && <MeCard to="/account/settings/features" data-testid="settings-features" title="🧩 Features"
         detail="Some parts of the app appear once it knows you a little. Switch any of them on early, or off." />}
+      <CrownSetting />
       <AddToHomeScreen />
       <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
       <ReportBug />
