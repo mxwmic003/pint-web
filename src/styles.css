@@ -370,6 +370,11 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 /* Match on now (30a): a small ball on the pub's map pin */
 .map-pin.match-on, .map-dot.match-on { position: relative; }
 .map-pin.match-on::after, .map-dot.match-on::after { content: "⚽"; position: absolute; top: -10px; right: -10px; font-size: 13px; line-height: 1; }
+/* Price Scout crown on the pin (46b): amber, filled when it's yours, outlined otherwise */
+.crowned { position: relative; }
+.map-crown { position: absolute; top: -11px; left: -9px; line-height: 0; pointer-events: none; }
+.map-crown path { fill: var(--card); stroke: #e0a020; stroke-width: 1.4; stroke-linejoin: round; }
+.map-crown.mine path { fill: #f2b32a; stroke: #b9790c; }
 
 /* Pub crawls (31a) */
 .crawl-map { height: 220px; border-radius: 16px; overflow: hidden; }

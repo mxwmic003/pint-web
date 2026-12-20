@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 const rpc = vi.fn();
 vi.mock("./supabase", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 
-const { fetchPopularPubs, fetchPubCrown, nearestPopular, POPULAR_METRES } = await import("./crown");
+const { fetchPopularPubs, fetchPubCrown, fetchPubCrowns, nearestPopular, POPULAR_METRES } = await import("./crown");
+const { LONDON } = await import("./city");
 
 const here = { lat: 51.5, lng: -0.1 };
 const pub = (id: number, northMetres: number) => ({ id, latitude: here.lat + northMetres / 111_195, longitude: here.lng });
@@ -51,5 +52,14 @@ describe("the crown (46b)", () => {
     for (const word of ["prize", "reward", "win ", "winner", "streak", "keep going", "badge", "credit", "drink more", "most pints"]) {
       expect(code, word).not.toContain(word);
     }
+  });
+});
+
+describe("map pin crowns (46b pub_crowns)", () => {
+  it("reads guests' is_me (null before 46b's fix) as not yours, and sends no location", async () => {
+    rpc.mockResolvedValueOnce({ data: [{ pub_id: 7, is_me: null }, { pub_id: "8", is_me: true }], error: null });
+    const m = await fetchPubCrowns({ id: LONDON } as never);
+    expect([...m]).toEqual([[7, false], [8, true]]);
+    expect(rpc).toHaveBeenLastCalledWith("pub_crowns", {});   // London: no argument, as the other city-aware calls
   });
 });

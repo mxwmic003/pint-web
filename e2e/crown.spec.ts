@@ -1,6 +1,7 @@
 import { test, expect, devices, type Browser } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { authFile, testValue } from "./helpers";
+import { authFile, mapIdle, testValue } from "./helpers";
+import { testKey, testUrl } from "./env";
 
 // 46b (Michael, 20 Dec; the app's CrownAndPopular.swift). The pub crown (recognition only), its opt-out in Me › Settings,
 // and guests' Popular near you. The pretend pubs have no verified prices and few raters, so the crown and the popular
@@ -99,6 +100,34 @@ test("signed out: no crown switch in Settings", async ({ browser }) => {
   await expect(page.getByTestId("settings-about")).toBeVisible();
   await expect(page.getByTestId("settings-crown")).toHaveCount(0);
   await context.close();
+});
+
+test("the map: a crowned pub's pin has a small crown, filled when it's yours, and its spoken label says so", async ({ browser, request }) => {
+  // The real server answers pub_crowns for guests (46b, 20 Dec), with no names
+  const real = await request.post(`${testUrl}/rest/v1/rpc/pub_crowns`, { headers: { apikey: testKey, "Content-Type": "application/json" }, data: {} });
+  expect(real.status()).toBe(200);
+  for (const row of await real.json()) expect(Object.keys(row).sort()).toEqual(["is_me", "pub_id"]);
+
+  const lamp = pubId("The Lamplighter (test)");
+  for (const [who, mine] of [["guest", false], ["A", true]] as const) {
+    const s = who === "guest" ? await guest(browser) : await signedIn(browser);
+    await s.page.route(/\/rest\/v1\/rpc\/pub_crowns/, (route) => route.fulfill({ json: [{ pub_id: lamp, is_me: mine }] }));
+    await s.page.goto("#/map");
+    const map = s.page.getByRole("region", { name: "Map of London pubs" });
+    await expect(map.locator(".map-bubble, .map-pint").first()).toBeVisible({ timeout: 20_000 });
+    await s.page.getByRole("button", { name: "Filters" }).click();
+    await s.page.getByRole("dialog", { name: "Filters" }).getByRole("button", { name: /Beer garden/ }).click();
+    await s.page.getByRole("dialog", { name: "Filters" }).getByRole("button", { name: /^Show \d+ pubs?$/ }).click();
+    const pin = map.locator(".map-pint");
+    await expect(pin).toHaveCount(1, { timeout: 15_000 });
+    await expect(pin).toHaveAttribute("aria-label", mine ? /The Lamplighter \(test\).*, your Price Scout crown$/ : /The Lamplighter \(test\).*, Price Scout crown$/);
+    await expect(pin.locator(".map-crown")).toHaveCount(1);
+    await expect(pin.locator(".map-crown.mine")).toHaveCount(mine ? 1 : 0);
+    await mapIdle(s.page);
+    mkdirSync(SHOTS, { recursive: true });
+    await pin.screenshot({ path: `${SHOTS}/map-pin-${mine ? "yours" : "someone-else"}.png` });
+    await s.context.close();
+  }
 });
 
 test("screenshots: Popular near you, the crown and its switch, light and dark", async ({ browser }) => {

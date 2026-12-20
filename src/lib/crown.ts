@@ -53,3 +53,24 @@ export function nearestPopular<P extends { id: number; latitude: number; longitu
   }
   return out;
 }
+
+/** Every crowned pub in the city, for the map pins (46b, 20 Dec): no names; the pub page's pub_crown gives the name */
+export async function fetchPubCrowns(city: City): Promise<Map<number, boolean>> {
+  const { data, error } = await supabase.rpc("pub_crowns", cityArg(city));
+  if (error) throw error;
+  return new Map(((data ?? []) as { pub_id: number; is_me: boolean | null }[]).map((r) => [Number(r.pub_id), r.is_me === true]));
+}
+
+const CROWN_PATH = "M2 11 L1 3.5 L5 6.5 L8 1.5 L11 6.5 L15 3.5 L14 11 Z";
+/** Put the small crown on a map pin: amber, filled when it's yours, outlined otherwise; the spoken label says it */
+export function crownPin(el: HTMLElement, mine: boolean | undefined): HTMLElement {
+  if (mine === undefined) return el;
+  el.classList.add("crowned");
+  const c = document.createElement("span");
+  c.className = `map-crown${mine ? " mine" : ""}`;
+  c.setAttribute("aria-hidden", "true");
+  c.innerHTML = `<svg viewBox="0 0 16 12" width="16" height="12"><path d="${CROWN_PATH}" /></svg>`;
+  el.appendChild(c);
+  el.setAttribute("aria-label", `${el.getAttribute("aria-label") ?? ""}, ${mine ? "your Price Scout crown" : "Price Scout crown"}`);
+  return el;
+}
