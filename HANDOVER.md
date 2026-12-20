@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 19 Dec 2026.
+This repo is public: nothing private goes in this file. Last updated: 20 Dec 2026.
 
 ## Start of every session
 
@@ -22,6 +22,7 @@ This repo is public: nothing private goes in this file. Last updated: 19 Dec 202
 | `~/Projects/pint-web` | main | Published by GitHub Actions on every push to main. Main = what's live |
 | `~/Projects/pint-web-new-nav` | new-nav | New navigation (PARITY GAP 16): 3 tabs, the 🍺 (private I'm here), pour to rate 1–10 with auto-save and Undo, For you panel over the map, "‹ Me" on the Wallet. Behind `NEW_NAV` (test builds + `localStorage newNav=1`; `NEW_NAV_LIVE` false). **Pushed, not merged, not published.** Flips on together with the app's |
 | `~/Projects/pint-web-progression` | progression | Progression, the web part (46a), stacked on new-nav. Behind `LIVE_SQL.unlocks` (browser tests only until 46a is live). **Pushed, not merged, not published** |
+| `~/Projects/pint-web-crown` | crown | The pub crown, its opt-out (Me › Settings) and guests' Popular near you (46b), stacked on progression. Behind `LIVE_SQL.crown` (browser tests only until Michael runs 46b on live). **Pushed, not merged** |
 | `~/Projects/pint-web-nav-proto` | nav-proto | The clickable prototype, kept as a reference. **Never published, never pushed** (on purpose) |
 | `~/Projects/pint-web-queue-tidy` | queue-tidy | QUEUE.md brought up to date (19 Dec). Pushed, not merged; merge any time (text only) |
 | `~/Projects/pint-scraper-inbox` | detached at origin/main | Chat 1's own checkout for writing CHAT_INBOX.md (`git fetch`, `git checkout --detach origin/main`, edit, commit, `git push origin HEAD:main`) |
@@ -33,14 +34,25 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## In progress / waiting
 
-- **Progression (ROADMAP "Progression", 46a):** built on `progression` (19 Dec): Coming next card (Home and the For you
-  panel), picks hidden until ready, Your locals counted in the browser, Your taste on Me, Friends extras, Me › Settings ›
-  Features. Lines come from `unlock_rules`, never copied. Tests: `e2e/progression.spec.ts` (8), `src/lib/unlocks.test.ts`;
-  For you tests switch the picks on early. Screenshots retaken and checked (`284a167`, all 8 tests pass). To do: flip
-  `LIVE_SQL.unlocks` to true once Michael has run 46a on live; merge after new-nav.
-- **New navigation:** waiting for Michael to test, then flips on with the app's (both sides together).
+**Goal (Michael, 20 Dec): a finished website to show people this afternoon.** His list:
+1. ✓ 46a checked on live (read only: `unlock_rules` identical to TEST; `my_unlocks`/`my_taste` refuse guests) and
+   `LIVE_SQL.unlocks` set to true on `progression` (`25c3286`).
+2. Crown, opt-out, Popular near you on `crown` (46b; wording copied from the app's `CrownAndPopular.swift`, 8a0961f).
+   Built, unit tests pass; `e2e/crown.spec.ts` (6) being run. Goes live once Michael has run 46b (`LIVE_SQL.crown`).
+3. Pre-show check on the web: no test or debug buttons, no "(test)" pubs or test names on live, sign-up end to end,
+   Home reads well to someone new on a phone. Not started.
+4. When Chat 2 posts "merged" in the inbox: merge new-nav → progression → crown into main, set `NEW_NAV_LIVE` true,
+   full suite (log in `logs/`), publish, then `npm run safety:live` about 10 minutes later.
+
+- New navigation: flips on live in step 4, together with the app's.
 - On hold (Michael): recommendations parts 1–2; photos and Pint with me? (waiting for the lawyer).
-- Nothing published since 15 Dec (main `92367fa`).
+- Nothing published since 15 Dec (main `92367fa`), apart from HANDOVER-only pushes.
+
+## Next 3 steps
+
+1. Run `e2e/crown.spec.ts` (load < 15, no Simulator booted), check its screenshots, commit as finished.
+2. Pre-show check (step 3 above).
+3. Watch the inbox for Chat 2's "merged", then step 4.
 
 ## Rules that bite
 
