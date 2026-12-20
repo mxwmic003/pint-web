@@ -23,10 +23,11 @@ This repo is public: nothing private goes in this file. Last updated: 20 Dec 202
 | `~/Projects/pint-web-new-nav` | new-nav | New navigation (PARITY GAP 16): 3 tabs, the 🍺 (private I'm here), pour to rate 1–10 with auto-save and Undo, For you panel over the map, "‹ Me" on the Wallet. Behind `NEW_NAV` (test builds + `localStorage newNav=1`; `NEW_NAV_LIVE` false). **Pushed, not merged, not published.** Flips on together with the app's |
 | `~/Projects/pint-web-progression` | progression | Progression, the web part (46a), stacked on new-nav. Behind `LIVE_SQL.unlocks` (browser tests only until 46a is live). **Pushed, not merged, not published** |
 | `~/Projects/pint-web-crown` | crown | The pub crown, its opt-out (Me › Settings) and guests' Popular near you (46b), stacked on progression. Behind `LIVE_SQL.crown` (browser tests only until Michael runs 46b on live). **Pushed, not merged** |
+| `~/Projects/pint-web-idbuy` | id-buy-here | "I'd buy here" on pubs not on Pint Trader (PARITY gap 4): ask to join + bids. From main. WIP, `e2e/demand.spec.ts` not run yet |
+| `~/Projects/pint-web-photos` | menu-photos | Menu and receipt photos on every pub (PARITY gap 5), the app's wording. From main. WIP, new test in `e2e/rewards2.spec.ts` not run yet |
 | `~/Projects/pint-web-nav-proto` | nav-proto | The clickable prototype, kept as a reference. **Never published, never pushed** (on purpose) |
 | `~/Projects/pint-web-queue-tidy` | queue-tidy | QUEUE.md brought up to date (19 Dec). Pushed, not merged; merge any time (text only) |
 | `~/Projects/pint-scraper-inbox` | detached at origin/main | Chat 1's own checkout for writing CHAT_INBOX.md (`git fetch`, `git checkout --detach origin/main`, edit, commit, `git push origin HEAD:main`) |
-| `~/Projects/pint-scraper-gaps` | gaps (pint-scraper) | GAPS.md, the audit of everything not yet built (20 Dec, plan only). Pushed, not merged |
 | `~/Projects/pint-scraper` | main-shared | Holds `.env` (test logins, never printed) and `.test-project.lock`. Chat 2's: don't switch its branch |
 | `~/Projects/pint-scraper-main` and other pint-scraper / PinTrader folders | | Chat 2's. Read only |
 | `~/Projects/pint-web-safety-logs` | | Every `npm run safety:live` log. Keep a failed run's log even if the rerun passes, and name the failed check |
@@ -48,6 +49,12 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
    full suite (log in `logs/`), publish, then `npm run safety:live` about 10 minutes later.
 
 - New navigation: flips on live in step 4, together with the app's.
+- GAPS.md (audit of everything not built) merged to pint-scraper main (99adf1e), 20 Dec.
+- Michael's follow-up (20 Dec): idle Simulators no longer block tests (only load > 15 does) until Chat 2 posts the
+  Mac-wide queue `~/.mac-test-queue.lock`, then use that. Crown on the map pin: web side when Chat 2 posts it. After
+  today's list, at High: AI core (Chat 2's AI_CORE_PLAN.md; parts 1–2 no longer on hold), web side as names arrive.
+  Clean-up after the merges: delete pint-web branches fully merged into main (local + GitHub); list unmerged ones and
+  ask Michael before deleting; keep nav-proto.
 - On hold (Michael): recommendations parts 1–2; photos and Pint with me? (waiting for the lawyer).
 - Nothing published since 15 Dec (main `92367fa`), apart from HANDOVER-only pushes.
 
