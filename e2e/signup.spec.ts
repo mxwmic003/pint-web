@@ -1,10 +1,12 @@
 import { test, expect, devices } from "@playwright/test";
 import { accounts, testValue } from "./helpers";
-import { ensureDeleteAccount, testKey, testUrl } from "./env";
+import { adminSignUp, ensureDeleteAccount, testKey, testUrl } from "./env";
 
 // Sign-up from start to finish (Michael's pre-show check, 20 Dec): a new person on a phone creates an account, confirms
 // it if the project asks for that, and lands on Home signed in, with their name kept. It borrows the DELETE test
 // account's address: that account is removed first with the server's own "Delete my account", and made again after.
+// The test accounts use example.com addresses, which the server's sign-up refuses (20 Dec), so the test first checks
+// the form says so clearly (real server), then makes the account the way sign-up does, without an email being sent.
 test.use({ ...devices["iPhone 15"] });
 
 const { email, password } = accounts.DELETE;
@@ -36,7 +38,22 @@ test("a new person signs up on a phone and lands on Home, signed in, with their 
     await page.getByLabel(/^Password/).fill(password);
     const create = page.getByRole("button", { name: "Create account", exact: true });
     await expect(create).toBeEnabled();
+
+    // The real server refuses an example.com address: the form says so in plain words, not "Something went wrong"
     await create.tap();
+    await expect(page.getByRole("alert")).toHaveText("That email address doesn't look right. Check it and try again.");
+    expect(users()).toBe(0);
+
+    // Now the sign-up itself: what the form sends is checked, and the account is made on the server as sign-up does
+    let sent: { email?: string; password?: string; data?: { display_name?: string } } = {};
+    await page.route(/\/auth\/v1\/signup/, async (route) => {
+      sent = route.request().postDataJSON();
+      const user = await adminSignUp(sent.email!, sent.password!, sent.data ?? {});
+      await route.fulfill({ json: user });
+    });
+    await create.tap();
+    await expect.poll(() => sent.data?.display_name).toBe("Sam Web");
+    expect(sent.email).toBe(email);
 
     // Either straight in, or "Check your email" (the project's setting); then confirm as the email link would
     const home = page.getByTestId("home-portfolio");

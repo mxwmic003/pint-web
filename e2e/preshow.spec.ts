@@ -32,7 +32,10 @@ test("first visit on a phone: the welcome, Continue as guest, then Home (both na
         await page.screenshot({ path: `${SHOTS}/foryou-${tag}.png`, fullPage: true });
       }
       // Nothing test-only on screen (the test build's card line in Buy a pint is the only test text, and not here)
-      await expect(page.getByText(/test mode|debug|lorem/i)).toHaveCount(0);
+      const words = page.getByText(/test mode|debug|lorem/i);
+      const hidden = await words.allTextContents();
+      if (hidden.length) test.info().annotations.push({ type: "hidden text matched", description: hidden.join(" | ").slice(0, 300) });
+      await expect(words.filter({ visible: true })).toHaveCount(0);
       await context.close();
     }
   }

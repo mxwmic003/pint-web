@@ -59,6 +59,19 @@ export async function ensureDeleteAccount(): Promise<void> {
     : await call("POST", "/admin/users", { email: accounts.DELETE.email, password: accounts.DELETE.password, email_confirm: true });
   if (!r.ok) throw new Error(`Couldn't make the DELETE test account (HTTP ${r.status})`);
 }
+/**
+ * Make an unconfirmed account on the test project as sign-up does, without sending an email (the test accounts use
+ * example.com addresses, which the server's sign-up refuses). Secret key from .env, only for this; never printed.
+ */
+export async function adminSignUp(email: string, password: string, data: Record<string, unknown>): Promise<unknown> {
+  const key = need("TEST_SUPABASE_SECRET_KEY");
+  const r = await fetch(`${testUrl}/auth/v1/admin/users`, {
+    method: "POST", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, email_confirm: false, user_metadata: data }),
+  });
+  if (!r.ok) throw new Error(`Couldn't make the sign-up account (HTTP ${r.status})`);
+  return r.json();
+}
 export const scraperDir = join(ENV_FILE, "..");   // where .env and the shared lock live
 /** Where the test project's scripts come from (setup.sh reset): pint-scraper's main checkout, never whatever branch the
  *  shared folder happens to be on (11 Dec: an old branch's reset.sql cleared 42a's Cape Town tester list). The scripts

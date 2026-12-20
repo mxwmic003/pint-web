@@ -57,8 +57,8 @@ export function CrownSetting() {
 
 /** Home and the For you panel, guests only: up to 3 pubs near you that the most people rated this month */
 export function PopularNearYou({ city, at }: { city: City; at: { lat: number; lng: number } | null }) {
-  const { session } = useAuth();
-  const on = LIVE_SQL.crown && !session;
+  const { session, ready } = useAuth();
+  const on = LIVE_SQL.crown && ready && !session;   // wait for sign-in to load, so a signed-in person never asks
   const rows = useQuery({ queryKey: ["popular_pubs", city.id], queryFn: () => fetchPopularPubs(city), enabled: on, staleTime: 10 * 60_000, retry: false });
   const ids = (rows.data ?? []).map((r) => r.pub_id);
   const pubs = useQuery({ queryKey: ["pubs-by-id", ids], queryFn: () => fetchPubsById(ids), enabled: on && ids.length > 0, staleTime: 60_000 });
