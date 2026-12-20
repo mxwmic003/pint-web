@@ -70,9 +70,9 @@ export const LIVE_SQL = {
   scoutWeek: true, // 44e-price-scout-week.sql, live 14 Dec (checked read-only): Price Scout week, badges on Me, the Home card outside London
   cityWeather: true, // live 13 Dec (checked read-only): 43a + weather-now with a city ("Sun's out" from each city's own Met Office reading; my_month p_city)
   freshness: true, // 45a (live 17 Dec, pint-scraper 82f517e): freshness 0 flat / 1 OK / 2 fresh on rate_pint; the pour's head, new navigation only
-  // 46a-unlocks.sql (progression, Michael 19 Dec): on the TEST project, not yet live. On in the browser tests only;
-  // set to true once Michael has run 46a on live. Off = everything shows as before, nothing new appears.
-  unlocks: IS_TEST_PROJECT,
+  // 46a-unlocks.sql (progression, Michael 19 Dec): live since 20 Dec (checked read-only: unlock_rules matches TEST,
+  // my_unlocks and my_taste refuse guests).
+  unlocks: true,
 };
 
 // Where people write to for help (shown on Delete my account)
