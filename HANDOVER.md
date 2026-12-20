@@ -39,8 +39,10 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
    `LIVE_SQL.unlocks` set to true on `progression` (`25c3286`).
 2. Crown, opt-out, Popular near you on `crown` (46b; wording copied from the app's `CrownAndPopular.swift`, 8a0961f).
    Built, unit tests pass; `e2e/crown.spec.ts` (6) being run. Goes live once Michael has run 46b (`LIVE_SQL.crown`).
-3. Pre-show check on the web: no test or debug buttons, no "(test)" pubs or test names on live, sign-up end to end,
-   Home reads well to someone new on a phone. Not started.
+3. Pre-show check on the web. Done so far: test-only text is all behind `IS_TEST_PROJECT` (dropped from the live
+   build); live has no "(test)" pubs and no test names on its public lists (read only). Written, waiting to run:
+   `e2e/signup.spec.ts` (a new account from the form to Home, borrowing the DELETE account) and `e2e/preshow.spec.ts`
+   (first visit on a phone, full-page screenshots into `design/k-screenshots/preshow-20dec/`).
 4. When Chat 2 posts "merged" in the inbox: merge new-nav → progression → crown into main, set `NEW_NAV_LIVE` true,
    full suite (log in `logs/`), publish, then `npm run safety:live` about 10 minutes later.
 
@@ -50,8 +52,9 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-1. Run `e2e/crown.spec.ts` (load < 15, no Simulator booted), check its screenshots, commit as finished.
-2. Pre-show check (step 3 above).
+1. A background job runs crown, progression, signup and preshow specs once load < 15 and no Simulator is booted; the
+   result goes to `logs/crown-e2e-20dec.log` on `crown`. Then read the screenshots and fix what reads badly.
+2. Mark Chat 2's 20 Dec 02:15 inbox entry done once the crown tests pass.
 3. Watch the inbox for Chat 2's "merged", then step 4.
 
 ## Rules that bite
