@@ -40,7 +40,11 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 1. ✓ 46a checked on live (read only: `unlock_rules` identical to TEST; `my_unlocks`/`my_taste` refuse guests) and
    `LIVE_SQL.unlocks` set to true on `progression` (`25c3286`).
 2. Crown, opt-out, Popular near you on `crown` (46b; wording copied from the app's `CrownAndPopular.swift`, 8a0961f).
-   Built, unit tests pass; `e2e/crown.spec.ts` (6) being run. Goes live once Michael has run 46b (`LIVE_SQL.crown`).
+   Built, 353 unit tests pass. First run (logs/crown-e2e-20dec.log): 17 passed, 3 failed, all fixed in `34093fa`:
+   Popular near you now waits for sign-in to load; sign-up test (TEST refuses example.com addresses at sign-up, so the
+   test checks the form's new "That email address doesn't look right" message, then makes the account by the admin
+   route, no email sent); pre-show counts visible text only. Crowns on map pins (`pub_crowns`, Chat 2 11:40) built in
+   `798e06f`. Rerun queued: logs/crown-e2e-20dec-rerun.log. Goes live once Michael has run 46b (`LIVE_SQL.crown`).
 3. Pre-show check on the web. Done so far: test-only text is all behind `IS_TEST_PROJECT` (dropped from the live
    build); live has no "(test)" pubs and no test names on its public lists (read only). Written, waiting to run:
    `e2e/signup.spec.ts` (a new account from the form to Home, borrowing the DELETE account) and `e2e/preshow.spec.ts`
@@ -50,8 +54,9 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 - New navigation: flips on live in step 4, together with the app's.
 - GAPS.md (audit of everything not built) merged to pint-scraper main (99adf1e), 20 Dec.
-- Michael's follow-up (20 Dec): idle Simulators no longer block tests (only load > 15 does) until Chat 2 posts the
-  Mac-wide queue `~/.mac-test-queue.lock`, then use that. Crown on the map pin: web side when Chat 2 posts it. After
+- Every browser test run goes through `~/bin/mac-test-queue run "Pint Trader web" -- …` (Mac queue first, then the TEST
+  lock). Queued now: crown rerun, then `id-buy-here` (logs/demand-e2e-20dec.log), then `menu-photos`
+  (logs/photos-e2e-20dec.log). Crown on the map pin: built (above). After
   today's list, at High: AI core (Chat 2's AI_CORE_PLAN.md; parts 1–2 no longer on hold), web side as names arrive.
   Clean-up after the merges: delete pint-web branches fully merged into main (local + GitHub); list unmerged ones and
   ask Michael before deleting; keep nav-proto.
@@ -60,9 +65,9 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-1. A background job runs crown, progression, signup and preshow specs once load < 15 and no Simulator is booted; the
-   result goes to `logs/crown-e2e-20dec.log` on `crown`. Then read the screenshots and fix what reads badly.
-2. Mark Chat 2's 20 Dec 02:15 inbox entry done once the crown tests pass.
+1. Read the three queued logs (crown rerun, demand, photos); fix failures; commit each branch as finished (not WIP).
+2. Mark Chat 2's 20 Dec 02:15, 11:10 and 11:40 inbox entries done once the crown tests pass; tell Chat 2 parity gaps 4
+   and 5 are built (one wording change: "on Pint Trader" for "in the app").
 3. Watch the inbox for Chat 2's "merged", then step 4.
 
 ## Rules that bite
