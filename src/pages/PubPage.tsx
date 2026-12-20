@@ -118,7 +118,7 @@ export function PubPage() {
       {session ? (
         <section className="card k-seen" aria-label="Seen a price here?">
           <div className="row-between"><h2>Seen a price here?</h2>{bounty && <span className="k-bounty-badge">BOUNTY ×2</span>}</div>
-          {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
+          {LIVE_SQL.rewardsPhotos && <MenuPhoto pubId={p.id} />}
           {reporting == null && pint && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
         </section>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
@@ -448,6 +448,10 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         <button type="button" className={kind === "menu" ? "on" : ""} aria-pressed={kind === "menu"} onClick={() => setKind("menu")}>Menu</button>
         <button type="button" className={kind === "receipt" ? "on" : ""} aria-pressed={kind === "receipt"} onClick={() => setKind("receipt")}>Receipt</button>
       </div>
+      {/* The app's MenuPhotoView footers, word for word */}
+      <p className="muted small" data-testid="photo-kind-note">{kind === "receipt"
+        ? "Only if you have one: a receipt from the last 14 days, with the date. It earns the same as a menu photo."
+        : "Photograph the pub's own drinks menu or board, not a screen. One photo can price the whole pub."}</p>
       {busy ? <p className="muted">Reading the photo…</p> : (
         <div className="button-row start">
           <label className="button secondary-button">
@@ -463,9 +467,10 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         </div>
       )}
       {message && <p className="small strong" role="status" data-testid="photo-result">{message}</p>}
-      {drinks.length > 0 && (
+      {drinks.length > 0 && <>
         <ul className="rows">{drinks.map((d) => <li key={d.name} className="row-between small"><span>{d.name}</span><span className="mono">{money(d.price, city)}</span></li>)}</ul>
-      )}
+        <p className="muted small">Prices from photos are checked against what other visitors see. A wrong one is corrected by the next report.</p>
+      </>}
       <p className="muted tiny">A real menu or receipt at this pub (receipts from the last 14 days, with the date showing), not a screen. Only the prices are kept, never the photo.</p>
     </div>
   );

@@ -112,7 +112,7 @@ export function PubRatings({ pub, openRating = false, hereSignal = 0 }: { pub: P
             </>
           ) : (
             <>
-              <p className="muted small">You can rate after you've been here: redeem a pint, scan the menu or a receipt in the iPhone app, check in, or tap "I'm here" while you're at the pub.</p>
+              <p className="muted small">You can rate after you've been here: redeem a pint, scan the menu or a receipt, or tap "I'm here" while you're at the pub.</p>
               {hereButton}
             </>
           )}
