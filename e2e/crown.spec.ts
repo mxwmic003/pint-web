@@ -125,7 +125,8 @@ test("the map: a crowned pub's pin has a small crown, filled when it's yours, an
     await expect(pin.locator(".map-crown.mine")).toHaveCount(mine ? 1 : 0);
     await mapIdle(s.page);
     mkdirSync(SHOTS, { recursive: true });
-    await pin.screenshot({ path: `${SHOTS}/map-pin-${mine ? "yours" : "someone-else"}.png` });
+    const box = (await pin.boundingBox())!;
+    await s.page.screenshot({ path: `${SHOTS}/map-pin-${mine ? "yours" : "someone-else"}.png`, clip: { x: box.x - 24, y: box.y - 24, width: box.width + 48, height: box.height + 48 } });
     await s.context.close();
   }
 });

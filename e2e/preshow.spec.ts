@@ -20,6 +20,7 @@ test("first visit on a phone: the welcome, Continue as guest, then Home (both na
       const { context, page } = await newcomer(browser, scheme, newNav);
       await page.goto("./");
       await expect(page).toHaveURL(/#\/welcome$/);
+      await page.waitForTimeout(2500);   // let the name finish its flip-in before the picture
       await page.screenshot({ path: `${SHOTS}/welcome-${tag}.png`, fullPage: true });
       await page.getByRole("button", { name: /Continue as guest/ }).click();
       await expect(page).toHaveURL(/#\/(home|start)/);
@@ -32,7 +33,7 @@ test("first visit on a phone: the welcome, Continue as guest, then Home (both na
         await page.screenshot({ path: `${SHOTS}/foryou-${tag}.png`, fullPage: true });
       }
       // Nothing test-only on screen (the test build's card line in Buy a pint is the only test text, and not here)
-      const words = page.getByText(/test mode|debug|lorem/i);
+      const words = page.getByText(/\b(test mode|debug|lorem ipsum)\b/i);   // whole words: "Explore"+"Market" holds "lorem" (20 Dec)
       const hidden = await words.allTextContents();
       if (hidden.length) test.info().annotations.push({ type: "hidden text matched", description: hidden.join(" | ").slice(0, 300) });
       await expect(words.filter({ visible: true })).toHaveCount(0);
