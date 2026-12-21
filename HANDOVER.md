@@ -39,20 +39,20 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 **Goal (Michael, 20 Dec): a finished website to show people this afternoon.** His list:
 1. ✓ 46a checked on live (read only: `unlock_rules` identical to TEST; `my_unlocks`/`my_taste` refuse guests) and
    `LIVE_SQL.unlocks` set to true on `progression` (`25c3286`).
-2. Crown, opt-out, Popular near you on `crown` (46b; wording copied from the app's `CrownAndPopular.swift`, 8a0961f).
-   Built, 353 unit tests pass. First run (logs/crown-e2e-20dec.log): 17 passed, 3 failed, all fixed in `34093fa`:
-   Popular near you now waits for sign-in to load; sign-up test (TEST refuses example.com addresses at sign-up, so the
-   test checks the form's new "That email address doesn't look right" message, then makes the account by the admin
-   route, no email sent); pre-show counts visible text only. Crowns on map pins (`pub_crowns`, Chat 2 11:40) built in
-   `798e06f`. Rerun queued: logs/crown-e2e-20dec-rerun.log. Goes live once Michael has run 46b (`LIVE_SQL.crown`).
-3. Pre-show check on the web. Done so far: test-only text is all behind `IS_TEST_PROJECT` (dropped from the live
-   build); live has no "(test)" pubs and no test names on its public lists (read only). Written, waiting to run:
-   `e2e/signup.spec.ts` (a new account from the form to Home, borrowing the DELETE account) and `e2e/preshow.spec.ts`
-   (first visit on a phone, full-page screenshots into `design/k-screenshots/preshow-20dec/`).
+2. ✓ Crown, opt-out, Popular near you and crowns on map pins on `crown` (`a2348f6`), all browser tests pass (logs/
+   crown-preshow-e2e-21dec.log; logs are git-ignored, they stay in the folder). Goes live once Michael has run 46b
+   on live (then set `LIVE_SQL.crown` true after a read-only check, as with 46a).
+3. ✓ Pre-show: sign-up end to end passes (TEST refuses example.com at sign-up, so the test makes the account by the
+   admin route; the form now says "That email address doesn't look right"), first visit on a phone passes, nothing
+   test-only on screen; screenshots in `design/k-screenshots/preshow-20dec/` on `crown`.
 4. When Chat 2 posts "merged" in the inbox: merge new-nav → progression → crown into main, set `NEW_NAV_LIVE` true,
    full suite (log in `logs/`), publish, then `npm run safety:live` about 10 minutes later.
 
 - New navigation: flips on live in step 4, together with the app's.
+- GAPS.md (audit of everything not built) merged to pint-scraper main (99adf1e), 20 Dec.
+- Every browser test run goes through `~/bin/mac-test-queue run "Pint Trader web" -- …` (Mac queue first, then the TEST
+  lock). Also finished, tests pass, not merged: `id-buy-here` (PARITY gap 4, `714facf`) and `menu-photos` (gap 5,
+  `797c312`), both from main. Chat 2 told (inbox 21 Dec 00:30).
 - GAPS.md (audit of everything not built) merged to pint-scraper main (99adf1e), 20 Dec.
 - Every browser test run goes through `~/bin/mac-test-queue run "Pint Trader web" -- …` (Mac queue first, then the TEST
   lock). Queued now: crown rerun, then `id-buy-here` (logs/demand-e2e-20dec.log), then `menu-photos`
@@ -65,10 +65,10 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-1. Read the three queued logs (crown rerun, demand, photos); fix failures; commit each branch as finished (not WIP).
-2. Mark Chat 2's 20 Dec 02:15, 11:10 and 11:40 inbox entries done once the crown tests pass; tell Chat 2 parity gaps 4
-   and 5 are built (one wording change: "on Pint Trader" for "in the app").
-3. Watch the inbox for Chat 2's "merged", then step 4.
+1. Watch the inbox for Chat 2's "merged", then step 4 (merge new-nav → progression → crown, plus id-buy-here and
+   menu-photos, into main; `NEW_NAV_LIVE` true; full suite logged; publish; safety:live ~10 min later).
+2. After the merges: delete merged pint-web branches (local + GitHub), list unmerged ones for Michael, keep nav-proto.
+3. At High (Michael switches): the AI core's web side as Chat 2 posts AI_CORE_PLAN names.
 
 ## Rules that bite
 
