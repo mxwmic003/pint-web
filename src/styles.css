@@ -370,6 +370,11 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 /* Match on now (30a): a small ball on the pub's map pin */
 .map-pin.match-on, .map-dot.match-on { position: relative; }
 .map-pin.match-on::after, .map-dot.match-on::after { content: "⚽"; position: absolute; top: -10px; right: -10px; font-size: 13px; line-height: 1; }
+/* Price Scout crown on the pin (46b): amber, filled when it's yours, outlined otherwise */
+.crowned { position: relative; }
+.map-crown { position: absolute; top: 0; left: 0; line-height: 0; pointer-events: none; }
+.map-crown path { fill: var(--card); stroke: #e0a020; stroke-width: 1.4; stroke-linejoin: round; }
+.map-crown.mine path { fill: #f2b32a; stroke: #b9790c; }
 
 /* Pub crawls (31a) */
 .crawl-map { height: 220px; border-radius: 16px; overflow: hidden; }
@@ -433,3 +438,8 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
   content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; pointer-events: none;
   border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg);
 }
+
+/* Progression (46a): the Coming next card's Why? sits under its line, on the left; each Features row is its own block */
+.coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
+.feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
+.feature-row > p { margin: 0; }

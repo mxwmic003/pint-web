@@ -47,6 +47,7 @@ export function friendlyAuthError(message: string): string {
   if (m.includes("already registered")) return "There's already an account with that email. Sign in instead.";
   if (m.includes("captcha")) return "The \"are you human?\" check didn't go through. Please try again.";
   if (m.includes("rate limit") || m.includes("too many")) return "Too many tries just now. Please wait a few minutes and try again.";
+  if (m.includes("email address") && m.includes("invalid")) return "That email address doesn't look right. Check it and try again.";
   if (m.includes("password")) return message;
   return "Something went wrong. Please try again.";
 }

@@ -22,10 +22,24 @@ import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { IndexCard } from "./PricesPage";
 import { useFriendsMe } from "./FriendsPage";
+import { ComingNextCard, YourLocals } from "../components/Unlocks";
+import { useUnlocks } from "../lib/unlocks";
+import { PopularNearYou } from "../components/Crown";
 
 // Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
 // "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
 export function HomePage() {
+  return (
+    <div className="stack">
+      <PageHeader title="Pint Trader" action={<CityChip />}
+        display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
+      <ForYouCards />
+    </div>
+  );
+}
+
+/** Home's cards ("For you" and around it). The new navigation (NAV_PROTO.md) shows them in a sheet over the map */
+export function ForYouCards() {
   const { city } = useCity();
   const me = useMyLocation();
   const centre = me.at ?? { lat: city.centre_lat, lng: city.centre_lng };
@@ -49,11 +63,10 @@ export function HomePage() {
     return best;
   }, [loaded.data, me.at]);
   const r = radius.data ?? HERE_METRES;
+  const unlocks = useUnlocks();   // progression (46a): which parts are ready
 
   return (
-    <div className="stack">
-      <PageHeader title="Pint Trader" action={<CityChip />}
-        display={<span className="k-brand"><Pint size={26} once outline="#fff" repeatMs={REPLAY_MS} /><FlapText text="Pint Trader" size="sm" repeatMs={REPLAY_MS} /></span>} />
+    <>
       <CityHereCard at={me.at} />
       <NewCityBanner />
       {LIVE_SQL.scoutWeek && <ScoutWeekHomeCard />}
@@ -76,7 +89,10 @@ export function HomePage() {
       <CheapestNearCard pubs={nearby} at={me.at} city={city} />
       <HomeTiles pubs={nearby} at={me.at} city={city} />
       <HomePortfolioCard />
-      <ForYou pubs={nearby} at={me.at} city={city} />
+      <ComingNextCard />
+      {unlocks.isOn("pints_you_like") && <ForYou pubs={nearby} at={me.at} city={city} />}
+      <PopularNearYou city={city} at={me.at} />   {/* guests: the most-rated pubs near you (46b) */}
+      <YourLocals />
       <RateWhereYouveBeen />
 
       <Card>
@@ -88,7 +104,7 @@ export function HomePage() {
         <span className="muted" aria-hidden="true">›</span>
       </Link>
       <IndexCard pubs={nearby} nearMe={!!me.at} />
-    </div>
+    </>
   );
 }
 

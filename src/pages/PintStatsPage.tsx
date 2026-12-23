@@ -311,7 +311,7 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
         share={wanted[0] ? { kicker: `${city.name.toUpperCase()}'S MOST-WANTED PUB`, headline: wanted[0].pub,
           caption: `${wanted[0].people} ${wanted[0].people === 1 ? "person wants" : "people want"} it on Pint Trader`,
           rows: wanted.slice(1, 6).map((w) => [w.pub, `${w.people} people`]), basedOn: '"I\'d buy here" taps and bids' } : null}>
-        {wanted.length === 0 ? <p className="muted small">No bids yet. Tap "I'd buy here" on a pub not on Pint Trader in the iPhone app.</p> : (
+        {wanted.length === 0 ? <p className="muted small">No bids yet. Tap "I'd buy here" on a pub not on Pint Trader.</p> : (
           <ul className="rows">{wanted.map((w) => (
             <li key={w.pub_id}><Link className="link-row row compact" to={`/prices/pub/${w.pub_id}`}>
               <span className="grow"><span className="strong block">{w.pub}</span><span className="muted small">{w.area ?? ""}{w.top_drink ? ` · mostly ${w.top_drink}` : ""}</span></span>

@@ -2,6 +2,7 @@ import { useMyPubRoles } from "./OwnerPage";
 import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useState } from "react";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
+import { pubOpened } from "../lib/unlocks";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
@@ -26,6 +27,8 @@ import { buyingOpen, fetchOffers, offerEnded, offerLive, offerStatus, type Offer
 import { isOn, sportIcon, when } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
+import { PubCrown } from "../components/Crown";
+import { NotOnPintTrader } from "../components/NotOnPintTrader";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -35,6 +38,7 @@ const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_to
 // Laid out as KPub (design/k-reference-2, 9 Dec): header with I'm here, chips, Wallet card, Prices at the bar, Seen a price here?
 export function PubPage() {
   const id = Number(useParams().id);
+  useEffect(() => { pubOpened(id); }, [id]);   // Your locals (46a): counted in this browser only, never sent
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
@@ -83,11 +87,7 @@ export function PubPage() {
       {isClosedTonight(p) && <p className="notice strong">🌙 {canBuyHere ? "Closed tonight. You can still buy pints here for another night." : "Closed tonight."}</p>}
       {p.on_pint_trader
         ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> {buyingOpen(pcLive) && !city.buying_enabled ? `Buying isn't open in ${city.name} yet` : "Buying pints here opens at launch."}</p>
-        : <div className="notice small">
-            <p>Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>
-            {/* Claim your bar (44c, PARITY gap 14) */}
-            {LIVE_SQL.claims && <p><Link className="strong" to={`/prices/pub/${p.id}/claim`} data-testid="claim-bar-link">Run this bar? Claim it</Link></p>}
-          </div>}
+        : <NotOnPintTrader pub={p} city={city} />}
 
       {activeDeals.length > 0 && (
         <Card title="Deals at this pub">
@@ -118,7 +118,7 @@ export function PubPage() {
       {session ? (
         <section className="card k-seen" aria-label="Seen a price here?">
           <div className="row-between"><h2>Seen a price here?</h2>{bounty && <span className="k-bounty-badge">BOUNTY ×2</span>}</div>
-          {LIVE_SQL.rewardsPhotos && !p.on_pint_trader && <MenuPhoto pubId={p.id} />}
+          {LIVE_SQL.rewardsPhotos && <MenuPhoto pubId={p.id} />}
           {reporting == null && pint && <button className="secondary" onClick={() => setReporting("")}>＋ Report a price</button>}
         </section>
       ) : <p className="small muted"><Link to="/account">Sign in</Link> to report a price or answer quick questions about this pub.</p>}
@@ -130,6 +130,7 @@ export function PubPage() {
 
       {LIVE_SQL.matchDay && <Showing pubId={p.id} city={city} />}
       <WhatsHere pub={p} />
+      <PubCrown pubId={p.id} />
       {session && <ReportPubProblem pubId={p.id} />}
     </div>
   );
@@ -448,6 +449,10 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         <button type="button" className={kind === "menu" ? "on" : ""} aria-pressed={kind === "menu"} onClick={() => setKind("menu")}>Menu</button>
         <button type="button" className={kind === "receipt" ? "on" : ""} aria-pressed={kind === "receipt"} onClick={() => setKind("receipt")}>Receipt</button>
       </div>
+      {/* The app's MenuPhotoView footers, word for word */}
+      <p className="muted small" data-testid="photo-kind-note">{kind === "receipt"
+        ? "Only if you have one: a receipt from the last 14 days, with the date. It earns the same as a menu photo."
+        : "Photograph the pub's own drinks menu or board, not a screen. One photo can price the whole pub."}</p>
       {busy ? <p className="muted">Reading the photo…</p> : (
         <div className="button-row start">
           <label className="button secondary-button">
@@ -463,9 +468,10 @@ function MenuPhoto({ pubId }: { pubId: number }) {
         </div>
       )}
       {message && <p className="small strong" role="status" data-testid="photo-result">{message}</p>}
-      {drinks.length > 0 && (
+      {drinks.length > 0 && <>
         <ul className="rows">{drinks.map((d) => <li key={d.name} className="row-between small"><span>{d.name}</span><span className="mono">{money(d.price, city)}</span></li>)}</ul>
-      )}
+        <p className="muted small">Prices from photos are checked against what other visitors see. A wrong one is corrected by the next report.</p>
+      </>}
       <p className="muted tiny">A real menu or receipt at this pub (receipts from the last 14 days, with the date showing), not a screen. Only the prices are kept, never the photo.</p>
     </div>
   );

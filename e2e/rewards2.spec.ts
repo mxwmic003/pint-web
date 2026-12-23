@@ -41,6 +41,22 @@ test("a menu photo: shrunk to a JPEG, sent to read-menu with the pub, and the po
   await context.close();
 });
 
+test("photos on a pub that IS on Pint Trader too (as the app's Scan a menu), with the app's words for each kind", async ({ browser }) => {
+  const { context, page } = await personOnIPhone(browser, "A");
+  await page.route("**/functions/v1/read-menu", (route) => route.fulfill({ json: { drinks: [{ name: "Guinness", price: 6.2 }], saved: { saved: 1, points: 15, status: "pending", reason: null } } }));
+  await openPub(page, "Lamplighter", "The Lamplighter (test)");
+  const card = page.getByRole("region", { name: "Seen a price here?" });
+  await expect(card.getByTestId("photo-kind-note")).toHaveText("Photograph the pub's own drinks menu or board, not a screen. One photo can price the whole pub.");
+  await card.getByRole("button", { name: "Receipt" }).click();
+  await expect(card.getByTestId("photo-kind-note")).toHaveText("Only if you have one: a receipt from the last 14 days, with the date. It earns the same as a menu photo.");
+  await card.getByLabel("Choose a photo of the receipt").setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PHOTO });
+  await expect(card.getByTestId("photo-result")).toHaveText("1 price saved. +15 points, pending until one of them is confirmed.");
+  await expect(card).toContainText("Prices from photos are checked against what other visitors see. A wrong one is corrected by the next report.");
+  // The ratings card no longer sends anyone to the iPhone app for this
+  await expect(page.getByText(/in the iPhone app/)).toHaveCount(0);
+  await context.close();
+});
+
 test("read-menu answers pint-web's pages (CORS), and refuses a bad request before any AI", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A");
   await page.goto("#/home");

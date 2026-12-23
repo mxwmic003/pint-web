@@ -1,5 +1,6 @@
 import { buyingOpen } from "../lib/payments";
 import { useCity } from "../lib/city";
+import { NEW_NAV } from "../nav/flag";
 import { LIVE_SQL } from "../config";
 import { useMemo, useState } from "react";
 import { PracticeTag } from "../components/PracticeTag";
@@ -74,6 +75,12 @@ export function MarketPage() {
   return (
     <div className="stack">
       <PageHeader title="Market" action={<CityChip />} display={<FlapText text="Market" size="sm" />} />
+      {NEW_NAV && (
+        <Link to="/wallet" className="banner" data-testid="nav-your-pints">
+          <span className="grow"><strong>🍺 Your pints</strong><span className="muted small block">Pints you've bought, ready to show at the bar</span></span>
+          <span className="muted" aria-hidden="true">›</span>
+        </Link>
+      )}
       <PracticeTag />
       <Ticker items={moves} />
       {session && account.data ? (

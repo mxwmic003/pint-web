@@ -69,6 +69,14 @@ export const LIVE_SQL = {
   claims: true, // 44c-not-a-bar-and-claims.sql, live 14 Dec (checked read-only): Claim your bar; the QC hub's Bar claims and Not a bar
   scoutWeek: true, // 44e-price-scout-week.sql, live 14 Dec (checked read-only): Price Scout week, badges on Me, the Home card outside London
   cityWeather: true, // live 13 Dec (checked read-only): 43a + weather-now with a city ("Sun's out" from each city's own Met Office reading; my_month p_city)
+  freshness: true, // 45a (live 17 Dec, pint-scraper 82f517e): freshness 0 flat / 1 OK / 2 fresh on rate_pint; the pour's head, new navigation only
+  // 46a-unlocks.sql (progression, Michael 19 Dec): live since 20 Dec (checked read-only: unlock_rules matches TEST,
+  // my_unlocks and my_taste refuse guests).
+  unlocks: true,
+  // 46b-crown-and-popular.sql (Michael, 20 Dec): the pub crown, its opt-out in Settings, guests' Popular near you and
+  // crowns on map pins. Live since 23 Dec (checked read-only: pub_crowns, popular_pubs, pub_crown answer guests as on
+  // TEST; my_crown_shown, crown_holders and crown_opt_outs refuse them).
+  crown: true,
 };
 
 // Where people write to for help (shown on Delete my account)

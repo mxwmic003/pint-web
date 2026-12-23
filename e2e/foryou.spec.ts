@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { personOnIPhone } from "./helpers";
 
+// Progression (46a): the picks appear once the app knows your taste a little; these tests switch them on early in
+// Settings › Features (kept in the browser), as the app's UI tests do
+const PICKS_ON = () => localStorage.setItem("feature.pints_you_like", "on");
+
 // For you and Ask (the app's item 11): picks worked out in the browser from preferences kept there; asking sends only
 // the words typed (signed in), never the location or the taste. parse-search is answered here (no AI cost).
 const AT_SCOUTS_REST = { latitude: 51.50735, longitude: -0.1279 };
@@ -8,6 +12,7 @@ const LIKES_ALE = () => localStorage.setItem("preferences", JSON.stringify({ use
 
 test("For you: a pick with Why this?, and Not for me hides it", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "B", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  await context.addInitScript(PICKS_ON);
   await context.addInitScript(LIKES_ALE);
   await page.goto("#/home");
   await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
@@ -25,6 +30,7 @@ test("For you: a pick with Why this?, and Not for me hides it", async ({ browser
 
 test("Ask, signed in: only the words go to parse-search, and the results say who understood them", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  await context.addInitScript(PICKS_ON);
   let body: unknown = null;
   await page.route("**/functions/v1/parse-search", async (route) => {
     body = route.request().postDataJSON();
@@ -90,6 +96,7 @@ test("the Ask bubble: bottom right on Home, opens Ask in a sheet, never covers t
 
 test("Ask: nothing matches everything, so it leaves one filter out and says which; the city goes with the words", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
+  await context.addInitScript(PICKS_ON);
   let body: Record<string, unknown> = {};
   await page.route("**/functions/v1/parse-search", async (route) => {
     body = route.request().postDataJSON();

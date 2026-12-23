@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useEffect, useLayoutEffect } from "react";
+import { MeAvatar, NavTabBar } from "../nav/NavBar";
+import { NEW_NAV } from "../nav/flag";
 import { useAuth } from "../lib/auth";
 import { InstallHint } from "./InstallHint";
 import { AskBubble } from "./AskBubble";
@@ -60,14 +62,14 @@ export function Layout() {
         <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors. <Link to="/account/about">About and data sources</Link></p>
       </footer>
       {bubble && <AskBubble />}
-      <nav className="tabbar" aria-label="Main">
+      {NEW_NAV ? <><MeAvatar /><NavTabBar /></> : <nav className="tabbar" aria-label="Main">
         {TABS.map(({ to, label, Icon, also }) => (
           <NavLink key={to} to={to} {...lightsDim(pathname, to)} className={({ isActive }) => (isActive || also.some((a) => pathname.startsWith(a)) ? "tab on" : "tab")}>
             <Icon />
             <span>{label}</span>
           </NavLink>
         ))}
-      </nav>
+      </nav>}
     </div>
   );
 }

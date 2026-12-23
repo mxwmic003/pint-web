@@ -1,5 +1,7 @@
 import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { isBounty } from "../lib/pubs";
+import { ForYouPanel } from "../nav/NavBar";
+import { NEW_NAV } from "../nav/flag";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -18,6 +20,7 @@ import { FilterButton, FilterSheet } from "../components/FilterSheet";
 import { useAuth } from "../lib/auth";
 import { useStored } from "../lib/stored";
 import { fetchFriendsHereMap } from "../lib/friends";
+import { crownPin, fetchPubCrowns } from "../lib/crown";
 import { BAND_WORDS, clusterHeight, fetchBusyLevels, keyWords, mugSvg, PIN_FILL_KEY, priceFill, ratingFill, type PinFill } from "../lib/pinFill";
 
 // The Map tab (the app's PubMapView and MapClusters): OpenFreeMap tiles (OpenStreetMap data) with MapLibre.
@@ -60,6 +63,8 @@ export function MapPage() {
   const [view, setView] = useState<View | null>(null);
   const [selected, setSelected] = useState<Pub | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [forYou, setForYou] = useState(false);   // the new navigation's For you panel
+  const closeForYou = useMemo(() => () => setForYou(false), []);
   const [failed, setFailed] = useState(false);
   const filters = useFilters();
   const me = useMyLocation();
@@ -77,6 +82,8 @@ export function MapPage() {
   const [fillChoice] = useStored(PIN_FILL_KEY, "price") as [PinFill, (v: PinFill) => void];
   const busy = useQuery({ queryKey: ["busy_levels"], queryFn: fetchBusyLevels, enabled: LIVE_SQL.busyPins, staleTime: 0, refetchInterval: 5 * 60_000 });
   const busyEnough = !!busy.data?.enough;
+  // Crowned pubs (46b): a small crown on the pin, reloaded every 5 minutes and on sign-in (the key has the account)
+  const crowns = useQuery({ queryKey: ["pub_crowns", city.id, session?.user.id ?? null], queryFn: () => fetchPubCrowns(city), enabled: LIVE_SQL.crown, staleTime: 5 * 60_000, refetchInterval: 5 * 60_000, retry: false });
   useEffect(() => { if (fillChoice === "busy" && LIVE_SQL.busyPins) busy.refetch(); }, [fillChoice]);   // eslint-disable-line react-hooks/exhaustive-deps
   const fill: PinFill = fillChoice === "busy" && !busyEnough ? "price" : fillChoice === "rating" || fillChoice === "busy" ? fillChoice : "price";
 
@@ -163,8 +170,8 @@ export function MapPage() {
         const pub = c.ids.length === 1 ? byId.get(c.ids[0]) : undefined;
         const glass = pub && levelOf(pub);
         if (pub && glass) out.push({
-          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}`, lat: pub.latitude, lng: pub.longitude,
-          el: () => pint(glass.level, null, pinLabel(pub, city, glass.words), selected?.id === pub.id, showsBounty(pub)), onClick: () => setSelected(pub),
+          key: `d:${pub.id}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}:${crowns.data?.get(pub.id)}`, lat: pub.latitude, lng: pub.longitude,
+          el: () => crownPin(pint(glass.level, null, pinLabel(pub, city, glass.words), selected?.id === pub.id, showsBounty(pub)), crowns.data?.get(pub.id)), onClick: () => setSelected(pub),
         });
         else bubble(c);
       }
@@ -176,12 +183,12 @@ export function MapPage() {
         const faded = filters.selected.length > 0 && matchPub(pub, filters, inputs) === "unconfirmed";
         const glass = levelOf(pub);
         out.push({
-          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}`, lat: pub.latitude, lng: pub.longitude,
+          key: `p:${pub.id}:${labelled.has(pub.id)}:${faded}:${drink ? livePrice(drink) : ""}:${inputs.matchOn?.has(pub.id) ?? false}:${fill}:${glass.level?.toFixed(2)}:${selected?.id === pub.id}:${showsBounty(pub)}:${crowns.data?.get(pub.id)}`, lat: pub.latitude, lng: pub.longitude,
           el: () => {
             const e = pint(glass.level, labelled.has(pub.id) && drink ? money(livePrice(drink), city) : null, pinLabel(pub, city, glass.words), selected?.id === pub.id, showsBounty(pub));
             if (faded) e.classList.add("faded");
             if (inputs.matchOn?.has(pub.id)) { e.classList.add("match-on"); e.setAttribute("aria-label", `${e.getAttribute("aria-label") ?? pub.name}, match on now`); }
-            return e;
+            return crownPin(e, crowns.data?.get(pub.id));
           },
           onClick: () => setSelected(pub),
         });
@@ -197,7 +204,7 @@ export function MapPage() {
     }
     if (meHere) out.push({ key: "me", lat: meHere.lat, lng: meHere.lng, el: () => { const d = document.createElement("div"); d.className = "map-me"; d.setAttribute("aria-label", "You are here"); return d; }, onClick: () => {} });
     return out;
-  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill, selected, meHere]);
+  }, [view, zoom, points.data, pubs.data, matching, filters, inputs, latDelta, city, me.at, friendsHere.data, levelOf, fill, selected, meHere, crowns.data]);
 
   // Keep the markers in step with the shapes (add new ones, remove old ones)
   useEffect(() => {
@@ -231,7 +238,7 @@ export function MapPage() {
     <div className="map-page">
       <h1 className="visually-hidden">Explore: map</h1>
       <ExploreBar />
-      <ExploreSwitch showing="map" />
+      <ExploreSwitch showing="map" forYou={NEW_NAV ? { open: forYou, setOpen: setForYou } : undefined} />
       <div ref={box} className="map" role="region" aria-label={`Map of ${city.name} pubs`} />
       {failed && <p className="notice map-note">This browser can't draw the map (WebGL is off). The Prices tab has every pub.</p>}
       <div className="map-controls">
@@ -263,6 +270,7 @@ export function MapPage() {
         </div>
       )}
 
+      {NEW_NAV && forYou && <ForYouPanel onClose={closeForYou} />}
       <FilterSheet open={sheet} onClose={() => setSheet(false)} count={matching.length} features={featureList} pins={inputs.pins}
         sunReason={inputs.sunReason} city={city} onMap busyEnough={LIVE_SQL.busyPins && busyEnough} />
     </div>
