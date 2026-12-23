@@ -28,6 +28,7 @@ import { isOn, sportIcon, when } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 import { PubCrown } from "../components/Crown";
+import { NotOnPintTrader } from "../components/NotOnPintTrader";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -86,11 +87,7 @@ export function PubPage() {
       {isClosedTonight(p) && <p className="notice strong">🌙 {canBuyHere ? "Closed tonight. You can still buy pints here for another night." : "Closed tonight."}</p>}
       {p.on_pint_trader
         ? !canBuyHere && <p className="notice small">✓ <strong>On Pint Trader.</strong> {buyingOpen(pcLive) && !city.buying_enabled ? `Buying isn't open in ${city.name} yet` : "Buying pints here opens at launch."}</p>
-        : <div className="notice small">
-            <p>Not on Pint Trader yet, so its pints can't be bought ahead. Prices come from the pub's website and drinkers.</p>
-            {/* Claim your bar (44c, PARITY gap 14) */}
-            {LIVE_SQL.claims && <p><Link className="strong" to={`/prices/pub/${p.id}/claim`} data-testid="claim-bar-link">Run this bar? Claim it</Link></p>}
-          </div>}
+        : <NotOnPintTrader pub={p} city={city} />}
 
       {activeDeals.length > 0 && (
         <Card title="Deals at this pub">
