@@ -69,7 +69,10 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 here. Buying pints isn't open yet." on `id-buy-here` (`0715bc9`; Michael: same words on app and web; Chat 2 told).
 Release branch `release-23dec` (worktree ../pint-web-release, own npm ci) = main + crown (has new-nav, progression) +
 id-buy-here + menu-photos, PubPage import clash fixed, `NEW_NAV_LIVE` true. Full suite running through the Mac queue:
-`logs/full-e2e-23dec.log` in that folder (git-ignored).
+`logs/full-e2e-23dec.log` in that folder (git-ignored). First run: 37 failed, 197 did not run, because with
+NEW_NAV_LIVE true the whole test build got the new navigation (Home goes to the map). Fixed in `1b11300`: the live build
+follows NEW_NAV_LIVE, the test build only shows the new navigation when a test asks (localStorage newNav=1), unit-tested
+in src/nav/flag.test.ts. Rerun: `logs/full-e2e-23dec-2.log`.
 
 1. Read the full-suite log; fix failures on `release-23dec` (tests written for the old tab bar may need the new one).
 2. When Chat 2 posts "merged": fast-forward main to `release-23dec` (rerun the suite if main moved), push = publish;
