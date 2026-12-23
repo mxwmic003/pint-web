@@ -17,7 +17,7 @@ test("signed out: the card explains, asks you to sign in, and charges nothing", 
   await page.goto(`#/prices/pub/${pubId()}`);
   const card = page.getByTestId("not-on-pint-trader");
   await expect(card.getByRole("heading", { name: /Not on Pint Trader yet/ })).toBeVisible();
-  await expect(card).toContainText(`can't buy pints at ${PUB} on Pint Trader yet`);
+  await expect(card).toContainText("You can see prices here. Buying pints isn't open yet.");   // Michael, 23 Dec: same words on app and web
   await expect(card.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(page.getByTestId("ask-to-join")).toHaveCount(0);
   await expect(page.getByTestId("demand-bid")).toHaveCount(0);

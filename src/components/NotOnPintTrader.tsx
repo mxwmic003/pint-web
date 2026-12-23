@@ -37,7 +37,7 @@ export function NotOnPintTrader({ pub, city }: { pub: Pub; city: City }) {
   return (
     <section className="card stack-s" aria-labelledby="not-on-pt-title" data-testid="not-on-pint-trader">
       <h2 id="not-on-pt-title">ⓘ Not on Pint Trader yet</h2>
-      <p className="muted small">You can see prices here, but can't buy pints at {pub.name} on Pint Trader yet.</p>
+      <p className="muted small">You can see prices here. Buying pints isn't open yet.</p>
       {session ? (
         <button type="button" className="primary" onClick={ask} disabled={asked} data-testid="ask-to-join">
           {asked ? `Asked ✓ ${people(n)} ${n === 1 ? "wants" : "want"} this pub` : "✋ I'd buy here: ask them to join"}
