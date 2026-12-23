@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { NEW_NAV } from "./nav/flag";
 import { createHashRouter, Navigate, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./lib/auth";
@@ -39,9 +40,9 @@ const router = createHashRouter([
     element: <Layout />,
     children: [
       { index: true, element: <StartPage /> },
-      { path: "home", element: <HomePage /> },
+      { path: "home", element: NEW_NAV ? <Navigate to="/map" replace /> : <HomePage /> },
       { path: "home/ask", lazy: () => import("./pages/AskPage").then((m) => ({ Component: m.AskPage })) },
-      { path: "explore", element: <ExploreStart /> },
+      { path: "explore", element: NEW_NAV ? <Navigate to="/map" replace /> : <ExploreStart /> },
       { path: "prices", element: <PricesPage /> },
       { path: "prices/pub/:id", element: <PubPage /> },
       ...(LIVE_SQL.claims ? [{ path: "prices/pub/:id/claim", lazy: () => import("./pages/ClaimBarPage").then((m) => ({ Component: m.ClaimBarPage })) }] : []),
@@ -67,6 +68,7 @@ const router = createHashRouter([
       { path: "account", element: <AccountPage /> },
       { path: "account/settings", element: <SettingsPage /> },
       { path: "account/preferences", element: <PreferencesPage /> },
+      ...(LIVE_SQL.unlocks ? [{ path: "account/settings/features", lazy: () => import("./components/Unlocks").then((m) => ({ Component: m.FeaturesPage })) }] : []),
       { path: "account/about", lazy: () => import("./pages/AboutPage").then((m) => ({ Component: m.AboutPage })) },
       { path: "account/pubs/:id", element: <OwnerPage /> },
       ...(LIVE_SQL.pubPortal ? [

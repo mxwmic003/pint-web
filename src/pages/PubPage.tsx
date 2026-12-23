@@ -2,6 +2,7 @@ import { useMyPubRoles } from "./OwnerPage";
 import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useState } from "react";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
+import { pubOpened } from "../lib/unlocks";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
@@ -26,6 +27,7 @@ import { buyingOpen, fetchOffers, offerEnded, offerLive, offerStatus, type Offer
 import { isOn, sportIcon, when } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
+import { PubCrown } from "../components/Crown";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -35,6 +37,7 @@ const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_to
 // Laid out as KPub (design/k-reference-2, 9 Dec): header with I'm here, chips, Wallet card, Prices at the bar, Seen a price here?
 export function PubPage() {
   const id = Number(useParams().id);
+  useEffect(() => { pubOpened(id); }, [id]);   // Your locals (46a): counted in this browser only, never sent
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
@@ -130,6 +133,7 @@ export function PubPage() {
 
       {LIVE_SQL.matchDay && <Showing pubId={p.id} city={city} />}
       <WhatsHere pub={p} />
+      <PubCrown pubId={p.id} />
       {session && <ReportPubProblem pubId={p.id} />}
     </div>
   );

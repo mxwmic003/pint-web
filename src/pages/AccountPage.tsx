@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { YourTaste } from "../components/Unlocks";
 import { fetchStamps } from "../lib/passport";
+import { NEW_NAV } from "../nav/flag";
 import { ScoutBadgesRow } from "../components/ScoutWeek";
 import { fetchMyRewards } from "../lib/rewards";
 import { fetchMyMonth, londonMonthStart } from "../lib/reports";
@@ -22,6 +24,7 @@ import { useMyPubRoles } from "./OwnerPage";
 import { useCity } from "../lib/city";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { LIVE_SQL } from "../config";
+import { CrownSetting } from "../components/Crown";
 
 // The Me tab (2 Dec; was Account, the app's AccountView): your profile, Friends, My ratings, Price Scout and your pubs,
 // or the sign-in form. Settings (city, appearance, Pro charts, Home Screen, report a bug, sign out, delete my account)
@@ -73,6 +76,8 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
         <Tile label="Prices" value={sum.prices} />
         <Tile label="Points" value={sum.points} />
       </div>
+      <YourTaste />{/* progression (46a): the notes you pick most, once there are enough */}
+      {NEW_NAV && <MeCard to="/wallet" data-testid="nav-wallet" title="👛 Wallet" detail="Your pints, vouchers and credit." />}
       {LIVE_SQL.passport && (
         <MeCard to="/account/passport" data-testid="account-passport" title="📕 Pint passport" detail={sum.passport ?? "A stamp for every pub you've been to. Only you can see it."}
           right={sum.passportCount} />
@@ -175,6 +180,9 @@ export function SettingsPage() {
         <Toggle label="Pro charts" checked={proCharts} onChange={setProCharts} />
         <p className="muted small">Candlesticks, moving averages, Bollinger bands, RSI, volume and a depth chart on practice market drinks.</p>
       </Card>
+      {LIVE_SQL.unlocks && <MeCard to="/account/settings/features" data-testid="settings-features" title="🧩 Features"
+        detail="Some parts of the app appear once it knows you a little. Switch any of them on early, or off." />}
+      <CrownSetting />
       <AddToHomeScreen />
       <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
       <ReportBug />

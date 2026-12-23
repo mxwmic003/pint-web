@@ -4,6 +4,7 @@ import { useAuth } from "../lib/auth";
 import { gbp } from "../lib/format";
 import { fetchCreditBalance, fetchMyPints, isUsable, pubName, saving, statusLabel, total, type HeldPint } from "../lib/wallet";
 import { PageHeader } from "../components/PageHeader";
+import { NEW_NAV } from "../nav/flag";
 
 export const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
 
@@ -15,11 +16,11 @@ export function WalletPage() {
   const pints = useQuery({ queryKey: ["wallet", uid], queryFn: fetchMyPints, enabled: !!session, refetchInterval: 60_000 });
   const credit = useQuery({ queryKey: ["credit", uid], queryFn: fetchCreditBalance, enabled: !!session });
 
-  if (!ready) return <PageHeader title="Wallet" />;
+  if (!ready) return <PageHeader title="Wallet" back={NEW_NAV ? "/account" : undefined} backLabel="Me" />;
   if (!session) {
     return (
       <div className="stack">
-        <PageHeader title="Wallet" />
+        <PageHeader title="Wallet" back={NEW_NAV ? "/account" : undefined} backLabel="Me" />
         <section className="card empty">
           <h2>Sign in to see your Wallet</h2>
           <p className="muted">Pints you buy on the web or in the iPhone app show here, so you can check what you hold.</p>
@@ -38,7 +39,7 @@ export function WalletPage() {
 
   return (
     <div className="stack">
-      <PageHeader title="Wallet" />
+      <PageHeader title="Wallet" back={NEW_NAV ? "/account" : undefined} backLabel="Me" />
       {pints.isError && <p className="error">Couldn't load your Wallet. Please try again.</p>}
       {(credit.data ?? 0) > 0 && <p className="strong good">Pint Trader credit: {gbp(credit.data!)}</p>}
 
