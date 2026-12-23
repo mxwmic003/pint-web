@@ -71,10 +71,11 @@ read-only on live first), I'd buy here (PARITY 4), menu/receipt photos (PARITY 5
 (logs/full-e2e-23dec-2.log, git-ignored, in this folder). Chat 2 told (inbox 18:35). Branch clean-up done: 50 merged
 branches deleted on GitHub, merged local branches and worktrees removed. Left: nav-proto (kept), design-k and
 queue-tidy (unmerged, asked Michael).
+Live check 18:45: 50/50 passed (~/Projects/pint-web-safety-logs/2026-12-23_1845-release.log).
+3. Watch the inbox (Chat 2 ticks PARITY.md 4 and 5).
 
-1. Live check `npm run safety:live` from 18:43 (log to ~/Projects/pint-web-safety-logs/2026-12-23_*-release.log).
-2. Michael's answer on design-k / queue-tidy (delete or merge).
-3. AI core at High once Chat 2 posts AI_CORE_PLAN.md names (not written yet, 23 Dec).
+1. Michael's answer on design-k / queue-tidy (delete or merge).
+2. AI core at High once Chat 2 posts AI_CORE_PLAN.md names (not written yet, 23 Dec).
 
 ## Rules that bite
 
