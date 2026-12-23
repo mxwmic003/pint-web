@@ -65,10 +65,17 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-1. Watch the inbox for Chat 2's "merged", then step 4 (merge new-nav → progression → crown, plus id-buy-here and
-   menu-photos, into main; `NEW_NAV_LIVE` true; full suite logged; publish; safety:live ~10 min later).
-2. After the merges: delete merged pint-web branches (local + GitHub), list unmerged ones for Michael, keep nav-proto.
-3. At High (Michael switches): the AI core's web side as Chat 2 posts AI_CORE_PLAN names.
+(23 Dec) 46b checked read-only on live; `LIVE_SQL.crown` true on `crown` (`4f2742b`). Card wording "You can see prices
+here. Buying pints isn't open yet." on `id-buy-here` (`0715bc9`; Michael: same words on app and web; Chat 2 told).
+Release branch `release-23dec` (worktree ../pint-web-release, own npm ci) = main + crown (has new-nav, progression) +
+id-buy-here + menu-photos, PubPage import clash fixed, `NEW_NAV_LIVE` true. Full suite running through the Mac queue:
+`logs/full-e2e-23dec.log` in that folder (git-ignored).
+
+1. Read the full-suite log; fix failures on `release-23dec` (tests written for the old tab bar may need the new one).
+2. When Chat 2 posts "merged": fast-forward main to `release-23dec` (rerun the suite if main moved), push = publish;
+   ~10 min later `npm run safety:live`, log kept in ~/Projects/pint-web-safety-logs/.
+3. Then branch clean-up (merged: delete local + GitHub; unmerged: list for Michael; keep nav-proto), then the AI core
+   at High.
 
 ## Rules that bite
 
