@@ -65,20 +65,16 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-(23 Dec) 46b checked read-only on live; `LIVE_SQL.crown` true on `crown` (`4f2742b`). Card wording "You can see prices
-here. Buying pints isn't open yet." on `id-buy-here` (`0715bc9`; Michael: same words on app and web; Chat 2 told).
-Release branch `release-23dec` (worktree ../pint-web-release, own npm ci) = main + crown (has new-nav, progression) +
-id-buy-here + menu-photos, PubPage import clash fixed, `NEW_NAV_LIVE` true. Full suite running through the Mac queue:
-`logs/full-e2e-23dec.log` in that folder (git-ignored). First run: 37 failed, 197 did not run, because with
-NEW_NAV_LIVE true the whole test build got the new navigation (Home goes to the map). Fixed in `1b11300`: the live build
-follows NEW_NAV_LIVE, the test build only shows the new navigation when a test asks (localStorage newNav=1), unit-tested
-in src/nav/flag.test.ts. Rerun: `logs/full-e2e-23dec-2.log`.
+(23 Dec 18:33) **Published: main `a6668fa`** = release-23dec: new navigation on (`NEW_NAV_LIVE`; the test build shows it
+only when a test asks, `src/nav/flag.ts`), progression (46a), crown + Popular near you + crowns on pins (46b, checked
+read-only on live first), I'd buy here (PARITY 4), menu/receipt photos (PARITY 5). Full suite 251/251 before publishing
+(logs/full-e2e-23dec-2.log, git-ignored, in this folder). Chat 2 told (inbox 18:35). Branch clean-up done: 50 merged
+branches deleted on GitHub, merged local branches and worktrees removed. Left: nav-proto (kept), design-k and
+queue-tidy (unmerged, asked Michael).
 
-1. Read the full-suite log; fix failures on `release-23dec` (tests written for the old tab bar may need the new one).
-2. When Chat 2 posts "merged": fast-forward main to `release-23dec` (rerun the suite if main moved), push = publish;
-   ~10 min later `npm run safety:live`, log kept in ~/Projects/pint-web-safety-logs/.
-3. Then branch clean-up (merged: delete local + GitHub; unmerged: list for Michael; keep nav-proto), then the AI core
-   at High.
+1. Live check `npm run safety:live` from 18:43 (log to ~/Projects/pint-web-safety-logs/2026-12-23_*-release.log).
+2. Michael's answer on design-k / queue-tidy (delete or merge).
+3. AI core at High once Chat 2 posts AI_CORE_PLAN.md names (not written yet, 23 Dec).
 
 ## Rules that bite
 
