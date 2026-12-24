@@ -1,4 +1,3 @@
-import { PourLoader } from "../k/PourLoader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -12,6 +11,7 @@ import { Segmented } from "../PageHeader";
 import { POUNDS, timeLabel, toTime, useChart } from "./useChart";
 import { report } from "../../lib/monitoring";
 import { useCity } from "../../lib/city";
+import { SkeletonChart } from "../Skeleton";
 
 // Pro charts (the app's step 7): candles, MA 20/50, Bollinger bands, volume (people and bots) and RSI 14, in three
 // panes that scroll together. Candles come from the server (sim_candles); the indicators are worked out here with the
@@ -126,7 +126,7 @@ export function ProChart({ drinkName }: { drinkName: string }) {
         <span className="pane-label" style={{ top: 232 }}>VOLUME</span>
         <span className="pane-label" style={{ top: 300 }}>RSI 14</span>
         {candles.length < 2 && (
-          <div className="chart-empty">{isPending ? <PourLoader label="Loading candles…" /> : isError ? "The candles couldn't load. They'll try again shortly." : "Candles fill in as the market moves."}</div>
+          <div className="chart-empty">{isPending ? <SkeletonChart height={120} label="Loading candles…" /> : isError ? "The candles couldn't load. They'll try again shortly." : "Candles fill in as the market moves."}</div>
         )}
       </div>
       <details className="explain">

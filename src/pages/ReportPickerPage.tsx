@@ -6,6 +6,7 @@ import { CityPrice } from "../components/CityPrice";
 import { useCity } from "../lib/city";
 import { distanceText, featured, fetchPubsIn, livePrice, metres, NO_PRICE_YET, searchPubs, type Pub } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
+import { SkeletonRows } from "../components/Skeleton";
 
 /** Report a price: pick the pub (PARITY gap 11, the app's picker from the "New in <city>" banner). Search "Find a pub";
  *  unpriced pubs first, then nearest (to you, or the city's centre); a row opens that pub's report form. */
@@ -35,7 +36,7 @@ export function ReportPickerPage() {
       <input type="search" className="search" placeholder="Find a pub" aria-label="Find a pub" value={search}
         onChange={(e) => setSearch(e.target.value)} />
       <section className="card" aria-label="Pubs">
-        {pending ? <p className="muted">Loading pubs…</p>
+        {pending ? <SkeletonRows rows={5} card={false} label="Loading pubs…" />
           : pubs.length === 0 ? <p className="muted">{searching ? `No pubs called "${query}" in ${city.name}.` : `No pubs near here in ${city.name}.`}</p>
           : (
             <ul className="rows" data-testid="report-picker">

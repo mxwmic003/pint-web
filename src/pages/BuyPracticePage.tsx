@@ -8,7 +8,7 @@ import { useMyLocation } from "../lib/pubHooks";
 import { PageHeader } from "../components/PageHeader";
 import { PracticeTag } from "../components/PracticeTag";
 import { MarketRows } from "../components/MarketRows";
-import { PourLoader } from "../components/k/PourLoader";
+import { SkeletonRows } from "../components/Skeleton";
 
 // Market > "Buy a pint" while practice-only (9 Dec, parity with the app's design-k): "Buy a practice pint". Pick a drink
 // and its practice drink page buys it with Pint Credits (the existing sim_trade / order book). Nothing goes in the
@@ -25,7 +25,7 @@ export function BuyPracticePage() {
       <PageHeader title="Buy a practice pint" back="/market" backLabel="Market" />
       <PracticeTag />
       <p className="muted">Pick a drink. You buy it with Pint Credits on the practice market: no real money, nothing to collect at a bar.</p>
-      {market.isPending ? <PourLoader label="Opening the practice market…" />
+      {market.isPending ? <SkeletonRows rows={6} label="Opening the practice market…" />
         : market.isError ? <p className="error">The market couldn't load. <button className="link" onClick={() => market.refetch()}>Try again</button></p>
         : <section className="card" aria-label="Practice drinks"><MarketRows rows={rows} city={city} rate={rate} at={me.at} /></section>}
     </div>

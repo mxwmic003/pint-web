@@ -11,9 +11,9 @@ import { changePercentOf, changeText, fetchCheapestPubs, fetchMarketHistory, fet
 import { isDeal, livePrice, type Pub } from "../lib/pubs";
 import { PageHeader } from "../components/PageHeader";
 import { TypeFilterBar } from "../components/TypeFilterBar";
-import { PourLoader } from "../components/k/PourLoader";
 import { Segmented } from "../components/PageHeader";
 import { SimpleChart } from "../components/charts/SimpleChart";
+import { SkeletonChart, SkeletonRows } from "../components/Skeleton";
 
 // Market > Buy at a pub (#/market/pubs; the app's MarketView in "Buy at a pub" mode): every drink at London's pubs at
 // real prices. Tap one for the pubs selling it, cheapest first; the pub page has the Buy buttons. Only while buying is
@@ -42,7 +42,7 @@ export function BuyAtPubPage() {
         {MARKET_SORTS.map((s) => <button key={s} type="button" className={sort === s ? "on" : ""} aria-pressed={sort === s} onClick={() => setSort(s)}>{s}</button>)}
       </div>
       <section className="card" aria-label="Drinks">
-        {market.isPending && <PourLoader label="Opening the market…" />}
+        {market.isPending && <SkeletonRows rows={6} card={false} label="Opening the market…" />}
         {market.isError && <p className="error">Couldn't load the market. <button className="link" onClick={() => market.refetch()}>Try again</button></p>}
         {market.data && shown.length === 0 && <p className="muted" role="status">{search ? noMatchText(search, typeFilter) : "No drinks here yet."}</p>}
         <ul className="rows" data-testid="buy-drinks">
@@ -112,7 +112,7 @@ export function BuyDrinkPage() {
               <span className={`mono strong small ${moved === "No change" ? "muted" : last > first ? "up" : "down"}`} data-testid="drink-change">{moved}</span></div>
             <p className="hero-muted small">Average across {d.pubs} {d.pubs === 1 ? "pub" : "pubs"}</p>
           </section>
-          {history.isPending ? <PourLoader label="Loading the chart…" />
+          {history.isPending ? <SkeletonChart label="Loading the chart…" />
             : <SimpleChart points={points} format={axisMoney} emptyText="Not enough history yet. Prices started recording on 19 Nov, so this chart fills in as prices move." />}
           <Segmented label="Chart range" value={hours} onChange={setHours} options={MARKET_RANGES} />
           <div className="k-stat-grid">
@@ -127,7 +127,7 @@ export function BuyDrinkPage() {
         <h2>Buy on Pint Trader</h2>
         {!city.buying_enabled && <NotOpenHere name={city.name} />}
         <p className="muted small">Cheapest first. Pay in the app, redeem at the bar.</p>
-        {buyHere.isPending && <PourLoader label="Finding pubs…" />}
+        {buyHere.isPending && <SkeletonRows rows={3} card={false} label="Finding pubs…" />}
         {buyHere.data?.length === 0 && <p className="muted">No pubs on Pint Trader sell {name} yet. Ask one of the pubs below to join.</p>}
         <ul className="rows" data-testid="buy-here">{(buyHere.data ?? []).map((p) => <PubLink key={p.id} pub={p} drink={name} city={city} />)}</ul>
       </section>

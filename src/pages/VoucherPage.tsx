@@ -6,10 +6,10 @@ import { rotatingQrText, secondsLeft, totp } from "../lib/totp";
 import { useAuth } from "../lib/auth";
 import { gbp } from "../lib/format";
 import { fetchMyPints, fetchQrSecret, fetchVoucherCode, pubName, qrText, saving, statusLabel, total } from "../lib/wallet";
-import { PourLoader } from "../components/k/PourLoader";
 import { PageHeader } from "../components/PageHeader";
 import { QrCode } from "../components/QrCode";
 import { day } from "./WalletPage";
+import { Bone, Skeleton } from "../components/Skeleton";
 
 const when = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -89,7 +89,7 @@ export function VoucherPage() {
             <p className="hero-muted small center">Like a ticket: anyone with this code or a screenshot of it can use it, so don't share it.</p>
           </>
         ) : code || shown.isPending ? (
-          <PourLoader label="Loading your QR code…" />
+          <Skeleton label="Loading your QR code…"><Bone w={240} h={240} style={{ alignSelf: "center", borderRadius: 16 }} /></Skeleton>
         ) : shown.isError ? (
           <p className="error center">Couldn't load the QR code. <button className="link" onClick={() => shown.refetch()}>Try again</button></p>
         ) : (

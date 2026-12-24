@@ -220,9 +220,10 @@ Standard. Items marked *to decide* are open questions for Michael (see `design/S
   of Design K, and has a job (lights on = glass, lights off = the Market board). Solid fills with Reduce Transparency.
 - **Green ▲ / red ▼ for price moves (§8 tell "neon colours").** Kept: trading convention (9 Dec, Michael), always with
   the arrow, never colour alone, every pair in the contrast test.
-- **The pour loader instead of skeletons (§5.1 #5, §8 "no skeleton loaders").** *To decide.* The pour is a signature
-  moment and stays for the first load and the Welcome; the audit proposes skeletons for lists and cards so screens
-  don't jump.
+- **The pour loader and skeletons (§5.1 #5).** Decided 24 Dec (Michael, design batch 1; the same on the app): grey
+  skeletons in the final layout for every loading list and card (`src/components/Skeleton.tsx`), crossfading into the
+  content; the pour stays the full-screen loader only (Welcome, the two-step check). Bones are ink at 14% alpha
+  (§2.4), breathing slowly; still with Reduce Motion.
 - **Design K's own timings (§5 motion tokens).** Kept (24 Dec, design batch 1): every UI transition uses
   `--motion-micro / standard / expressive / exit` (the same values as the app's KMotion), but the signature loops and
   ticks keep their own: the split-flap tick (60–70 ms), the pour (1.8 s loop), the bubbles (6 s / 14 s), the Market

@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +18,7 @@ import {
   addScreening, fetchMyPubRoles, fetchOwnerScreenings, fetchPintsToServe, leavePub, removeScreening, roleName, type PubRole,
 } from "../lib/portal";
 import { SPORTS, sportIcon, when, type Screening } from "../lib/matchday";
+import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
 
 /** Me > Manage my pubs (the app's MyPubsView, behind the two-step gate): the pubs this account owns or manages */
 export function MyPubsPage() {
@@ -30,7 +30,7 @@ export function MyPubsPage() {
       <PageHeader title="Manage my pubs" back="/account" backLabel="Me" />
       {!session ? <p><Link to="/account">Sign in</Link> first.</p> : (
         <TwoStepGate>
-          {roles.isPending ? <PourLoader label="Loading…" /> : managed.length ? (
+          {roles.isPending ? <SkeletonRows rows={2} badge={false} right={false} /> : managed.length ? (
             <Card subtitle="For pub owners and managers: prices, deals, games shown, staff and your weekly report.">
               <ul className="rows">
                 {managed.map((p) => (
@@ -74,7 +74,7 @@ export function OwnerPage() {
   const roles = useMyPubRoles();
   const role = roles.data?.find((r) => r.pub_id === id)?.role;
   if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
-  if (roles.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><PourLoader label="Loading…" /></>;
+  if (roles.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><SkeletonCard cards={2} /></>;
   if (!role) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
   if (role === "staff") return <StaffPubView pubId={id} />;
   return <TwoStepGate><ManagePub id={id} role={role} /></TwoStepGate>;
@@ -95,7 +95,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
     if (pub.data) setPrices(Object.fromEntries(pub.data.drinks.map((d) => [d.id, d.price.toFixed(2)])));
   }, [pub.data]);
 
-  if (pub.isPending) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><PourLoader label="Loading…" /></>;
+  if (pub.isPending) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><SkeletonCard cards={2} /></>;
   if (!pub.data) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><p className="muted">Couldn't load this pub.</p></>;
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };
