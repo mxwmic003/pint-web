@@ -6,6 +6,7 @@ import { friendlyAuthError } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { CAPTCHA_REQUIRED, SITE_URL } from "../config";
 import { Turnstile, type CheckState } from "./Turnstile";
+import { ProgressButton } from "./ProgressButton";
 
 // Sign in or create an account: the same accounts as the app.
 // The Turnstile token goes with every attempt when there is one. While Supabase's captcha switch is off
@@ -142,9 +143,8 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
         <Turnstile onToken={(t, state) => { setToken(t); setCheck(state); }} resetKey={resetKey} />
         {error && <p className="error" role="alert">{error}</p>}
         {hint && !error && <p className="muted small" aria-live="polite">{hint}</p>}
-        <button type="submit" className="primary" disabled={!ready}>
-          {working ? "One moment…" : creating ? "Create account" : "Sign in"}
-        </button>
+        <ProgressButton type="submit" state={working ? "working" : "idle"} disabled={!ready && !working}
+          label={creating ? "Create account" : "Sign in"} working="One moment…" done="" />
         {!creating && <button type="button" className="link small" onClick={() => { setForgot(true); setError(null); }}>Forgot password?</button>}
       </form>
       <p className="muted small">
