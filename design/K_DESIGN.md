@@ -1,5 +1,8 @@
 # Pint Trader – Design K (approved by Michael, 8 Dec 2026)
 
+Follows ~/Projects/enzula-design/ENZULA_DESIGN.md (Enzula Design Standard, v1). This file wins where they differ; the
+deliberate differences are listed in "Deliberate exceptions to the Standard" at the end. Audit: `design/STANDARD_AUDIT.md`.
+
 K mixes three earlier concepts, each with **one job**:
 
 - **G (split-flap):** the "PINT TRADER" name, plus the **Market**, which is the trading floor.
@@ -207,3 +210,26 @@ References: `design/k-reference-2/` (KPub, KMe, KPassport, KYourMonth, KFriends 
 - **KFriends:** a "Checked in at …" card with Check out (or "📍 Check in at a pub"); the **Pint IOUs** summary card;
   feed items as cards with initials and a link to the pub. The reference's "seat saved" card is left out: the web has no
   "my saved seat" read yet.
+
+## Deliberate exceptions to the Standard (23 Dec 2026)
+
+Where Design K chose differently from the Enzula Design Standard on purpose. Anything not listed here follows the
+Standard. Items marked *to decide* are open questions for Michael (see `design/STANDARD_AUDIT.md`).
+
+- **Liquid glass panels (§8 tell "liquid glass with no purpose").** Kept: the glass is concept I, the "lights on" half
+  of Design K, and has a job (lights on = glass, lights off = the Market board). Solid fills with Reduce Transparency.
+- **Green ▲ / red ▼ for price moves (§8 tell "neon colours").** Kept: trading convention (9 Dec, Michael), always with
+  the arrow, never colour alone, every pair in the contrast test.
+- **The pour loader instead of skeletons (§5.1 #5, §8 "no skeleton loaders").** *To decide.* The pour is a signature
+  moment and stays for the first load and the Welcome; the audit proposes skeletons for lists and cards so screens
+  don't jump.
+- **Split-flap name and pour repeating every 20 s on Home and Welcome (§1.3 "small moments, not wallpaper").** Kept:
+  Michael's 9 Dec choice; paused in the background and off with Reduce Motion. *To decide* whether Home keeps the repeat.
+- **Bubbles behind every glass screen (§1.3).** *To decide*: the Standard keeps personality to welcome, loading and one
+  hero screen.
+- **Screenshots in `design/k-screenshots/<topic-date>/` (§0 says `design/screenshots/`).** Kept: years of history live
+  there; new UI work saves before/after pairs in the same tree.
+- **Appearance is labelled System / Light / Dark (§1.7 says Auto / Day / Night).** Same three choices; the labels
+  match the app. *To decide* with Chat 2 whether both rename.
+- **"—" as an empty value in stat cards (§3 "no em dashes").** A placeholder, not prose. *To decide*: "No data yet".
+
