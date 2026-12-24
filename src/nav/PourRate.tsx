@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LIVE_SQL } from "../config";
+import { useGlide } from "../lib/glide";
 
 // Pour to rate (NAV_PROTO.md, phase 1): slide a finger up the glass; the beer level is the score, 1–10 on the glass
 // (Michael 16 Dec: 1 = undrinkable, 10 = perfect; the lowest pour counts as 1). The server stays 0–10, so no SQL; an old
@@ -31,6 +32,7 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
   /** no proof of a visit (26a): the line says "(unverified)" */
   unverified?: boolean;
 }) {
+  const glide = useGlide<HTMLDivElement>();   // the segmented pill glides (Standard §5.1 #4)
   const [score, setScore] = useState<number | null>(initial == null ? null : clamp(initial));
   const [fresh, setFresh] = useState<number | null>(initialFreshness);   // not chosen until you drag the foam or tap one
   // what the server has now, and what Undo would put back
@@ -157,7 +159,7 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
       </div>
       <p className="muted small pour-help">Slide up the glass (or − and +): 1 = undrinkable, 10 = perfect. It saves as you go, and you can undo.</p>
       {withFoam && (
-        <div className="segmented pour-fresh" role="radiogroup" aria-label="Freshness">
+        <div ref={glide} className="segmented pour-fresh glide" role="radiogroup" aria-label="Freshness">
           {FRESHNESS.map((f, i) => (
             <button key={f} type="button" role="radio" aria-checked={fresh === i} className={fresh === i ? "on" : ""} onClick={() => { changedBy.current = "keys"; setFresh(i); }}>{f}</button>
           ))}

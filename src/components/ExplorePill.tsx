@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate } from "react-router";
 import { LIVE_SQL } from "../config";
 import { useStored } from "../lib/stored";
+import { useGlide } from "../lib/glide";
 
 // Explore is the pub list and the Map in one tab, with a List / Map switch remembered on this device (the app's
 // ExploreView, 2 Dec). The list lives at #/prices and the map at #/map, so old links keep working.
@@ -25,8 +26,9 @@ export function ExploreSwitch({ showing, forYou }: { showing: "list" | "map";
   const [, setShowsMap] = useStored(EXPLORE_SHOWS_MAP, false);
   const go = (map: boolean) => { setShowsMap(map); navigate(map ? "/map" : "/prices"); };
   const panel = !!forYou?.open;
+  const glide = useGlide<HTMLDivElement>("explore-switch");   // List | Map | For you: the pill glides, across pages too
   return (
-    <div className="explore-switch" role="group" aria-label="Show the pubs as">
+    <div ref={glide} className="explore-switch glide" role="group" aria-label="Show the pubs as">
       {(["list", "map"] as const).map((v) => (
         <button key={v} type="button" aria-pressed={showing === v && !panel} data-testid={showing === v ? `explore-${v}` : "explore-toggle"}
           onClick={() => { if (showing !== v) go(v === "map"); else if (panel) forYou!.setOpen(false); }}>

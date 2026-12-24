@@ -6,11 +6,13 @@ import { friendlyAuthError } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { CAPTCHA_REQUIRED, SITE_URL } from "../config";
 import { Turnstile, type CheckState } from "./Turnstile";
+import { useGlide } from "../lib/glide";
 
 // Sign in or create an account: the same accounts as the app.
 // The Turnstile token goes with every attempt when there is one. While Supabase's captcha switch is off
 // (CAPTCHA_REQUIRED = false), nobody ever waits for it.
 export function SignInForm({ startCreating = false }: { startCreating?: boolean }) {
+  const glide = useGlide<HTMLDivElement>();   // the segmented pill glides (Standard §5.1 #4)
   const [creating, setCreating] = useState(startCreating);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -122,7 +124,7 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
 
   return (
     <section className="card">
-      <div className="segmented" role="tablist">
+      <div ref={glide} className="segmented glide" role="tablist">
         <button role="tab" aria-selected={!creating} className={!creating ? "on" : ""} onClick={() => setCreating(false)}>Sign in</button>
         <button role="tab" aria-selected={creating} className={creating ? "on" : ""} onClick={() => setCreating(true)}>Create account</button>
       </div>

@@ -8,6 +8,7 @@ import { featureIcon, filterLabel, MATCH_ON, OPEN_NOW, RATING_DRINK, RATING_PUB,
 import { WEATHER_CREDIT } from "../lib/sun";
 import type { City } from "../lib/city";
 import { Toggle } from "./Toggle";
+import { useGlide } from "../lib/glide";
 
 /** One feature chip: filled when confirmed, dashed when unconfirmed, dark when selected */
 export function Chip({ label, icon, selected = false, confirmed = true, onClick }: {
@@ -48,6 +49,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
   open: boolean; onClose: () => void; count: number; features: FeatureInfo[]; pins: Record<number, RatingPin>;
   sunReason: string | null; city: City; onMap?: boolean; busyEnough?: boolean;
 }) {
+  const glide = useGlide<HTMLDivElement>();   // the segmented pill glides (Standard §5.1 #4)
   const filters = useFilters();
   const [fill, setFill] = useStored(PIN_FILL_KEY, "price");
   useEffect(() => {
@@ -86,7 +88,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
           {/* Fill shows (10 Dec): what the map's beer mugs fill up with. Busy only once there's enough data */}
           {onMap && <section>
             <h3 id="fill-shows">Fill shows</h3>
-            <div className="segmented" role="group" aria-labelledby="fill-shows" data-testid="fill-shows">
+            <div ref={glide} className="segmented glide" role="group" aria-labelledby="fill-shows" data-testid="fill-shows">
               {([["price", "Price"], ["rating", "Rating"], ...(busyEnough ? [["busy", "Busy"]] : [])] as [PinFill, string][]).map(([v, label]) => (
                 <button key={v} type="button" aria-pressed={(fill === v) || (v === "price" && fill === "busy" && !busyEnough)} onClick={() => setFill(v)}>{label}</button>
               ))}

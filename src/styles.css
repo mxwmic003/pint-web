@@ -457,3 +457,17 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
 .coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
 .feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
 .feature-row > p { margin: 0; }
+
+/* Tap pill glide (Standard §5.1 #4): one pill under the chosen button slides to the tapped one. Until the pill is
+   measured (and without JavaScript) each control keeps its own highlight. */
+.glide { position: relative; isolation: isolate; }
+.glide::before { content: ""; position: absolute; z-index: -1; left: 0; top: var(--pill-y, 0); width: var(--pill-w, 0); height: var(--pill-h, 0);
+  transform: translateX(var(--pill-x, 0)); border-radius: 8px; background: var(--seg-on); box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+  opacity: 0; transition: transform var(--motion-standard) var(--ease-standard), width var(--motion-standard) var(--ease-standard),
+  opacity var(--motion-micro) var(--ease-standard); pointer-events: none; }
+.glide.glide-ready::before { opacity: 1; }
+.glide.glide-still::before { transition: none; }
+.glide.glide-ready > :is(.on, [aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-expanded="true"]) { background: transparent !important; box-shadow: none !important; }
+.glide > * { transition: color var(--motion-micro) var(--ease-standard); }
+html[data-look="glass"] .segmented.glide::before { background: var(--button); }
+.explore-switch.glide::before { border-radius: 999px; background: #FFFFFF; box-shadow: none; }
