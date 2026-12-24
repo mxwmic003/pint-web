@@ -24,6 +24,12 @@ The working style in the app repo's CLAUDE.md applies here too, including:
   on it. Finish with ONE combined list: SQL to run in order, things to test with steps, decisions, commit messages,
   "For the docs". Keep a `QUEUE.md`: if the list is finished early, start the next item in QUEUE.md.
 
+## Design
+Before any UI work, run `git -C ~/Projects/enzula-design pull` and read ~/Projects/enzula-design/ENZULA_DESIGN.md
+(the Enzula Design Standard), then this repo's design/*_DESIGN.md. The project file wins where they differ.
+Every UI change: tokens only (no raw colours), light + dark, Reduce Motion fallback, VoiceOver/keyboard labels,
+contrast check passing, before/after screenshots in design/screenshots/.
+
 ## Build, test, run
 
 ```bash
