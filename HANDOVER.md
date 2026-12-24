@@ -69,6 +69,13 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 Standard: CLAUDE.md "Design" section, K_DESIGN.md header + "Deliberate exceptions", `design/STANDARD_AUDIT.md`
 (merged, main `78f235a`); posted to Chat 2 for comparison (inbox 24 Dec). Chat 2 posted the AI-core names (inbox
 23 Dec; TEST only until they say 47a–47f are live).
+In progress 24 Dec (Michael switched me to High):
+- AI core web: branch `ai-core` (../pint-web-ai), LIVE_SQL.aiCore true (live since Chat 2's 13:40 entry, checked
+  read-only). e2e/aicore.spec.ts written, not run yet (waiting for a queue session). Then full suite, merge, publish.
+- Design batch 1 (Standard v1): item 3 motion tokens `design-motion` (c73bc1f); item 1 skeletons `design-skeletons`
+  (b9bcc15, from design-motion). Next: 2 icons, 4 pill glide, 5 button→progress→tick, 6 toasts, 7 card→pub page,
+  8 odometer; llms.txt + schema.org; cookie answer. Screenshots go in design/screenshots/<n>-<item>/.
+
 Done 24 Dec: tests on the new navigation, merged and published (main 96345a3, Publish green 09:28). Full suite 233
 passed + the last 4 fixed (25/25); logs in ../pint-web-tests/logs/tests-new-nav-{1,2,3}.log (git-ignored). Two live bugs
 fixed in it: share/filter sheets under the new nav, and the new tab bar not hiding while typing. Deleted tests of screens
