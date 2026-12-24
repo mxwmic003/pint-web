@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 20 Dec 2026.
+This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 17:45.
 
 ## Start of every session
 
@@ -65,21 +65,34 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-(24 Dec) Done: design-k and queue-tidy deleted (main already had K_DESIGN.md and the reference screens). Design
-Standard: CLAUDE.md "Design" section, K_DESIGN.md header + "Deliberate exceptions", `design/STANDARD_AUDIT.md`
-(merged, main `78f235a`); posted to Chat 2 for comparison (inbox 24 Dec). Chat 2 posted the AI-core names (inbox
-23 Dec; TEST only until they say 47a–47f are live).
-Done 24 Dec: tests on the new navigation, merged and published (main 96345a3, Publish green 09:28). Full suite 233
-passed + the last 4 fixed (25/25); logs in ../pint-web-tests/logs/tests-new-nav-{1,2,3}.log (git-ignored). Two live bugs
-fixed in it: share/filter sheets under the new nav, and the new tab bar not hiding while typing. Deleted tests of screens
-that are gone (Home's name flip x4, old tab bar x2, newnav "switch off"). Live check due ~09:38.
-Design audit compared with Chat 2 (inbox d36b8ee): same list; agreed shared motion/token names before building.
+**State at 17:45, 24 Dec (Michael switched me to High). Everything below is pushed; nothing of it merged yet.**
+Waiting for a test session: `~/bin/mac-test-queue session start "Pint Trader web"` (background, in line since 13:16).
 
-1. Fix the failures, priority: sign-up, rate a pint, report a price, Wallet, Market; delete tests of screens that no
-   longer exist (old Home, Explore start, old tab bar); full suite; merge (Michael: at Medium).
-2. Compare design audits with Chat 2 when theirs arrives; agree item names so fixes ship on both.
-3. AI core web side at High (Michael switches): recommend(), drink_scores, taste opt-in + Me › What we think you like,
-   my_experience card order, alerts list, assistant (not deployed yet), my_credibility line, parse-search 503 fallback.
+| Branch | Folder | Commit | What | Tests |
+|---|---|---|---|---|
+| ai-core | ../pint-web-ai | 6186924 | AI core web (opt-in, taste page, Home plan, shortcuts, assistant, alerts). LIVE_SQL.aiCore true (live since Chat 2's inbox 13:40, checked read-only) | e2e/aicore.spec.ts not run yet |
+| design-motion | ../pint-web-motion | c73bc1f | item 3 motion tokens (base of every design branch) | unit only |
+| design-skeletons | ../pint-web-skel | b9bcc15 | item 1 skeletons | e2e/skeleton.spec.ts not run |
+| design-icons | ../pint-web-icons | f5d3cd3 | item 2 drawn icons + K glass centre button | e2e/icons.spec.ts not run |
+| design-pill | ../pint-web-pill | 4b7a246 | item 4 pill glide | e2e/pill.spec.ts not run |
+| design-progress | ../pint-web-progress | d882b58 | item 5 button → progress → tick | e2e/progress.spec.ts not run |
+| design-toast | ../pint-web-toast | 278e7d4 | item 6 toast stack (Saved 7/10 · Undo etc.) | e2e/toast.spec.ts + 4 updated specs not run |
+| design-expand | ../pint-web-expand | 175b490 | item 7 card grows into pub page (View Transitions) | e2e/expand.spec.ts not run |
+| design-odometer | ../pint-web-odo | 7f20945 | item 8 odometer | e2e/odometer.spec.ts not run |
+| launch-llms-schema | ../pint-web-llms | 5f44725 | /llms.txt + schema.org (Organization; BarOrPub for owner pubs) | e2e/launch.spec.ts not run |
+
+1. When the session starts: aicore.spec → full suite on ai-core → merge to main (publishes) → `npm run safety:live`
+   ~10 min later (log in ../pint-web-safety-logs). Then each design branch's own spec(s) + "before" screenshots from
+   main into design/screenshots/<n>-*/before-*.png; then merge design-motion first and the rest on top, full suite,
+   publish, live check. `session end` when the report for Michael is ready.
+2. Cookies (answer for Michael): the site sets no analytics and no cookies of its own (sign-in and settings are in
+   localStorage). Sentry = error reports only, no cookies, no sessions, no replays. Third parties only when used:
+   Cloudflare Turnstile (sign-up) and Stripe.js (Buy screens; Stripe sets its own fraud-prevention cookies). To confirm
+   on live with a read-only browser look at the cookies (queue).
+3. Final ONE list for Michael incl. deviations: K signature timings kept (flap/pour/bubbles/ticker/400 ms lights-dim);
+   📍 ⭐ and passport stamps stay emoji; "browser" for "phone" and "Picks in For you" wording; my_credibility not shown;
+   the profiling privacy wording is a Michael stop point before the opt-in is used on live; hash URLs mean search
+   engines only see the start page (LocalBusiness per pub has little effect until pages get real URLs).
 
 ## Rules that bite
 
