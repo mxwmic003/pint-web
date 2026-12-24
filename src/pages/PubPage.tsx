@@ -34,6 +34,7 @@ import { NotOnPintTrader } from "../components/NotOnPintTrader";
 import { SkeletonPage } from "../components/Skeleton";
 import { Icon } from "../components/k/Icon";
 import { ProgressBar, ProgressButton, useProgress } from "../components/ProgressButton";
+import { pubJsonLd, showJsonLd } from "../lib/schema";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -52,6 +53,8 @@ export function PubPage() {
     placeholderData: () => pubFromCache(qc, id) });
   const grow = usePubCardName(id);
   const top = useRef<HTMLDivElement>(null);
+  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  useEffect(() => showJsonLd("pub-jsonld", pub.data ? pubJsonLd(pub.data) : null), [pub.data]);   // schema.org, owner pubs only
   const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
