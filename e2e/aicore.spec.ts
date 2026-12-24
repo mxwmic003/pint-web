@@ -115,7 +115,7 @@ test("For you follows the experience plan: its order, its shortcuts and compact 
   const plan = { version: 1, card_order: ["best_rated", "pint_stats"], bring_forward: ["price_scout", "best_rated", "passport"], tone: "plain", theme: "system", density: "compact", alert_kinds: [] };
   await page.route("**/rest/v1/rpc/my_experience", (route) => route.fulfill({ json: { plan, source: "ai" } }));
   const panel = await openForYou(page);
-  const best = panel.getByRole("link", { name: /Best rated/ });
+  const best = panel.locator('a.link-row[href="#/prices/best"]');   // the card (the shortcut chip has the same words)
   const cheapest = panel.getByTestId("home-cheapest");
   await expect(best).toBeVisible();
   await expect(cheapest).toBeVisible();
@@ -158,7 +158,7 @@ test("the plan's look (lager or stout) only for someone who never chose an appea
   await a.page.route("**/rest/v1/rpc/my_experience", (route) => route.fulfill({ json: { plan, source: "ai" } }));
   await a.page.goto("#/map");
   await expect(a.page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await a.page.evaluate(() => localStorage.getItem("appearance"))).toBeNull();   // never saved as their own choice
+  expect(await a.page.evaluate(() => [localStorage.getItem("appearance") ?? "system", localStorage.getItem("appearanceChosen")])).toEqual(["system", null]);   // never saved as their own choice
   await a.context.close();
 
   const b = await person(browser, "B");
@@ -187,7 +187,7 @@ test("the assistant in Ask: not deployed yet means the plain line and search sti
   await box.getByTestId("assistant-ask").click();
   await expect(box.getByTestId("assistant-unavailable")).toHaveText("The assistant isn't available yet. Search still works.");
   await page.getByLabel("Ask in plain English").fill("stout");
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("region", { name: "Results" })).toBeVisible();
 
   // an answer (faked here until the function is deployed): only the words, the job, the city and a rounded location are sent
