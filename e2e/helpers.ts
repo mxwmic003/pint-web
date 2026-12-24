@@ -13,8 +13,9 @@ export async function signIn(page: Page, who: Who) {
   const button = page.getByRole("button", { name: "Sign in", exact: true });
   await expect(button).toBeEnabled();
   await button.tap(); // a tap, like on an iPhone (WebKit's phone mode sometimes refuses a mouse click on this button)
-  await expect(page).toHaveURL(/#\/home$/);   // signing in lands on Home (9 Dec)
-  await expect(page.getByTestId("home-portfolio")).toBeVisible();
+  // Signing in lands on Home (9 Dec), which is the map with the new navigation (23 Dec)
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.getByTestId("nav-pint")).toBeVisible();
 }
 
 /** A second person on their own iPhone (for tests with A and B together) */

@@ -10,8 +10,9 @@ describe("the new navigation switch", () => {
     expect(newNavOn(false, true, "0")).toBe(true);
     expect(newNavOn(false, false, "1")).toBe(false);
   });
-  it("the test build shows it only when a test asks", () => {
-    expect(newNavOn(true, true, null)).toBe(false);
-    expect(newNavOn(true, true, "1")).toBe(true);
+  it("the test build follows the live switch, and a test can override it", () => {
+    expect(newNavOn(true, true, null)).toBe(true);
+    expect(newNavOn(true, true, "0")).toBe(false);
+    expect(newNavOn(true, false, "1")).toBe(true);
   });
 });
