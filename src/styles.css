@@ -484,3 +484,10 @@ button.link-row.plain { background: none; border: 0; padding: 0; width: 100%; co
   .skeleton .bone { animation: none; }
   .content-in { animation: content-in var(--motion-fade) linear; }   /* a short crossfade carries the change */
 }
+/* Drawn icons (Standard §3; design batch 1): sized to the text, in its colour; the stroke matches the label's weight */
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; stroke-width: 2; flex: none; display: inline-block; }
+:is(strong, b, .strong, .row-title, h1, h2, h3, .fchip.on, .explore-chip) > .icon,
+:is(strong, b, .strong, h1, h2, h3) .icon { stroke-width: 2.5; }
+.fchip .icon, .explore-chip .icon { margin-right: 6px; }
+.pint-badge .k-glass { display: block; }
+.nav-pint .k-glass { display: block; margin-top: 2px; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .35)); }

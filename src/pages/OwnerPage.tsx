@@ -19,6 +19,7 @@ import {
 } from "../lib/portal";
 import { SPORTS, sportIcon, when, type Screening } from "../lib/matchday";
 import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
+import { Icon } from "../components/k/Icon";
 
 /** Me > Manage my pubs (the app's MyPubsView, behind the two-step gate): the pubs this account owns or manages */
 export function MyPubsPage() {
@@ -237,7 +238,7 @@ function OwnerGames({ pubId }: { pubId: number }) {
       <ul className="rows">
         {(games.data ?? []).map((g) => (
           <li key={g.id} className="row" data-testid="owner-match-row">
-            <span className="row-title">{sportIcon(g.sport)} {g.title}
+            <span className="row-title"><Icon name={sportIcon(g.sport)} /> {g.title}
               <span className="muted small block">{when(g as unknown as Screening, city.time_zone)}{g.deal_percent != null ? ` · ${Math.round(g.deal_percent)}% off during the game` : ""}</span></span>
             <button className="link danger-text" aria-label={`Remove ${g.title}`} onClick={() => remove(g.id)}>Remove</button>
           </li>
@@ -315,7 +316,7 @@ function OwnerFeatures({ pubId, onMessage }: { pubId: number; onMessage: (m: str
             <summary>{group}</summary>
             {items.map((f) => (
               <div key={f.key} className="feature-setting">
-                <span>{featureIcon(f.key)} {f.label}</span>
+                <span><Icon name={featureIcon(f.key)} /> {f.label}</span>
                 <Segmented label={f.label} value={value(f.key)} onChange={(v) => set(f.key, v)}
                   options={[{ label: "Not set", value: "notset" }, { label: "Yes", value: "yes" }, { label: "No", value: "no" }]} />
               </div>

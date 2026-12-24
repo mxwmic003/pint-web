@@ -25,6 +25,7 @@ import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
 import { useStartCash } from "../lib/pubHooks";
 import { Bone, Skeleton, SkeletonRows } from "../components/Skeleton";
+import { Icon } from "../components/k/Icon";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
@@ -77,7 +78,7 @@ export function MarketPage() {
       <PageHeader title="Market" action={<CityChip />} display={<FlapText text="Market" size="sm" />} />
       {NEW_NAV && (
         <Link to="/wallet" className="banner" data-testid="nav-your-pints">
-          <span className="grow"><strong>🍺 Your pints</strong><span className="muted small block">Pints you've bought, ready to show at the bar</span></span>
+          <span className="grow"><strong><Icon name="pint" /> Your pints</strong><span className="muted small block">Pints you've bought, ready to show at the bar</span></span>
           <span className="muted" aria-hidden="true">›</span>
         </Link>
       )}

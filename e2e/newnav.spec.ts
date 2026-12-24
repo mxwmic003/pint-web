@@ -40,7 +40,7 @@ test("three tabs, Me from your picture, the Wallet in Me, Your pints on Market, 
   for (const el of [page.getByTestId("nav-pint"), bar, page.getByRole("group", { name: "Show the pubs as" })]) {
     expect(p.y + p.height, "the panel stops above it").toBeLessThanOrEqual((await el.boundingBox())!.y);
   }
-  await page.getByRole("button", { name: "🗺 Map" }).click();               // "Map" closes it
+  await page.getByRole("button", { name: "Map", exact: true }).click();               // "Map" closes it
   await expect(panel).toHaveCount(0);
   await forYou.click(); await page.keyboard.press("Escape");                  // so does Escape
   await expect(panel).toHaveCount(0);

@@ -6,6 +6,7 @@ import { lightsDim } from "../components/Layout";
 import { ForYouCards } from "../pages/HomePage";
 import { PintSheet } from "./PintSheet";
 import "./nav.css";
+import { PintGlass } from "../components/k/Icon";
 
 // The new navigation (NAV_PROTO.md, phase 1, PARITY GAP 16): Explore (opens on the map) · a big centre 🍺 ("I'm here")
 // · Market. Me opens from your picture at the top right; the Wallet is inside Me, with "Your pints" on Market.
@@ -19,7 +20,7 @@ export function NavTabBar() {
       <nav className="tabbar nav-tabbar" aria-label="Main">
         <NavLink to="/map" {...lightsDim(pathname, "/map")} className={explore ? "tab on" : "tab"}><KExploreIcon /><span>Explore</span></NavLink>
         <button type="button" className="nav-pint" aria-label="I'm here: rate a pint or report a price" data-testid="nav-pint" onClick={() => setOpen(true)}>
-          <span aria-hidden="true">🍺</span>
+          <PintGlass size={40} outline="#3A1F04" />
         </button>
         <NavLink to="/market" {...lightsDim(pathname, "/market")} className={({ isActive }) => (isActive ? "tab on" : "tab")}><KMarketIcon /><span>Market</span></NavLink>
       </nav>
