@@ -1,5 +1,5 @@
 import { test, expect, devices } from "@playwright/test";
-import { accounts, testValue } from "./helpers";
+import { accounts, openForYou, testValue } from "./helpers";
 import { adminSignUp, ensureDeleteAccount, testKey, testUrl } from "./env";
 
 // Sign-up from start to finish (Michael's pre-show check, 20 Dec): a new person on a phone creates an account, confirms
@@ -56,7 +56,7 @@ test("a new person signs up on a phone and lands on Home, signed in, with their 
     expect(sent.email).toBe(email);
 
     // Either straight in, or "Check your email" (the project's setting); then confirm as the email link would
-    const home = page.getByTestId("home-portfolio");
+    const home = page.getByTestId("nav-pint");                      // Home is the map with the 🍺 (new navigation)
     const checkEmail = page.getByRole("heading", { name: "Check your email" });
     await expect(home.or(checkEmail)).toBeVisible({ timeout: 20_000 });
     if (await checkEmail.isVisible()) {
@@ -66,8 +66,9 @@ test("a new person signs up on a phone and lands on Home, signed in, with their 
       await page.getByLabel(/^Password/).fill(password);
       await page.getByRole("button", { name: "Sign in", exact: true }).tap();
     }
-    await expect(page).toHaveURL(/#\/home$/);
+    await expect(page).toHaveURL(/#\/map$/);
     await expect(home).toBeVisible();
+    await expect((await openForYou(page)).getByTestId("home-portfolio")).toBeVisible();
 
     expect(users()).toBe(1);
     expect(testValue("select raw_user_meta_data->>'display_name' from auth.users where email = :'email'", { email })).toBe("Sam Web");

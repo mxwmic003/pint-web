@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { personOnIPhone } from "./helpers";
+import { findMe, openForYou, personOnIPhone } from "./helpers";
 
 // Progression (46a): the picks appear once the app knows your taste a little; these tests switch them on early in
 // Settings › Features (kept in the browser), as the app's UI tests do
@@ -14,8 +14,8 @@ test("For you: a pick with Why this?, and Not for me hides it", async ({ browser
   const { context, page } = await personOnIPhone(browser, "B", { geolocation: AT_SCOUTS_REST, permissions: ["geolocation"] });
   await context.addInitScript(PICKS_ON);
   await context.addInitScript(LIKES_ALE);
-  await page.goto("#/home");
-  await page.getByRole("button", { name: "📍 Find the pub I'm at" }).click();
+  await openForYou(page);
+  await findMe(page);
   const card = page.getByRole("region", { name: "Picks for you" });
   const pick = card.getByTestId("for-you-pick").first();
   await expect(pick).toBeVisible();
@@ -76,8 +76,8 @@ test("Ask as a guest: understood in the browser, nothing sent", async ({ page })
   expect(called).toBe(false);
 });
 
-test("the Ask bubble: bottom right on Home, opens Ask in a sheet, never covers the page's last content", async ({ page }) => {
-  await page.goto("#/home");
+test("the Ask bubble: bottom right on the Explore list, opens Ask in a sheet, never covers the page's last content", async ({ page }) => {
+  await page.goto("#/prices");                                      // the list (Home is the map now, which has its own buttons)
   const bubble = page.getByRole("button", { name: "Ask Pint Trader" });
   await expect(bubble).toBeVisible();
   // scrolled to the bottom, the last thing on the page ends above the bubble

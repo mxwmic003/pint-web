@@ -1,5 +1,5 @@
 import { test, expect, devices, type Page } from "@playwright/test";
-import { accounts, personOnIPhone, testValue } from "./helpers";
+import { accounts, personOnIPhone, testValue, openForYou } from "./helpers";
 
 // Price Scout week (44e, 14 Dec; the app's ScoutWeek.swift): this week's board per city, last week's top 3, a badge on
 // Me and a shout-out card, and the Home card outside London. Last week's top 3 in Cape Town are planted here (B 1st, A
@@ -80,7 +80,7 @@ test("B was 1st in Cape Town last week: Well done and the shout-out, the board, 
   await expect(page.getByRole("region", { name: "Price Scout week badges" })).toContainText("Price Scout week");
   await shots(page, "me-badge");
 
-  await page.goto("#/home");                                                          // Home, outside London
+  await openForYou(page);                                                          // Home, outside London
   await expect(page.getByTestId("scout-week-home")).toContainText("🏅 Price Scout week in Cape Town");
   await expect(page.getByTestId("scout-week-home")).toContainText(/Top 3 this week get a badge and a shout-out card\. (\d days left · ends Sunday at midnight|Ends tonight at midnight)\.›$/);
   await page.getByTestId("scout-week-home").scrollIntoViewIfNeeded();
@@ -96,7 +96,7 @@ test("A was 2nd in Cape Town: no Well done on London's board, no Home card in Lo
   await page.goto("#/account/price-scout");
   await expect(page.getByRole("heading", { name: "Price Scout week · London" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Well done" })).toHaveCount(0);         // A placed in Cape Town, not London
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByRole("heading", { name: "For you" }).first()).toBeVisible();
   await expect(page.getByTestId("scout-week-home")).toHaveCount(0);
   await page.goto("#/account");                                                       // A's badge shows whatever the city
@@ -108,7 +108,7 @@ test("a visitor in Cape Town sees the Home card without a place", async ({ brows
   const context = await browser.newContext({ ...devices["iPhone 15"] });
   const page = await context.newPage();
   await inCity(page, CITY);
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByTestId("scout-week-home")).toContainText(/^🏅 Price Scout week in Cape TownTop 3 this week get a badge/);
   await context.close();
 });

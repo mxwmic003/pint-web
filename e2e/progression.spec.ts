@@ -1,6 +1,6 @@
 import { test, expect, devices, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { authFile, testValue, type Who } from "./helpers";
+import { authFile, testValue, type Who, openForYou } from "./helpers";
 
 // Progression (46a; Michael 19 Dec; the app's Unlocks.swift). Four parts appear when the app knows enough, never as a
 // prize: Pints you'd like, Your taste, Your locals, Friends extras. One soft "Coming next" card (the server's words, no
@@ -31,7 +31,7 @@ test("the real server: my_unlocks gets only a yes/no, answers all 4 parts, and n
   const { context, page } = await person(browser, "A");
   const call = page.waitForRequest(/\/rpc\/my_unlocks/);
   const answer = page.waitForResponse(/\/rpc\/my_unlocks/);
-  await page.goto("#/home");
+  await openForYou(page);
   expect(Object.keys((await call).postDataJSON())).toEqual(["p_has_prefs"]);
   const rows = (await (await answer).json()) as Record<string, unknown>[];
   expect(rows.map((r) => r.feature)).toEqual(["pints_you_like", "your_taste", "your_locals", "friends_extras"]);
@@ -43,7 +43,7 @@ test("the real server: my_unlocks gets only a yes/no, answers all 4 parts, and n
 test("nothing ready: one Coming next card with the server's line and a Why?, no picks, no counts", async ({ browser }) => {
   const r = rules();
   const { context, page } = await person(browser, "A", {});
-  await page.goto("#/home");
+  await openForYou(page);
   const card = page.getByTestId("coming-next");
   await expect(card).toHaveCount(1);
   await expect(card.getByRole("heading", { name: "Coming next" })).toBeVisible();
@@ -59,7 +59,7 @@ test("nothing ready: one Coming next card with the server's line and a Why?, no 
 test("Pints you'd like ready: the picks show and Coming next moves on to Your taste", async ({ browser }) => {
   const r = rules();
   const { context, page } = await person(browser, "A", { pints_you_like: true });
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByRole("region", { name: "Picks for you" })).toBeVisible();
   await expect(page.getByTestId("coming-next-line")).toHaveText(r.find((x) => x.feature === "your_taste")!.next_step);
   await context.close();
@@ -88,7 +88,7 @@ test("Settings › Features: switch Your taste on early (the early note on Me), 
   await expect(mine.getByRole("heading", { name: "Your taste" })).toBeVisible();
   // A's own chips if A has rated with notes on TEST, otherwise the server's early note
   await expect(page.getByTestId("your-taste-line")).toHaveText(new RegExp(`^([a-z-]+( · [a-z-]+){0,2}|${r[1].early_note.replace(/[.:]/g, "\\$&")})$`));
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByRole("region", { name: "Picks for you" })).toHaveCount(0);   // switched off by hand
   await expect(page.getByTestId("coming-next")).toHaveCount(1);                       // Your locals is next
   await context.close();
@@ -103,7 +103,7 @@ test("Your locals: one pub opened on 3 different days, counted in the browser on
   await expect(page.getByRole("heading", { name: "The Lamplighter (test)" }).first()).toBeVisible();
   const today = await page.evaluate(() => JSON.parse(localStorage.getItem("localsDays") ?? "{}"));
   expect(Object.keys(today)).toEqual([String(lamp)]);
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByTestId("your-locals")).toHaveCount(0);                    // one day isn't a local
   await page.evaluate((id) => {                                                    // two earlier days in the last 60
     const d = (n: number) => { const t = new Date(Date.now() - n * 86_400_000); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
@@ -112,6 +112,7 @@ test("Your locals: one pub opened on 3 different days, counted in the browser on
     localStorage.setItem("localsDays", JSON.stringify(all));
   }, lamp);
   await page.reload();
+  await openForYou(page);
   const locals = page.getByTestId("your-locals");
   await expect(locals.getByRole("heading", { name: "Your locals" })).toBeVisible();
   await expect(locals.getByRole("link", { name: /^The Lamplighter \(test\)/ })).toBeVisible();
@@ -156,7 +157,7 @@ test("screenshots: Coming next and Features, light and dark", async ({ browser }
   mkdirSync(SHOTS, { recursive: true });
   for (const scheme of ["light", "dark"] as const) {
     const { context, page } = await person(browser, "A", { pints_you_like: true }, scheme);
-    await page.goto("#/home");
+    await openForYou(page);
     await page.getByTestId("coming-next-why").click();
     await page.getByTestId("coming-next").screenshot({ path: `${SHOTS}/coming-next-${scheme}.png` });
     await page.goto("#/account/settings/features");

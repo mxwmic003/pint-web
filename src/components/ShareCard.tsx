@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ShareCardContent } from "../lib/stats";
 
 // Shareable stat cards (the app's ShareCards.swift): 1080 × 1350, the shape Instagram and WhatsApp like, in the app's
@@ -101,7 +102,7 @@ function ShareSheet({ content, onClose }: { content: ShareCardContent; onClose: 
   const file = blob ? new File([blob], "pint-stats.png", { type: "image/png" }) : null;
   const canShareFile = !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet share-sheet" role="dialog" aria-label="Share this stat" onClick={(e) => e.stopPropagation()}>
         <div className="row-between"><h2>Share</h2><button className="link" onClick={onClose}>Done</button></div>
@@ -115,5 +116,5 @@ function ShareSheet({ content, onClose }: { content: ShareCardContent; onClose: 
         {message && <p className="error">{message}</p>}
       </div>
     </div>
-  );
+  , document.body);
 }

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { personOnIPhone } from "./helpers";
+import { personOnIPhone, openForYou } from "./helpers";
 
 // "New in Cape Town" (PARITY gap 11, Michael 13 Dec; the app's banner): on Home and Explore's list outside London while
 // the city hasn't enough priced pubs for its stats (pint_stats(p_city).unlocked false; TEST's Cape Town has 4 of 20).
@@ -13,7 +13,7 @@ test("the banner on Explore and Home in Cape Town, never in London", async ({ pa
   await expect(page.getByTestId("new-city-banner")).toHaveCount(0);           // London
   await chooseCity(page, "cape-town");
   await expect(page.getByTestId("new-city-banner")).toHaveText(new RegExp(`^${TEXT.replace(/[.:]/g, "\\$&")}`));
-  await page.goto("#/home");
+  await openForYou(page);
   await expect(page.getByTestId("new-city-banner")).toBeVisible();
   await chooseCity(page, "london");
   await expect(page.getByTestId("new-city-banner")).toHaveCount(0);

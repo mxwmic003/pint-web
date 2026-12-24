@@ -1,9 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-// Every page as a visitor (not signed in), at iPhone, Android and desktop sizes: it loads, the tab bar is there, nothing
-// is wider than the screen, and there are no errors in the browser console.
+// Every page as a visitor (not signed in), at iPhone, Android and desktop sizes: it loads, the tab bar is there (the new
+// navigation, 23 Dec: Explore · 🍺 · Market), nothing is wider than the screen, and there are no errors in the console.
 const PAGES = [
-  { path: "#/home", heading: "Pint Trader" },
   { path: "#/prices", heading: "Explore" },
   { path: "#/account/pubs/1", heading: "Your pub" },
   { path: "#/account/pubs", heading: "Manage my pubs" },
@@ -26,7 +25,8 @@ for (const { path, heading } of PAGES) {
 
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveCount(5);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Explore", "Market"]);
+    await expect(page.getByTestId("nav-pint")).toBeVisible();
     await page.waitForTimeout(1500); // let charts, maps and lists draw
     const tooWide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(tooWide, "page is wider than the screen").toBeLessThanOrEqual(0);
@@ -34,28 +34,6 @@ for (const { path, heading } of PAGES) {
     expect(errors.filter((e) => !/challenges\.cloudflare\.com|turnstile|Private Access Token/i.test(e))).toEqual([]);
   });
 }
-
-test("the tab bar matches the app: Home, Explore, Market, Wallet, Me", async ({ page }) => {
-  await page.goto("#/home");
-  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible();
-  const tabs = page.getByRole("navigation", { name: "Main" });
-  await expect(tabs.getByRole("link")).toHaveText(["Home", "Explore", "Market", "Wallet", "Me"]);
-  await expect(page.getByRole("link", { name: "Pint Stats" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Best rated/ })).toBeVisible();
-});
-
-test("Explore switches between the list and the map, and remembers", async ({ page }) => {
-  await page.goto("#/explore");
-  await expect(page.getByRole("heading", { level: 1, name: "Explore" })).toBeVisible();
-  await page.getByTestId("explore-toggle").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Explore: map" })).toBeAttached();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" }).click();
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }).click();
-  await expect(page).toHaveURL(/#\/map$/);
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" })).toHaveClass(/on/);
-  await page.getByTestId("explore-toggle").click();
-  await expect(page.getByRole("heading", { level: 1, name: "Explore" })).toBeVisible();
-});
 
 test("practice money is PC with the practice tag; real prices stay £", async ({ page }) => {
   await page.goto("#/market");
@@ -105,7 +83,8 @@ test("first visit: the welcome, then 4 skippable questions, then Create account;
   await expect(page.getByLabel("Home area")).toHaveValue(area);
 
   await page.goto("#/");
-  await expect(page.getByRole("heading", { level: 1, name: "Pint Trader" })).toBeVisible();
+  await expect(page).toHaveURL(/#\/map$/);                       // Home is the map (new navigation)
+  await expect(page.getByTestId("nav-pint")).toBeVisible();
   await expect(page.getByTestId("welcome")).toHaveCount(0);
 });
 
@@ -120,7 +99,7 @@ test("an existing account: Sign in on the welcome screen opens the sign-in form"
 test("Continue as guest: Home, and a nudge to sign up where an account is needed", async ({ page }) => {
   await page.goto("#/welcome");
   await page.getByRole("button", { name: "Continue as guest" }).click();
-  await expect(page).toHaveURL(/#\/home$/);
+  await expect(page).toHaveURL(/#\/map$/);                       // Home is the map (new navigation)
   await page.goto("#/friends");
   await page.getByTestId("sign-up-nudge").click();
   await expect(page.getByRole("tab", { name: "Create account", selected: true })).toBeVisible();
@@ -179,8 +158,9 @@ test("Explore: the floating List | Map switch and the Plan a crawl chip; on the 
   await expect(sw.getByRole("button", { name: "☰ List" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".explore-bar").getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
   const [s1, tabs, title] = [await box(".explore-switch"), await box("nav.tabbar"), await box("h1")];
-  expect(s1.y + s1.height).toBeLessThanOrEqual(tabs.y);                                   // just above the tab bar
-  expect(tabs.y - (s1.y + s1.height)).toBeLessThan(20);
+  const pint = await box("[data-testid='nav-pint']");                                     // the 🍺 rises above the bar
+  expect(s1.y + s1.height).toBeLessThanOrEqual(Math.min(tabs.y, pint.y));                 // just above the tab bar and the 🍺
+  expect(tabs.y - (s1.y + s1.height)).toBeLessThan(50);
   expect(Math.abs(s1.x + s1.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(2);  // centred
   expect((await box(".explore-bar")).y).toBeGreaterThan(title.y);                          // the chip is under the title
   if (await page.locator(".ask-bubble").count()) expect(apart(s1, await box(".ask-bubble"))).toBe(true);

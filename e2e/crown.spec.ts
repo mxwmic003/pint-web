@@ -1,6 +1,6 @@
 import { test, expect, devices, type Browser } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { authFile, mapIdle, testValue } from "./helpers";
+import { authFile, mapIdle, testValue, openForYou } from "./helpers";
 import { testKey, testUrl } from "./env";
 
 // 46b (Michael, 20 Dec; the app's CrownAndPopular.swift). The pub crown (recognition only), its opt-out in Me › Settings,
@@ -23,7 +23,7 @@ test("guests: Popular near you lists the server's pubs, most people first, and s
   const { context, page } = await guest(browser);
   const call = page.waitForRequest(/\/rpc\/popular_pubs/);
   await page.route(/\/rest\/v1\/rpc\/popular_pubs/, (route) => route.fulfill({ json: [{ pub_id: lamp, people: 4 }] }));
-  await page.goto("#/home");
+  await openForYou(page);
   expect((await call).postDataJSON() ?? {}).toEqual({});   // London: no arguments, and never a location
   const card = page.getByTestId("popular-near-you");
   await expect(card.getByRole("heading", { name: "Popular near you" })).toBeVisible();
@@ -39,7 +39,7 @@ test("guests: nothing popular yet means no card; signed in, never a card", async
   const g = await guest(browser);
   await g.page.route(/\/rest\/v1\/rpc\/popular_pubs/, (route) => route.fulfill({ json: [] }));
   const asked = g.page.waitForRequest(/\/rpc\/popular_pubs/);
-  await g.page.goto("#/home");
+  await openForYou(g.page);
   await asked;
   await expect(g.page.getByTestId("coming-next")).toBeVisible();   // the page has drawn
   await expect(g.page.getByTestId("popular-near-you")).toHaveCount(0);
@@ -48,7 +48,7 @@ test("guests: nothing popular yet means no card; signed in, never a card", async
   const s = await signedIn(browser);
   let calls = 0;
   await s.page.route(/\/rest\/v1\/rpc\/popular_pubs/, (route) => { calls++; return route.fulfill({ json: [{ pub_id: 1, people: 9 }] }); });
-  await s.page.goto("#/home");
+  await openForYou(s.page);
   await expect(s.page.getByTestId("coming-next")).toBeVisible();
   await expect(s.page.getByTestId("popular-near-you")).toHaveCount(0);
   expect(calls).toBe(0);
@@ -139,7 +139,7 @@ test("screenshots: Popular near you, the crown and its switch, light and dark", 
     const g = await guest(browser, scheme);
     await g.page.route(/\/rest\/v1\/rpc\/popular_pubs/, (route) => route.fulfill({ json: all.slice(0, 3).map((id, i) => ({ pub_id: id, people: 9 - i * 2 })) }));
     await g.page.route(/\/rest\/v1\/rpc\/pub_crown/, (route) => route.fulfill({ json: [{ name: "Sam", is_me: false }] }));
-    await g.page.goto("#/home");
+    await openForYou(g.page);
     await g.page.getByTestId("popular-near-you").screenshot({ path: `${SHOTS}/popular-${scheme}.png` });
     await g.page.goto(`#/prices/pub/${lamp}`);
     await g.page.getByTestId("pub-crown").screenshot({ path: `${SHOTS}/crown-${scheme}.png` });

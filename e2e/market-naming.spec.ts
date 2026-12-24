@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { accounts, authFile, testValue } from "./helpers";
+import { accounts, authFile, testValue, openForYou } from "./helpers";
 
 // Michael's 9 Dec decisions on the TEST project (38a): the MARKET column reads "5.12 PC", balances "≈ £… practice value,
 // not real money", the bar price line opens "Where to get <drink>" (each row opens the pub page), and Buy a pint opens
@@ -45,7 +45,7 @@ test("Home's practice portfolio card: PC and practice value, the move in green o
   testValue(`insert into sim_accounts (user_id, cash) select id, 100 from auth.users where email = :'a'
              on conflict (user_id, city_id) do nothing`, { a: accounts.A.email });
   await page.addInitScript(() => { try { localStorage.setItem("welcomeDone", "true"); } catch { /* */ } });
-  await page.goto("#/home");
+  await openForYou(page);
   const card = page.getByTestId("home-portfolio");
   await expect(card).toContainText("Practice portfolio");
   await expect(card).toContainText(/PC \d+\.\d\d/);
