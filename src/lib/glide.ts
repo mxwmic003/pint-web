@@ -41,9 +41,12 @@ export function useGlide<T extends HTMLElement>(memory?: string) {
       place(box.classList.contains("glide-ready"));
     }
     // follow the chosen item as it changes, and the size as the text or screen changes
-    const watch = new MutationObserver(() => place(true));
+    // (not the box's own class: place() changes that, and watching it would loop for ever)
+    const watch = new MutationObserver((records) => { if (records.some((r) => r.target !== box)) place(true); });
     watch.observe(box, { subtree: true, attributes: true, attributeFilter: ["class", "aria-pressed", "aria-selected", "aria-checked", "aria-expanded"] });
-    const resize = new ResizeObserver(() => place(false));
+    // a new observer reports the size once at the start: skip that one (it would stop a glide that's just begun)
+    let first = true;
+    const resize = new ResizeObserver(() => { if (first) { first = false; return; } place(false); });
     resize.observe(box);
     return () => { watch.disconnect(); resize.disconnect(); };
   });
