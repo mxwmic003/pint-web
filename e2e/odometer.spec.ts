@@ -25,7 +25,9 @@ async function scout(browser: import("@playwright/test").Browser, opts: Paramete
   const points = page.getByTestId("scout-points");
   await expect(points).toHaveText(/^\d+$/);
   const before = Number(await points.textContent());
-  const more = async () => { await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); };
+  // leave and come back (hash links, the app stays loaded): the cached points show at once, then the page's own
+  // fetch brings the new number, so the same Odometer rolls from one to the other
+  const more = async () => { await page.goto("#/account"); await page.goto("#/account/price-scout"); };
   return { context, page, points, before, more };
 }
 
@@ -36,17 +38,17 @@ for (const scheme of ["light", "dark"] as const) {
     const hero = page.locator(".hero").first();
     await hero.screenshot({ path: `${SHOTS}/after-before-${scheme}.png` });
     await more();
-    await expect(points).toHaveText(String(before + 15));
-    const units = page.locator(".odo-col").last();
-    expect(await units.evaluate((e) => getComputedStyle(e, "::before").transitionDuration)).toBe("0.45s");
+    // while it changes, the rolling digits lie over the number and turn with the expressive spring
+    const odo = page.locator(".hero .odo").first();
+    await expect(odo).toHaveAttribute("data-rolling", "1", { timeout: 10_000 });
+    expect(await odo.locator(".odo-col").last().evaluate((e) => getComputedStyle(e, "::before").transitionDuration)).toBe("0.45s");
     await page.waitForTimeout(150);
     await hero.screenshot({ path: `${SHOTS}/after-rolling-${scheme}.png` });
-    await page.waitForTimeout(600);
+    // then plain text again: the number once
+    await expect(odo).not.toHaveAttribute("data-rolling", "1");
+    await expect(points).toHaveText(String(before + 15));
+    expect(await odo.innerText()).toBe(String(before + 15));
     await hero.screenshot({ path: `${SHOTS}/after-done-${scheme}.png` });
-    // the rolled digits show the right number: each column's offset is its digit
-    const shown = await page.locator(".odo").first().evaluate((o) => [...o.querySelectorAll<HTMLElement>(".odo-col, .odo-char")]
-      .map((e) => e.classList.contains("odo-char") ? e.dataset.c : e.style.getPropertyValue("--d")).join(""));
-    expect(shown).toBe(String(before + 15));
     expect(describeFails(await contrastFails(page)), "contrast").toBe("");
     await context.close();
   });
@@ -56,7 +58,7 @@ test("Reduce Motion: the new number at once", async ({ browser }) => {
   const { context, page, points, before, more } = await scout(browser, { reducedMotion: "reduce" });
   await more();
   await expect(points).toHaveText(String(before + 15));
-  expect(await page.locator(".odo-col").last().evaluate((e) => getComputedStyle(e, "::before").transitionDuration)).toBe("0s");
+  await expect(page.locator(".odo-roll")).toHaveCount(0);   // never the rolling picture
   await context.close();
 });
 
