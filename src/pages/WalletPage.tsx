@@ -5,6 +5,7 @@ import { gbp } from "../lib/format";
 import { fetchCreditBalance, fetchMyPints, isUsable, pubName, saving, statusLabel, total, type HeldPint } from "../lib/wallet";
 import { PageHeader } from "../components/PageHeader";
 import { NEW_NAV } from "../nav/flag";
+import { Odometer } from "../components/Odometer";
 
 export const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
 
@@ -53,7 +54,7 @@ export function WalletPage() {
       {held.length > 0 && (
         <>
           <p className="muted small" data-testid="wallet-summary">
-            {count} {count === 1 ? "pint" : "pints"} held · worth {gbp(heldValue)}{saved > 0 ? ` · saved ${gbp(saved)}` : ""}
+            <Odometer text={String(count)} /> {count === 1 ? "pint" : "pints"} held · worth <Odometer text={gbp(heldValue)} />{saved > 0 ? ` · saved ${gbp(saved)}` : ""}
           </p>
           {held.map((v) => <HeldCard key={v.id} pint={v} />)}
         </>
