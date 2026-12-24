@@ -106,7 +106,7 @@ html[data-look="glass"] body::before, html[data-look="board"] body::before {
   content: ""; position: fixed; inset: -2px; z-index: -2; pointer-events: none; background: var(--k-glass-bg);
 }
 .k-lights { position: fixed; inset: 0; z-index: -1; background: var(--k-board-bg); opacity: 0; pointer-events: none;
-  transition: opacity var(--k-fade) ease; }
+  transition: opacity var(--k-fade) var(--ease-standard); }
 html[data-look="board"] .k-lights { opacity: 1; }
 html[data-look="plain"] .k-lights { display: none; }
 
@@ -160,7 +160,7 @@ html[data-look="board"] :focus-visible { outline-color: var(--k-amber); }
 html[data-look="glass"] .tabbar, html[data-look="board"] .tabbar {
   left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 66px; border-radius: 22px;
   padding: 0 6px; border: 1px solid var(--line); background: var(--k-tabbar-glass);
-  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) ease;
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) var(--ease-standard);
 }
 html[data-look="board"] .tabbar { background: var(--k-tabbar-board); border-color: var(--k-board-line-2); }
 html[data-look="glass"] .tab, html[data-look="board"] .tab { height: 66px; color: rgba(255, 246, 224, .86); font: 700 12px var(--k-font); }
@@ -398,7 +398,7 @@ html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color:
 /* Me: each panel is one tappable card: no underlined words, the chevron on the right, a highlight on hover (mouse
    only, so it never sticks after a tap on a phone) and a press on tap */
 html[data-look] :is(a.card-link, a.banner, a.link-row) { text-decoration: none; -webkit-tap-highlight-color: transparent;
-  transition: box-shadow .15s ease, transform .1s ease; }
+  transition: box-shadow var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 html[data-look] :is(a.card-link, a.banner, a.link-row) * { text-decoration: none; }
 a.me-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; }
 .me-card-body { display: grid; gap: 4px; min-width: 0; }
@@ -591,7 +591,7 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 .pin-head { fill: #FFFFFF; }
 .mug-count { font: 700 7.5px var(--k-mono, monospace); fill: #2A1706; }
 /* the beer rises into the mug as it appears (0.45 s ease-out); never with reduced motion */
-.pin-pour { animation: pin-pour .45s ease-out both; }
+.pin-pour { animation: pin-pour var(--motion-expressive) var(--ease-expressive) both; }
 @keyframes pin-pour { from { transform: translateY(21px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pin-pour { animation: none; } }
 .map-pint-price { padding: 2px 6px; border-radius: 8px; background: #FFFFFF; color: #2A1706; border: 2px solid var(--k-amber, #FFB81C);

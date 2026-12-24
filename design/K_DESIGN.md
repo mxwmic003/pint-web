@@ -223,6 +223,11 @@ Standard. Items marked *to decide* are open questions for Michael (see `design/S
 - **The pour loader instead of skeletons (§5.1 #5, §8 "no skeleton loaders").** *To decide.* The pour is a signature
   moment and stays for the first load and the Welcome; the audit proposes skeletons for lists and cards so screens
   don't jump.
+- **Design K's own timings (§5 motion tokens).** Kept (24 Dec, design batch 1): every UI transition uses
+  `--motion-micro / standard / expressive / exit` (the same values as the app's KMotion), but the signature loops and
+  ticks keep their own: the split-flap tick (60–70 ms), the pour (1.8 s loop), the bubbles (6 s / 14 s), the Market
+  ticker (18 s), the QR countdown ring (1 s linear, real time) and "lights dim" (400 ms crossfade, 9 Dec). All of them
+  stop with Reduce Motion. `src/lib/motion.test.ts` fails on any other raw duration.
 - **Split-flap name and pour repeating every 20 s on Home and Welcome (§1.3 "small moments, not wallpaper").** Kept:
   Michael's 9 Dec choice; paused in the background and off with Reduce Motion. *To decide* whether Home keeps the repeat.
 - **Bubbles behind every glass screen (§1.3).** *To decide*: the Standard keeps personality to welcome, loading and one
