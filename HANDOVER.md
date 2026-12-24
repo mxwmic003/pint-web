@@ -69,13 +69,11 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 Standard: CLAUDE.md "Design" section, K_DESIGN.md header + "Deliberate exceptions", `design/STANDARD_AUDIT.md`
 (merged, main `78f235a`); posted to Chat 2 for comparison (inbox 24 Dec). Chat 2 posted the AI-core names (inbox
 23 Dec; TEST only until they say 47a–47f are live).
-In progress: branch `tests-new-nav` (worktree ../pint-web-tests): the test build now follows NEW_NAV_LIVE (newNav=0
-opts a test out), sign-in lands on the map. Full-suite run to find what breaks: `logs/tests-new-nav-1.log` there.
-Run 1 (24 Dec 02:42): 168 passed, 81 failed (52 in screens.spec: the old 5-link tab bar). Fixed in WIP `f27b4a0`: helpers
-openForYou()/findMe(); old Home tests now open For you over the map; deleted the tests of screens that are gone (Home's
-name flip x4, old tab bar x2, "switch off" in newnav). Two real bugs found and fixed: the share and filter sheets sat
-under the new nav (now portalled to body), and the new tab bar didn't step aside while typing. Next: rerun in a queue
-session ("Pint Trader web"), fix, merge to main (publishes), live check, `session end`.
+Done 24 Dec: tests on the new navigation, merged and published (main 96345a3, Publish green 09:28). Full suite 233
+passed + the last 4 fixed (25/25); logs in ../pint-web-tests/logs/tests-new-nav-{1,2,3}.log (git-ignored). Two live bugs
+fixed in it: share/filter sheets under the new nav, and the new tab bar not hiding while typing. Deleted tests of screens
+that are gone (Home's name flip x4, old tab bar x2, newnav "switch off"). Live check due ~09:38.
+Design audit compared with Chat 2 (inbox d36b8ee): same list; agreed shared motion/token names before building.
 
 1. Fix the failures, priority: sign-up, rate a pint, report a price, Wallet, Market; delete tests of screens that no
    longer exist (old Home, Explore start, old tab bar); full suite; merge (Michael: at Medium).
