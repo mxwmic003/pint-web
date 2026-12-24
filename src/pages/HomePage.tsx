@@ -25,6 +25,7 @@ import { useFriendsMe } from "./FriendsPage";
 import { ComingNextCard, YourLocals } from "../components/Unlocks";
 import { useUnlocks } from "../lib/unlocks";
 import { PopularNearYou } from "../components/Crown";
+import { PubLink } from "../components/PubLink";
 
 // Home (2 Dec, the app's HomeView): prices near you, the best deal, the pub you're at with "I'm here", "Check in" and
 // "Rate" one tap away, Best rated and Pint Stats. Where you are is worked out in the browser and never sent.
@@ -134,11 +135,11 @@ function NearYouCard({ pub, metres: m, radius }: { pub: Pub; metres: number; rad
 
   return (
     <section className="card k-hero" data-testid="home-near-pub">
-      <Link to={`/prices/pub/${pub.id}`} className="link-row">
+      <PubLink pubId={pub.id} className="link-row">
         <span className="label-accent block">{isHere ? "You're near" : `Nearest pub · ${Math.round(m)} m`}</span>
         <strong className="block">{pub.name}</strong>
         <span className="muted small block">{pub.address ?? pub.area ?? ""}</span>
-      </Link>
+      </PubLink>
       {isHere && (
         <div className="near-actions">
           <button type="button" className="secondary small" data-testid="home-im-here" onClick={imHere} disabled={checking}>{checking ? "Checking…" : "📍 I'm here"}</button>
@@ -169,10 +170,10 @@ function RateWhereYouveBeen() {
       <ul className="rows">
         {visits.data.map((v) => (
           <li key={v.pub_id}>
-            <Link className="link-row row-between" to={`/prices/pub/${v.pub_id}?rate=1`} data-testid={`rate-been-${v.pub}`}>
+            <PubLink className="link-row row-between" pubId={v.pub_id} to={`/prices/pub/${v.pub_id}?rate=1`} data-testid={`rate-been-${v.pub}`}>
               <span><strong className="block">{v.pub}</strong><span className="muted small">{ago(v.last_at)}{v.rated_pints > 0 ? ` · ${v.rated_pints} rated` : ""}</span></span>
               <span className="strong accent">⭐ Rate</span>
-            </Link>
+            </PubLink>
           </li>
         ))}
       </ul>

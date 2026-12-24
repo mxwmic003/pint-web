@@ -1,10 +1,10 @@
-import { Link } from "react-router";
 import { distanceText, featured, isDeal, livePrice, metres, NO_PRICE_YET, type Pub } from "../lib/pubs";
 import { money, type City } from "../lib/city";
 import { CityPrice } from "./CityPrice";
 import type { Match } from "../lib/filters";
 import { listLine, sportIcon, isOn } from "../lib/matchday";
 import { useScreenings } from "../lib/pubHooks";
+import { PubLink } from "./PubLink";
 
 /** One row in the Prices list (the app's PubRow): pint glass, name, featured pint, distance, price, DEAL */
 export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { lat: number; lng: number } | null; match?: Match }) {
@@ -12,7 +12,7 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
   const game = useScreenings().get(pub.id)?.[0];
   return (
     <li>
-      <Link to={`/prices/pub/${pub.id}`} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : `, ${NO_PRICE_YET}`}`}>
+      <PubLink pubId={pub.id} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : `, ${NO_PRICE_YET}`}`}>
         <span className={`pint-badge${pint ? "" : " empty"}`} aria-hidden="true">🍺</span>
         <span className="grow">
           <span className="row-title block">{pub.name}</span>
@@ -31,7 +31,7 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
             {isDeal(pint) && <span className="deal-tag">DEAL</span>}
           </span>
         ) : <span className="muted small no-price-yet" data-testid="no-price-yet">{NO_PRICE_YET}</span>}
-      </Link>
+      </PubLink>
     </li>
   );
 }

@@ -667,3 +667,15 @@ html[data-look] .maplibregl-ctrl-attrib, html[data-look] .maplibregl-ctrl-attrib
 html[data-look] main .map-page p.map-note.notice { background: rgba(26, 15, 5, .94); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .45); }
 /* Tags (LIVE on news): the muted cream on its tint was 4.2:1 in stout; full text colour */
 html[data-look="glass"] .tag { color: var(--k-on-glass); background: rgba(26, 15, 5, .4); }
+
+/* A pub card grows into its pub page (design batch 1, item 7; src/components/PubLink.tsx): the shared "pub-card"
+   moves with the expressive spring; the rest of the screen crossfades. No View Transitions (html[data-no-vt], set in
+   PubLink.tsx): the page's top fades in (--motion-standard). Reduce Motion: no movement (the rule above), and a plain 150 ms fade in place of the grow. */
+.k-pub-top { display: flex; flex-direction: column; gap: 16px; }
+::view-transition-group(pub-card) { animation-duration: var(--motion-expressive); animation-timing-function: var(--ease-expressive); }
+::view-transition-old(pub-card), ::view-transition-new(pub-card) { animation-duration: var(--motion-standard); height: 100%; object-fit: cover; object-position: top; }
+html[data-no-vt] .pub-enter { animation: pub-enter var(--motion-standard) var(--ease-standard) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pub-enter { animation: pub-enter var(--motion-fade) linear both; }
+}
+@keyframes pub-enter { from { opacity: 0; } }

@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
 import { money, type City } from "../lib/city";
 import { loadTaste, picks, saveTaste } from "../lib/forYou";
 import { useFeatureList, useMatchInputs } from "../lib/pubHooks";
 import type { Pub } from "../lib/pubs";
+import { PubLink } from "./PubLink";
 
 /** Home > For you: up to 3 picks worked out in this browser from what you like, with "Why this?" and "Not for me" */
 export function ForYou({ pubs, at, city }: { pubs: Pub[]; at: { lat: number; lng: number } | null; city: City }) {
@@ -21,10 +21,10 @@ export function ForYou({ pubs, at, city }: { pubs: Pub[]; at: { lat: number; lng
       <ul className="rows">
         {chosen.map(({ pub, reasons }) => (
           <li key={pub.id} data-testid="for-you-pick" className="stack-s">
-            <Link className="link-row" to={`/prices/pub/${pub.id}`}>
+            <PubLink className="link-row" pubId={pub.id}>
               <strong className="block">{pub.name}</strong>
               {pub.drinks[0] && <span className="muted small">{pub.drinks[0].name} {money(pub.drinks[0].price, city)}</span>}
-            </Link>
+            </PubLink>
             {why === pub.id && <p className="small accent" data-testid="why-this">{reasons.join(" · ")}</p>}
             <div className="button-row start">
               <button className="link small" onClick={() => setWhy(why === pub.id ? null : pub.id)}>{why === pub.id ? "Hide why" : "Why this?"}</button>
