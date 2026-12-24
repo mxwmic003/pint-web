@@ -23,30 +23,30 @@ for (const scheme of ["light", "dark"] as const) {
     const { context, page } = await phone(browser, { colorScheme: scheme });
     await show(page, { text: "Copied", ms: 60_000 });
     await show(page, { text: "Deal added.", ms: 60_000 });
-    await show(page, { text: "Saved 7/10", ms: 60_000, action: { label: "Undo", run: () => {} } });
+    await page.evaluate(() => (window as unknown as { __toast: (t: unknown) => number }).__toast({ text: "Saved 7/10", ms: 60_000, action: { label: "Undo", run: () => {} } }));
     const cards = page.getByTestId("toast");
     await expect(cards).toHaveCount(3);
     const stack = page.getByTestId("toasts");
     await expect(stack).not.toHaveAttribute("data-open", "1");
-    // closed: the newest in front, the older two peek out above it, smaller
-    await expect(cards.nth(2)).toHaveAttribute("data-depth", "0");
-    await expect(cards.nth(0)).toHaveAttribute("data-depth", "2");
+    // closed: the newest in front (first in the page), the older two peek out above it, smaller
+    await expect(cards.nth(0)).toHaveAttribute("data-depth", "0");
+    await expect(cards.nth(2)).toHaveAttribute("data-depth", "2");
     await page.waitForTimeout(400);
-    const front = (await cards.nth(2).boundingBox())!, back = (await cards.nth(0).boundingBox())!;
+    const front = (await cards.nth(0).boundingBox())!, back = (await cards.nth(2).boundingBox())!;
     expect(back.y).toBeLessThan(front.y);
     expect(front.y - back.y).toBeLessThan(30);
     expect(back.width).toBeLessThan(front.width);
     await page.screenshot({ path: `${SHOTS}/after-closed-${scheme}.png` });
     // only the front one is read out and reachable while closed
     await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
-    await expect(cards.nth(0)).toHaveAttribute("aria-hidden", "true");
+    await expect(cards.nth(2)).toHaveAttribute("aria-hidden", "true");
     // a tap opens it out into a column
-    await cards.nth(2).locator(".toast-text").tap();
+    await cards.nth(0).locator(".toast-text").tap();
     await expect(stack).toHaveAttribute("data-open", "1");
     await page.waitForTimeout(400);
     const open = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
-    expect(open[1].y + open[1].height).toBeLessThanOrEqual(open[2].y + 1);
-    expect(open[0].y + open[0].height).toBeLessThanOrEqual(open[1].y + 1);
+    expect(open[1].y + open[1].height).toBeLessThanOrEqual(open[0].y + 1);   // older ones above the newest
+    expect(open[2].y + open[2].height).toBeLessThanOrEqual(open[1].y + 1);
     await page.screenshot({ path: `${SHOTS}/after-open-${scheme}.png` });
     expect(describeFails(await contrastFails(page)), "contrast").toBe("");
     await context.close();
