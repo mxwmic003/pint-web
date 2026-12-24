@@ -65,17 +65,18 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-(23 Dec 18:33) **Published: main `a6668fa`** = release-23dec: new navigation on (`NEW_NAV_LIVE`; the test build shows it
-only when a test asks, `src/nav/flag.ts`), progression (46a), crown + Popular near you + crowns on pins (46b, checked
-read-only on live first), I'd buy here (PARITY 4), menu/receipt photos (PARITY 5). Full suite 251/251 before publishing
-(logs/full-e2e-23dec-2.log, git-ignored, in this folder). Chat 2 told (inbox 18:35). Branch clean-up done: 50 merged
-branches deleted on GitHub, merged local branches and worktrees removed. Left: nav-proto (kept), design-k and
-queue-tidy (unmerged, asked Michael).
-Live check 18:45: 50/50 passed (~/Projects/pint-web-safety-logs/2026-12-23_1845-release.log).
-3. Watch the inbox (Chat 2 ticks PARITY.md 4 and 5).
+(24 Dec) Done: design-k and queue-tidy deleted (main already had K_DESIGN.md and the reference screens). Design
+Standard: CLAUDE.md "Design" section, K_DESIGN.md header + "Deliberate exceptions", `design/STANDARD_AUDIT.md`
+(merged, main `78f235a`); posted to Chat 2 for comparison (inbox 24 Dec). Chat 2 posted the AI-core names (inbox
+23 Dec; TEST only until they say 47a–47f are live).
+In progress: branch `tests-new-nav` (worktree ../pint-web-tests): the test build now follows NEW_NAV_LIVE (newNav=0
+opts a test out), sign-in lands on the map. Full-suite run to find what breaks: `logs/tests-new-nav-1.log` there.
 
-1. Michael's answer on design-k / queue-tidy (delete or merge).
-2. AI core at High once Chat 2 posts AI_CORE_PLAN.md names (not written yet, 23 Dec).
+1. Fix the failures, priority: sign-up, rate a pint, report a price, Wallet, Market; delete tests of screens that no
+   longer exist (old Home, Explore start, old tab bar); full suite; merge (Michael: at Medium).
+2. Compare design audits with Chat 2 when theirs arrives; agree item names so fixes ship on both.
+3. AI core web side at High (Michael switches): recommend(), drink_scores, taste opt-in + Me › What we think you like,
+   my_experience card order, alerts list, assistant (not deployed yet), my_credibility line, parse-search 503 fallback.
 
 ## Rules that bite
 
