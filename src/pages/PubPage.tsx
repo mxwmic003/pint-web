@@ -1,5 +1,8 @@
 import { useMyPubRoles } from "./OwnerPage";
 import { useEffect, useMemo, useState } from "react";
+import { PourLoader } from "../components/k/PourLoader";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PUB_CARD, pubFromCache, shrinkingBack, usePubCardName, viewTransitions } from "../components/PubLink";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { pubOpened } from "../lib/unlocks";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -43,7 +46,12 @@ export function PubPage() {
   useEffect(() => { pubOpened(id); }, [id]);   // Your locals (46a): counted in this browser only, never sent
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { session } = useAuth();
-  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  const qc = useQueryClient();
+  // the pub as the list already had it shows at once (the card grows into it), then the page's own fetch replaces it
+  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000,
+    placeholderData: () => pubFromCache(qc, id) });
+  const grow = usePubCardName(id);
+  const top = useRef<HTMLDivElement>(null);
   const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
@@ -75,12 +83,15 @@ export function PubPage() {
     <div className="stack k-pub content-in">
       <NudgeTaste pub={p} />
       {/* KPub (k-reference-2): the name with "I'm here" on the right, where/open, the score, then what's on as chips */}
+      <div className="k-pub-top pub-enter" ref={top} style={grow} data-testid="pub-top">
       <PageHeader title={p.name} back="/explore" backLabel="Explore"
+        backTransition={viewTransitions()} onBack={() => { if (top.current) top.current.style.viewTransitionName = PUB_CARD; shrinkingBack(p.id); }}
         action={session ? <button type="button" className="k-here-button" onClick={() => setHere((n) => n + 1)}>I'm here</button> : undefined} />
       <div className="k-pub-facts">
         <p className="k-pub-where">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}
           {" · "}<a className="strong" href={directions} target="_blank" rel="noreferrer">Directions</a></p>
         <PubScoreLine pubId={p.id} />
+      </div>
       </div>
       <PubChips pub={p} />
       <PintsHere pubId={p.id} />

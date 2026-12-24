@@ -7,6 +7,7 @@ import { areasMatching, fetchAreaPoints, fetchPubsIn, metres } from "../lib/pubs
 import { serverMessage } from "../lib/sim";
 import { deleteMyRating, fetchBestRated, fetchMyRatings, fetchRatedDrinks, noteTitle, searchDrinkNames } from "../lib/ratings";
 import { Card, PageHeader } from "../components/PageHeader";
+import { PubLink } from "../components/PubLink";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -131,11 +132,11 @@ export function BestRatedPage() {
         <ol className="rows best">
           {(rows.data ?? []).map((r) => (
             <li key={r.pub_id}>
-              <Link className="link-row row" to={`/prices/pub/${r.pub_id}`} aria-label={`${r.place}. ${r.pub}, ${r.score.toFixed(1)}`}>
+              <PubLink className="link-row row" pubId={r.pub_id} aria-label={`${r.place}. ${r.pub}, ${r.score.toFixed(1)}`}>
                 <span className="place mono accent">{r.place}</span>
                 <span className="grow"><span className="row-title block">{r.pub}</span><span className="muted small">{r.area ?? ""} · {r.raters} ratings</span></span>
                 <span className="mono strong">{r.score.toFixed(1)}</span>
-              </Link>
+              </PubLink>
             </li>
           ))}
         </ol>

@@ -14,6 +14,7 @@ import { ShareButton } from "../components/ShareCard";
 import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { useAuth } from "../lib/auth";
 import { useStartCash } from "../lib/pubHooks";
+import { PubLink } from "../components/PubLink";
 
 // Pint Stats (the app's PintStatsView): the city's pint prices and the practice market, worked out every hour, each
 // card shareable as a picture.
@@ -204,9 +205,9 @@ function PintList({ title, subtitle, kicker, pints, priced, city }: { title: str
     <StatCard title={title} subtitle={subtitle} share={share} basedOn={`Out of ${pubsText(priced)}`}>
       <ul className="rows">
         {pints.slice(0, 10).map((p) => (
-          <li key={p.pub_id}><Link className="link-row row compact" to={`/prices/pub/${p.pub_id}`}>
+          <li key={p.pub_id}><PubLink className="link-row row compact" pubId={p.pub_id}>
             <span className="grow"><span className="strong block">{p.pub}{p.on_app && <span className="tag"> ON APP</span>}</span><span className="muted small">{p.drink}{p.area ? ` · ${p.area}` : ""}</span></span>
-            <span className="mono strong">{money(p.price, city)}</span></Link></li>
+            <span className="mono strong">{money(p.price, city)}</span></PubLink></li>
         ))}
       </ul>
     </StatCard>
@@ -224,9 +225,9 @@ function BestValue({ pubs, city }: { pubs: ValuePub[]; city: City }) {
       basedOn="Pubs with 3 or more comparable pints">
       {pubs.length === 0 ? <p className="muted small">Not enough pubs to compare yet.</p> : (
         <ul className="rows">{pubs.slice(0, 10).map((p) => (
-          <li key={p.pub_id}><Link className="link-row row compact" to={`/prices/pub/${p.pub_id}`}>
+          <li key={p.pub_id}><PubLink className="link-row row compact" pubId={p.pub_id}>
             <span className="grow"><span className="strong block">{p.pub}</span><span className="muted small">{p.area ?? ""} · {p.drinks} pints compared</span></span>
-            <span className={`mono strong ${p.vs_london_pct < 0 ? "down" : "up"}`}>{valueText(p.vs_london_pct, true)}</span></Link></li>
+            <span className={`mono strong ${p.vs_london_pct < 0 ? "down" : "up"}`}>{valueText(p.vs_london_pct, true)}</span></PubLink></li>
         ))}</ul>
       )}
     </StatCard>
@@ -313,9 +314,9 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
           rows: wanted.slice(1, 6).map((w) => [w.pub, `${w.people} people`]), basedOn: '"I\'d buy here" taps and bids' } : null}>
         {wanted.length === 0 ? <p className="muted small">No bids yet. Tap "I'd buy here" on a pub not on Pint Trader.</p> : (
           <ul className="rows">{wanted.map((w) => (
-            <li key={w.pub_id}><Link className="link-row row compact" to={`/prices/pub/${w.pub_id}`}>
+            <li key={w.pub_id}><PubLink className="link-row row compact" pubId={w.pub_id}>
               <span className="grow"><span className="strong block">{w.pub}</span><span className="muted small">{w.area ?? ""}{w.top_drink ? ` · mostly ${w.top_drink}` : ""}</span></span>
-              <span className="muted small">{w.people} {w.people === 1 ? "person" : "people"}</span></Link></li>
+              <span className="muted small">{w.people} {w.people === 1 ? "person" : "people"}</span></PubLink></li>
           ))}</ul>
         )}
       </StatCard>

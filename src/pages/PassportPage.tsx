@@ -6,6 +6,7 @@ import { serverMessage } from "../lib/sim";
 import { PageHeader } from "../components/PageHeader";
 import { useCity } from "../lib/city";
 import { fetchAreaLabels } from "../lib/pubs";
+import { PubLink } from "../components/PubLink";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -84,10 +85,10 @@ export function PassportPage() {
           <ul className="rows">
             {a.stamps.map((s) => (
               <li key={s.pub_id} data-testid="passport-stamp">
-                <Link className="link-row row" to={`/prices/pub/${s.pub_id}`}>
+                <PubLink className="link-row row" pubId={s.pub_id}>
                   <span className="accent" aria-hidden="true">{proofIcon(s.proof)}</span>
                   <span className="grow"><span className="block">{s.pub}</span><span className="muted small">{proofWords(s.proof)} · {day(s.first_at)}</span></span>
-                </Link>
+                </PubLink>
               </li>
             ))}
           </ul>
