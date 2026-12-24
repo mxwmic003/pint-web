@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { Toggle } from "./Toggle";
 import { useCity } from "../lib/city";
 import { useStartCash } from "../lib/pubHooks";
+import { toast } from "../lib/toast";
 
 // "Show my name on the leaderboard" (off by default: you show as "Anonymous trader"). The server checks every name.
 export function LeaderboardNameControl() {
@@ -19,7 +20,6 @@ export function LeaderboardNameControl() {
   const [name, setName] = useState("");
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
 
   function apply(s: LeaderboardSetting) {
     setSetting(s);
@@ -50,10 +50,10 @@ export function LeaderboardNameControl() {
     try {
       apply(await saveLeaderboardName(show, name.trim()));
       setMessage(null);
-      setSaved(show ? `Saved: you show as "${name.trim()}".` : "Saved: you show as \"Anonymous trader\".");
+      toast(show ? `Saved: you show as "${name.trim()}".` : "Saved: you show as \"Anonymous trader\".");
       queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
       queryClient.invalidateQueries({ queryKey: ["weekend_cup"] });
-    } catch (e) { setMessage(serverMessage(e)); setSaved(null); } finally { setWorking(false); }
+    } catch (e) { setMessage(serverMessage(e)); } finally { setWorking(false); }
   }
 
   if (!loaded) return <PourLoader label="Loading…" />;
@@ -80,7 +80,6 @@ export function LeaderboardNameControl() {
       )}
       {changed && <button className="primary" disabled={working} onClick={save}>{working ? "Saving…" : "Save"}</button>}
       {message && <p className="error">{message}</p>}
-      {saved && !changed && <p className="good small">{saved}</p>}
     </div>
   );
 }

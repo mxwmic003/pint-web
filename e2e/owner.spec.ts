@@ -46,13 +46,13 @@ test("prices: limits, then save", async ({ page }) => {
   const changed = (Number(before) + 0.1).toFixed(2);
   await guinness.fill(changed);
   await page.getByRole("button", { name: "Save prices" }).tap();   // a tap: WebKit's phone mode sometimes drops a mouse click
-  await expect(page.getByRole("status")).toHaveText("Saved ✓");
+  await expect(page.getByTestId("toast")).toHaveText("Saved ✓");   // a toast (design batch 1, item 6)
   await page.reload();
   await expect(page.getByLabel("Guinness price")).toHaveValue(changed);
   // put it back
   await page.getByLabel("Guinness price").fill(before);
   await page.getByRole("button", { name: "Save prices" }).tap();   // a tap: WebKit's phone mode sometimes drops a mouse click
-  await expect(page.getByRole("status")).toHaveText("Saved ✓");
+  await expect(page.getByTestId("toast")).toHaveText("Saved ✓");   // a toast (design batch 1, item 6)
 });
 
 test("deals: add one for right now, switch it off, delete it", async ({ page }) => {

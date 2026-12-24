@@ -9,6 +9,7 @@ import { useAuth } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { useCity } from "../lib/city";
+import { toast } from "../lib/toast";
 
 const DISCLAIMER = "Practice market news is made up to move the practice market. It isn't real news.";
 
@@ -39,7 +40,7 @@ function StoryActions({ item, showComments = true }: { item: NewsItem; showComme
     const url = `${location.origin}${location.pathname}#/market/news/${item.id}`;
     try {
       if (navigator.share) await navigator.share({ text, url });
-      else { await navigator.clipboard.writeText(`${text} ${url}`); setNote("Copied to share."); }
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setNote(null); toast("Copied to share."); }
     } catch { /* cancelled */ }
   }
 

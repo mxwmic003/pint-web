@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LIVE_SQL } from "../config";
+import { dismissToastKey, toast } from "../lib/toast";
 
 // Pour to rate (NAV_PROTO.md, phase 1): slide a finger up the glass; the beer level is the score, 1–10 on the glass
 // (Michael 16 Dec: 1 = undrinkable, 10 = perfect; the lowest pour counts as 1). The server stays 0–10, so no SQL; an old
@@ -8,11 +9,11 @@ import { LIVE_SQL } from "../config";
 // beer jumps to its level, no pouring. Haptics are app-only (Michael 16 Dec). Freshness (the foam) waits for its SQL.
 // Saving (Michael 17 Dec; wording from Chat 2's inbox 01:45, the same on the app): no Save button. Lifting your finger
 // off the glass saves at once; the keyboard, VoiceOver, − / + and the head (Flat / OK / Fresh) save about 1 s after the
-// last change (one call). Then "Saved 7/10 · Undo" ("Saved 7/10 (unverified)" with no proof of a visit) shows for 5 s
-// (longer while Undo has focus or the pointer is on it), and screen readers hear "Saved, 7 out of 10". Undo puts back
+// last change (one call). Then the toast "Saved 7/10 · Undo" ("Saved 7/10 (unverified)" with no proof of a visit) shows for 5 s
+// (longer while the toast stack is open; it stays after the sheet closes), and screen readers hear "Saved, 7 out of 10". Undo puts back
 // the rating from before ("Undone, back to 7 out of 10"), or removes a new one ("Undone, rating removed"). Picking a
 // drink saves nothing until you change something. Closing the sheet or going Back saves at once anything still waiting.
-export const POUR_SAVE_MS = 0, KEYS_SAVE_MS = 1000, UNDO_MS = 5000;
+export const POUR_SAVE_MS = 0, KEYS_SAVE_MS = 1000;   // "Saved 7/10 · Undo" is a toast: 5 s (TOAST_MS)
 export const FRESHNESS = ["Flat", "OK", "Fresh"] as const;   // 45a: 0 = flat, 1 = OK, 2 = fresh (higher is fresher)
 const H = 220, TOP = 24, BOTTOM = 206, FOAM = [6, 14, 24], SPAN = BOTTOM - TOP - 26;
 
@@ -36,18 +37,14 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
   // what the server has now, and what Undo would put back
   const confirmed = useRef<Poured | null>(initial == null ? null : { score: initial, freshness: initialFreshness });
   const undoTo = useRef<Poured | null>(null);
-  const [saved, setSaved] = useState<number | null>(null);        // the score in "Saved 7/10 · Undo", while it shows
   const [said, setSaid] = useState("");                           // what screen readers hear
   const [problem, setProblem] = useState<string | null>(null);
   const changedBy = useRef<"pour" | "keys" | null>(null);         // null = not a change to save (first show, Undo)
   const mode = useRef<"pour" | "foam" | null>(null);                // a finger on the glass
   const saveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pending = useRef<Poured | null>(null);
-  const holdBar = useRef(false);                                  // Undo has focus or the pointer: keep the bar
-  const live = useRef({ onSave, onUndo }); live.current = { onSave, onUndo };
+  const live = useRef({ onSave, onUndo, unverified, undo: async () => {} }); live.current = { onSave, onUndo, unverified, undo: () => undo() };
 
-  const hideSoon = () => { clearTimeout(hideTimer.current); hideTimer.current = setTimeout(() => { if (!holdBar.current) setSaved(null); }, UNDO_MS); };
   const save = async (p: Poured) => {
     if (confirmed.current && confirmed.current.score === p.score && confirmed.current.freshness === p.freshness) return;
     const before = confirmed.current;
@@ -56,12 +53,16 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
       await live.current.onSave(p);
       if (!barShowing.current) undoTo.current = before;   // Undo goes back past every save while the bar shows
       confirmed.current = p;
-      barShowing.current = true;
-      setSaved(p.score); setSaid(`Saved, ${p.score} out of 10`); hideSoon();
+      barShowing.current = true; setUndoable(true);
+      setSaid(`Saved, ${p.score} out of 10`);
+      toast({ key: "pour", testid: "pour-saved", said: null, text: `Saved ${p.score}/10${live.current.unverified ? " (unverified)" : ""}`,
+        action: { label: "Undo", run: () => live.current.undo() }, onClose: () => { barShowing.current = false; setUndoable(false); } });
     } catch (e) { setProblem(e instanceof Error ? e.message : String(e)); }
   };
   const barShowing = useRef(false);
-  useEffect(() => { if (saved == null) barShowing.current = false; }, [saved]);
+  // the sheet is a modal dialog, so screen readers can't reach the toast outside it: the same Undo is here too, unseen
+  // until it has keyboard focus
+  const [undoable, setUndoable] = useState(false);
   // one save at a time, in order, so a quick second pour can't be overtaken by the first one's answer
   const queue = useRef<Promise<void>>(Promise.resolve());
   const flush = () => {
@@ -69,7 +70,7 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
     if (p) queue.current = queue.current.then(() => save(p));
   };
   const flushRef = useRef(flush); flushRef.current = flush;
-  useEffect(() => () => { flushRef.current(); clearTimeout(hideTimer.current); }, []);   // Back or Close: save now
+  useEffect(() => () => { flushRef.current(); }, []);   // Back or Close: save now (the toast stays, with Undo)
 
   useEffect(() => {
     const by = changedBy.current; changedBy.current = null;
@@ -90,7 +91,7 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
       confirmed.current = to;
       changedBy.current = null;
       setScore(to?.score == null ? null : clamp(to.score)); setFresh(to?.freshness ?? null);
-      setSaved(null); holdBar.current = false;
+      dismissToastKey("pour");
       setSaid(to ? `Undone, back to ${clamp(to.score)} out of 10` : "Undone, rating removed");
     } catch (e) { setProblem(e instanceof Error ? e.message : String(e)); }
   };
@@ -163,17 +164,8 @@ export function PourRate({ onSave, onUndo, initial, initialFreshness = null, unv
           ))}
         </div>
       )}
-      <div className="pour-saved-row">
-        {saved != null ? (
-          <div className="pour-saved" data-testid="pour-saved"
-            onPointerEnter={() => { holdBar.current = true; }} onPointerLeave={() => { holdBar.current = false; hideSoon(); }}>
-            <span aria-hidden="true">Saved {saved}/10{unverified ? " (unverified)" : ""} ·</span>
-            <button type="button" className="link" onClick={undo}
-              onFocus={() => { holdBar.current = true; }} onBlur={() => { holdBar.current = false; hideSoon(); }}>Undo</button>
-          </div>
-        ) : null}
-      </div>
       <p className="visually-hidden" role="status" data-testid="pour-said">{said}</p>
+      {undoable && <button type="button" className="secondary visually-hidden-focusable" data-testid="pour-undo" onClick={undo}>Undo the last rating</button>}
       {problem && <p className="error" role="alert">{problem}</p>}
     </div>
   );
