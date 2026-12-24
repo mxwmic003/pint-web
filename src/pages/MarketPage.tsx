@@ -25,6 +25,7 @@ import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
 import { PourLoader } from "../components/k/PourLoader";
 import { useStartCash } from "../lib/pubHooks";
+import { Odometer } from "../components/Odometer";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
@@ -87,7 +88,7 @@ export function MarketPage() {
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
           <div className="hero-number">
-            <span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span>
+            <span><Odometer text={pc(total)} testid="market-total" /></span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span>
             <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
           <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>

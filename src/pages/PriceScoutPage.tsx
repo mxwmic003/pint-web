@@ -9,6 +9,7 @@ import { ShareButton } from "../components/ShareCard";
 import { ScoutWeekSection, useScoutWeek } from "../components/ScoutWeek";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
+import { Odometer } from "../components/Odometer";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -40,7 +41,7 @@ export function PriceScoutPage() {
         <section className="hero">
           <h2 className="hero-title" data-testid="scout-level">{m.level_name}</h2>
           <div className="hero-number">
-            <span data-testid="scout-points">{m.points}</span><small>points</small>
+            <span><Odometer text={String(m.points)} testid="scout-points" /></span><small>points</small>
             {m.pending_points > 0 && <small className="grow-right strong" data-testid="scout-pending">+{m.pending_points} pending</small>}
           </div>
           <div className="progress" role="progressbar" aria-label="Progress to the next level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress(m) * 100)}>

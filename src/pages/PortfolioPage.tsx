@@ -13,6 +13,7 @@ import { Card, PageHeader, Segmented } from "../components/PageHeader";
 import { PerformanceChart } from "../components/charts/PerformanceChart";
 import { RingChart } from "../components/charts/RingChart";
 import { profitSlices, ringSlices } from "../lib/portfolio";
+import { Odometer } from "../components/Odometer";
 
 const RANGES = [{ label: "1D", value: 1 }, { label: "1W", value: 7 }, { label: "1M", value: 30 }, { label: "All", value: 3650 }];
 const money = (v: number) => `${v >= 0 ? "+" : "−"}${pc(Math.abs(v))}`;
@@ -77,7 +78,7 @@ export function PortfolioPage() {
       <PracticeTag />
       <section className="hero">
         <div className="label">TOTAL VALUE</div>
-        <div className="hero-number"><span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span></div>
+        <div className="hero-number"><span><Odometer text={pc(total)} /></span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span></div>
         <div className="metrics">
           {metric("All time", allTime)}
           {rangeReturn != null && metric(`This ${label}`, rangeReturn)}

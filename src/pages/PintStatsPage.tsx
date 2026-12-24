@@ -14,6 +14,7 @@ import { ShareButton } from "../components/ShareCard";
 import { LeaderboardNameControl } from "../components/LeaderboardNameControl";
 import { useAuth } from "../lib/auth";
 import { useStartCash } from "../lib/pubHooks";
+import { Odometer } from "../components/Odometer";
 
 // Pint Stats (the app's PintStatsView): the city's pint prices and the practice market, worked out every hour, each
 // card shareable as a picture.
@@ -275,7 +276,7 @@ function Trading({ trading, leaders, city }: { trading: TradingStats | null; lea
         <div className="row-between"><div className="label">PINTS TRADED · 24 HOURS</div>
           <ShareButton content={{ kicker: "PINTS TRADED IN 24 HOURS", headline: (v?.pints ?? 0).toLocaleString("en-GB"),
             caption: "Drinks traded like stocks on Pint Trader's practice market", basedOn: `Based on ${(v?.traders ?? 0).toLocaleString("en-GB")} traders`, isPractice: true }} /></div>
-        <div className="hero-number"><span>{(v?.pints ?? 0).toLocaleString("en-GB")}</span>
+        <div className="hero-number"><span><Odometer text={(v?.pints ?? 0).toLocaleString("en-GB")} /></span>
           {change != null && <small className={change >= 0 ? "hero-good" : "hero-bad"}>{signedPercent(change, 0)} on the day before</small>}</div>
         <p className="hero-muted small">{pc(v?.value ?? 0)} traded · {(v?.trades ?? 0).toLocaleString("en-GB")} trades</p>
         <div className="histogram hero-hist" role="img" aria-label="Pints traded each hour">

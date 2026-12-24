@@ -457,3 +457,15 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
 .coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
 .feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
 .feature-row > p { margin: 0; }
+
+/* Number odometer (src/components/Odometer.tsx, Standard §5.1 #12). The real number is in .odo-text (invisible, but
+   it sets the width and the baseline and is what screen readers read); the digits roll in .odo-roll over it. */
+.odo { position: relative; display: inline-block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.odo-text { opacity: 0; }
+.odo-roll { position: absolute; inset: 0; display: flex; justify-content: flex-end; overflow: hidden; pointer-events: none; }
+.odo-char::before { content: attr(data-c); white-space: pre; }
+.odo-col { display: inline-block; height: 1lh; overflow: hidden; }
+.odo-col::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; display: block;
+  transform: translateY(calc(var(--d) * -1lh)); }
+.odo[data-ready] .odo-col::before { transition: transform var(--motion-expressive) var(--ease-expressive); }
+@media (prefers-reduced-motion: reduce) { .odo[data-ready] .odo-col::before { transition: none; } }
