@@ -1,5 +1,4 @@
 import { useMyPubRoles } from "./OwnerPage";
-import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useState } from "react";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { pubOpened } from "../lib/unlocks";
@@ -29,6 +28,7 @@ import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 import { PubCrown } from "../components/Crown";
 import { NotOnPintTrader } from "../components/NotOnPintTrader";
+import { SkeletonPage } from "../components/Skeleton";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -54,7 +54,7 @@ export function PubPage() {
   const canBuyHere = buyingOpen(pcLive) && city.buying_enabled && pub.data?.on_pint_trader === true;
   const offers = useQuery({ queryKey: ["offers", id], queryFn: () => fetchOffers(id), enabled: canBuyHere, refetchInterval: 30_000 });
 
-  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
+  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><SkeletonPage cards={3} label="Loading the pub…" /></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
   const p = pub.data;
   const pint = featured(p);
@@ -70,7 +70,7 @@ export function PubPage() {
   const bounty = LIVE_SQL.rewardsPhotos && !p.on_pint_trader && !!pint && isBounty(p);
 
   return (
-    <div className="stack k-pub">
+    <div className="stack k-pub content-in">
       <NudgeTaste pub={p} />
       {/* KPub (k-reference-2): the name with "I'm here" on the right, where/open, the score, then what's on as chips */}
       <PageHeader title={p.name} back="/explore" backLabel="Explore"

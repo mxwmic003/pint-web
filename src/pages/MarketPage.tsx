@@ -23,8 +23,8 @@ import { MarketRows } from "../components/MarketRows";
 import { marketPrice, practiceValue, usePcRate } from "../lib/barPrice";
 import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
-import { PourLoader } from "../components/k/PourLoader";
 import { useStartCash } from "../lib/pubHooks";
+import { Bone, Skeleton, SkeletonRows } from "../components/Skeleton";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
@@ -96,7 +96,7 @@ export function MarketPage() {
       ) : session && account.isPending ? (
         <section className="hero" aria-busy="true">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
-          <PourLoader label="Opening your account…" />
+          <Skeleton label="Opening your account…"><Bone w="55%" h={34} /><Bone w="35%" h={12} /></Skeleton>
         </section>
       ) : (
         <section className="hero">
@@ -130,7 +130,7 @@ export function MarketPage() {
       {typeFilter && !searching && <TypeIndexCard type={typeFilter} />}
 
       <Card title="Practice market" subtitle="Prices move every 30 seconds. Tap a drink to trade.">
-        {market.isPending && <PourLoader label="Opening the practice market…" />}
+        {market.isPending && <SkeletonRows rows={6} card={false} label="Opening the practice market…" />}
         {market.isError && <p className="error">The market couldn't load. <button className="link" onClick={() => market.refetch()}>Try again</button></p>}
         {market.data && shown.length === 0 && (
           <p className="muted" role="status">{searching ? noMatchText(search, typeFilter)

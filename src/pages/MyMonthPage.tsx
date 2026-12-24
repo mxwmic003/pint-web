@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +10,7 @@ import { serverMessage } from "../lib/sim";
 import { Card, PageHeader } from "../components/PageHeader";
 import { PracticeTag } from "../components/PracticeTag";
 import { LONDON, useCity } from "../lib/city";
+import { SkeletonCard } from "../components/Skeleton";
 
 // Me > Your month (33a): pubs explored, money saved, best-rated pints, practice trading and units. Private, never shared.
 export function MyMonthPage() {
@@ -94,7 +94,7 @@ export function MyMonthPage() {
           <p className="muted small note">Only you can see this.</p>
         </>
       )}
-      {!r && !report.isError && <PourLoader label="Loading…" />}
+      {!r && !report.isError && <SkeletonCard cards={3} />}
     </div>
   );
 }

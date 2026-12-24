@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +8,7 @@ import { ShareButton } from "../components/ShareCard";
 import { ScoutWeekSection, useScoutWeek } from "../components/ScoutWeek";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
+import { SkeletonCard } from "../components/Skeleton";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -54,7 +54,7 @@ export function PriceScoutPage() {
         </section>
       ) : mine.isError ? (
         <p className="error">Couldn't load your points. <button className="link" onClick={() => mine.refetch()}>Try again</button></p>
-      ) : <PourLoader label="Loading your points…" />}
+      ) : <SkeletonCard lines={3} label="Loading your points…" />}
 
       {LIVE_SQL.rewardsPhotos && <ScoutBoards cityName={city.name} />}
 

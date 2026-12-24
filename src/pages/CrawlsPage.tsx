@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +9,7 @@ import {
   PACE_NOTE, replanCrawl, shareText, stopDetails, voteCrawlSwap, walkMinutes, type CrawlStop,
 } from "../lib/crawls";
 import { Card, PageHeader } from "../components/PageHeader";
+import { SkeletonPage } from "../components/Skeleton";
 
 const CrawlMap = lazy(() => import("../components/CrawlMap"));
 
@@ -120,7 +120,7 @@ export function CrawlPage() {
   return (
     <div className="stack">
       <PageHeader title={c?.title ?? "Pub crawl"} back="/account/crawls" backLabel="Pub crawls" />
-      {!c ? <PourLoader label="Loading…" /> : (
+      {!c ? <SkeletonPage cards={2} /> : (
         <>
           <Suspense fallback={<div className="crawl-map" />}><CrawlMap stops={c.stops} /></Suspense>
           <section className="card" aria-label="Stops">

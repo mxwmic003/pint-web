@@ -468,3 +468,19 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
 .alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; }
 .alert-dot.on { background: var(--accent); }
 button.link-row.plain { background: none; border: 0; padding: 0; width: 100%; color: inherit; font: inherit; cursor: pointer; }
+/* Skeletons (Standard §5.1 #5): grey blocks in the final layout; a slow breathe (none with Reduce Motion); the content
+   that replaces them fades in over --motion-standard. The blocks are ink at low alpha, so they suit glass, cards and
+   the Market board in light and dark. */
+.bone { display: block; border-radius: 6px; background: color-mix(in oklch, currentColor 14%, transparent); }
+.bone.round { border-radius: 999px; }
+.skeleton { color: var(--text); }
+.skeleton-chips { display: flex; gap: 8px; }
+.skeleton-body { gap: inherit; }
+@keyframes skeleton-breathe { 50% { opacity: .55; } }
+.skeleton .bone { animation: skeleton-breathe calc(var(--motion-expressive) * 4) var(--ease-standard) infinite; }
+@keyframes content-in { from { opacity: 0; } }
+.content-in { animation: content-in var(--motion-standard) var(--ease-standard); }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton .bone { animation: none; }
+  .content-in { animation: content-in var(--motion-fade) linear; }   /* a short crossfade carries the change */
+}

@@ -1,4 +1,3 @@
-import { PourLoader } from "./k/PourLoader";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchLeaderboardSetting, joinSimMarket, saveLeaderboardName, serverMessage, type LeaderboardSetting } from "../lib/sim";
@@ -6,6 +5,7 @@ import { useAuth } from "../lib/auth";
 import { Toggle } from "./Toggle";
 import { useCity } from "../lib/city";
 import { useStartCash } from "../lib/pubHooks";
+import { SkeletonCard } from "./Skeleton";
 
 // "Show my name on the leaderboard" (off by default: you show as "Anonymous trader"). The server checks every name.
 export function LeaderboardNameControl() {
@@ -56,7 +56,7 @@ export function LeaderboardNameControl() {
     } catch (e) { setMessage(serverMessage(e)); setSaved(null); } finally { setWorking(false); }
   }
 
-  if (!loaded) return <PourLoader label="Loading…" />;
+  if (!loaded) return <SkeletonCard lines={2} />;
   return (
     <div className="form">
       <Toggle label="Show my name on the leaderboard" checked={show} disabled={!setting || working} onChange={setShow} />

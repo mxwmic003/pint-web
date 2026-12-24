@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,6 +8,7 @@ import { useAuth } from "../lib/auth";
 import { report } from "../lib/monitoring";
 import { Ago, Card, PageHeader } from "../components/PageHeader";
 import { useCity } from "../lib/city";
+import { SkeletonCard } from "../components/Skeleton";
 
 const DISCLAIMER = "Practice market news is made up to move the practice market. It isn't real news.";
 
@@ -73,7 +73,7 @@ export function NewsPage() {
   return (
     <div className="stack">
       <PageHeader title="Market news" back="/market" backLabel="Market" />
-      {isPending && <PourLoader label="Loading the news…" />}
+      {isPending && <SkeletonCard cards={3} lines={2} label="Loading the news…" />}
       {!isPending && items.length === 0 && <p className="muted">No news here yet. Stories break every 40 minutes or so.</p>}
       {items.map((item) => (
         <section key={item.id} className="card">
@@ -142,7 +142,7 @@ export function StoryPage() {
       <PageHeader title="Story" back="/market/news" backLabel="News" />
       {item ? (
         <section className="card"><StoryHead item={item} /><StoryActions item={item} showComments={false} /></section>
-      ) : feed.isPending ? <PourLoader label="Loading…" /> : <p className="muted">This story isn't in the latest news any more.</p>}
+      ) : feed.isPending ? <SkeletonCard lines={4} /> : <p className="muted">This story isn't in the latest news any more.</p>}
 
       <Card title="Comments">
         {(comments.data ?? []).length === 0 && !comments.isPending && <p className="muted">No comments yet. Say what you think this does to prices.</p>}
