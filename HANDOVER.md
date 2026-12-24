@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 17:45.
+This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 22:00.
 
 ## Start of every session
 
@@ -65,21 +65,14 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-**State at 17:45, 24 Dec (Michael switched me to High). Everything below is pushed; nothing of it merged yet.**
-Waiting for a test session: `~/bin/mac-test-queue session start "Pint Trader web"` (background, in line since 13:16).
-
-| Branch | Folder | Commit | What | Tests |
-|---|---|---|---|---|
-| ai-core | ../pint-web-ai | 6186924 | AI core web (opt-in, taste page, Home plan, shortcuts, assistant, alerts). LIVE_SQL.aiCore true (live since Chat 2's inbox 13:40, checked read-only) | e2e/aicore.spec.ts not run yet |
-| design-motion | ../pint-web-motion | c73bc1f | item 3 motion tokens (base of every design branch) | unit only |
-| design-skeletons | ../pint-web-skel | b9bcc15 | item 1 skeletons | e2e/skeleton.spec.ts not run |
-| design-icons | ../pint-web-icons | f5d3cd3 | item 2 drawn icons + K glass centre button | e2e/icons.spec.ts not run |
-| design-pill | ../pint-web-pill | 4b7a246 | item 4 pill glide | e2e/pill.spec.ts not run |
-| design-progress | ../pint-web-progress | d882b58 | item 5 button → progress → tick | e2e/progress.spec.ts not run |
-| design-toast | ../pint-web-toast | 278e7d4 | item 6 toast stack (Saved 7/10 · Undo etc.) | e2e/toast.spec.ts + 4 updated specs not run |
-| design-expand | ../pint-web-expand | 175b490 | item 7 card grows into pub page (View Transitions) | e2e/expand.spec.ts not run |
-| design-odometer | ../pint-web-odo | 7f20945 | item 8 odometer | e2e/odometer.spec.ts not run |
-| launch-llms-schema | ../pint-web-llms | 5f44725 | /llms.txt + schema.org (Organization; BarOrPub for owner pubs) | e2e/launch.spec.ts not run |
+**State at 22:00, 24 Dec.** AI core MERGED and published (main 9d8af66, 21:10; full suite 243/244, the 1 a leaderboard
+timing flake, 5/5 on rerun). Live check 21:17 failed 7/50 because the LIVE Supabase project stopped answering at ~21:25
+(even auth health times out; TEST fine). Log kept: ../pint-web-safety-logs/2026-12-24_2117-ai-core.log. Chat 2 told
+(inbox 0c4cb3d). Not a web fault. Rerun safety:live once live answers.
+Design batch 1: every item's own specs pass on TEST (fixed on the way: pill glide endless loop + jump, drawn List/Map
+on the switch, odometer plain text at rest, toast tests). All merged into `design-batch1` (../pint-web-batch1, efd1084);
+full suite running (logs/batch1-full-24dec.log). Publish only when the suite passes AND live answers again.
+Test session "Pint Trader web" is mine since 20:54: `session end` when the report is ready.
 
 1. When the session starts: aicore.spec → full suite on ai-core → merge to main (publishes) → `npm run safety:live`
    ~10 min later (log in ../pint-web-safety-logs). Then each design branch's own spec(s) + "before" screenshots from
