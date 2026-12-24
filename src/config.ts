@@ -77,6 +77,10 @@ export const LIVE_SQL = {
   // crowns on map pins. Live since 23 Dec (checked read-only: pub_crowns, popular_pubs, pub_crown answer guests as on
   // TEST; my_crown_shown, crown_holders and crown_opt_outs refuse them).
   crown: true,
+  // 47a–47f + the `assistant` Edge Function (AI core, Michael 20 Dec item C; pint-scraper AI_CORE_PLAN.md). Live since
+  // 24 Dec (Chat 2, inbox 13:40; checked read-only: my_experience and experience_lists answer guests as on TEST; the
+  // signed-in calls and the assistant refuse them). Off: the Me rows hide, For you keeps its own order, Ask only searches.
+  aiCore: true,
 };
 
 // Where people write to for help (shown on Delete my account)

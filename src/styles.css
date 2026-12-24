@@ -443,3 +443,14 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
 .coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
 .feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
 .feature-row > p { margin: 0; }
+
+/* AI core (47d/47e): the plan's compact density, the shortcuts it brings forward, and Me › Alerts' unread dots */
+.home-cards[data-density="compact"] { gap: 10px; }
+.forward-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.forward-chips::-webkit-scrollbar { display: none; }
+.forward-chip { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; white-space: nowrap; font-weight: 800; text-decoration: none; }
+.unread-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.alert-head { display: flex; gap: 10px; align-items: flex-start; text-align: left; }
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; }
+.alert-dot.on { background: var(--accent); }
+button.link-row.plain { background: none; border: 0; padding: 0; width: 100%; color: inherit; font: inherit; cursor: pointer; }

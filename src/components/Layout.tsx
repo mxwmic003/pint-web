@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { MeAvatar, NavTabBar } from "../nav/NavBar";
 import { NEW_NAV } from "../nav/flag";
 import { useAuth } from "../lib/auth";
+import { useAiCoreSync } from "../lib/aiCore";
 import { InstallHint } from "./InstallHint";
 import { AskBubble } from "./AskBubble";
 import { KExploreIcon, KHomeIcon, KMarketIcon, KMeIcon, KWalletIcon } from "./k/KIcons";
@@ -36,6 +37,7 @@ export function Layout() {
   const { linkProblem } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useAiCoreSync();   // AI core: a welcome "yes" sent at sign-in, and the plan's look (only if no appearance was chosen)
   // Design K: glass (lights on) or board (lights off, the Market). Set before the browser paints (a layout effect), so a
   // view transition's "after" picture already has the new look; see lightsDim() for the 400 ms crossfade.
   useLayoutEffect(() => {

@@ -12,6 +12,8 @@ import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { applyAppearance, loadAppearance, type Appearance } from "../lib/theme";
+import { markAppearanceChosen } from "../lib/aiCore";
+import { AlertsRow, TasteRow } from "../components/AiCore";
 import { useStored } from "../lib/stored";
 import { useFriendsMe } from "./FriendsPage";
 import { Card, PageHeader, Segmented } from "../components/PageHeader";
@@ -96,6 +98,8 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
       )}
       <FriendsCard />
       <PreferencesRow />
+      <TasteRow />
+      <AlertsRow />
       <MeCard to="/account/settings" data-testid="account-home-screen" title="📲 Add to Home Screen" detail="Open Pint Trader like an app. The steps are in Settings." />
       {LIVE_SQL.pubPortal && <PubCards />}
       <Card title="Signed in as">
@@ -174,7 +178,7 @@ export function SettingsPage() {
       <Card title="Appearance">
         <Segmented label="Appearance" value={appearance}
           options={[{ label: "System", value: "system" }, { label: "Light", value: "light" }, { label: "Dark", value: "dark" }]}
-          onChange={(v) => { setAppearance(v); applyAppearance(v); }} />
+          onChange={(v) => { setAppearance(v); applyAppearance(v); markAppearanceChosen(); }} />
       </Card>
       <Card title="Practice market">
         <Toggle label="Pro charts" checked={proCharts} onChange={setProCharts} />

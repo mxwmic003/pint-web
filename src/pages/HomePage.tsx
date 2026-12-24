@@ -1,9 +1,11 @@
 import { NewCityBanner } from "../components/NewCityBanner";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { ScoutWeekHomeCard } from "../components/ScoutWeek";
 import { LIVE_SQL } from "../config";
 import { Link, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { APP_ORDER, homeOrder, useExperience } from "../lib/aiCore";
+import { BringForwardChips } from "../components/AiCore";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
 import { fetchPubsIn, metres, type Pub } from "../lib/pubs";
@@ -64,47 +66,57 @@ export function ForYouCards() {
   }, [loaded.data, me.at]);
   const r = radius.data ?? HERE_METRES;
   const unlocks = useUnlocks();   // progression (46a): which parts are ready
+  const plan = useExperience();   // AI core (47d): the experience plan (the default before it is live)
 
-  return (
-    <>
-      <CityHereCard at={me.at} />
-      <NewCityBanner />
-      {LIVE_SQL.scoutWeek && <ScoutWeekHomeCard />}
-      <h2 className="k-home-for-you">For you</h2>
-      {/* The app's order (KHome, 11 Dec): the pub you're near, the cheapest pint, the tiles, the portfolio, picks,
-          rate where you've been, Best rated and Pint Stats, then the Pint Index near you */}
-      {nearest ? (
-        <section aria-label={nearest.metres <= r ? "You're near" : "Nearest pub"}>
-          <NearYouCard pub={nearest.pub} metres={nearest.metres} radius={r} />
-        </section>
-      ) : (
-        <Card>
-          <button type="button" className="secondary" onClick={me.ask} disabled={me.asking}>
-            {me.asking ? "Finding you…" : "📍 Find the pub I'm at"}
-          </button>
-          <p className="muted small">{me.problem ?? (me.at && loaded.isSuccess ? "No pubs near you on Pint Trader yet." : "Your location stays in this browser: it's only used to find the nearest pub.")}</p>
-        </Card>
-      )}
-
-      <CheapestNearCard pubs={nearby} at={me.at} city={city} />
-      <HomeTiles pubs={nearby} at={me.at} city={city} />
-      <HomePortfolioCard />
-      <ComingNextCard />
-      {unlocks.isOn("pints_you_like") && <ForYou pubs={nearby} at={me.at} city={city} />}
-      <PopularNearYou city={city} at={me.at} />   {/* guests: the most-rated pubs near you (46b) */}
-      <YourLocals />
-      <RateWhereYouveBeen />
-
+  // One node per card the experience plan can move (47d, experience_lists().card_order); none is ever hidden by the plan
+  const cards: Record<string, React.ReactNode> = {
+    scout_week: LIVE_SQL.scoutWeek ? <ScoutWeekHomeCard /> : null,
+    near_you: nearest ? (
+      <section aria-label={nearest.metres <= r ? "You're near" : "Nearest pub"}>
+        <NearYouCard pub={nearest.pub} metres={nearest.metres} radius={r} />
+      </section>
+    ) : (
+      <Card>
+        <button type="button" className="secondary" onClick={me.ask} disabled={me.asking}>
+          {me.asking ? "Finding you…" : "📍 Find the pub I'm at"}
+        </button>
+        <p className="muted small">{me.problem ?? (me.at && loaded.isSuccess ? "No pubs near you on Pint Trader yet." : "Your location stays in this browser: it's only used to find the nearest pub.")}</p>
+      </Card>
+    ),
+    // the tiles and the practice portfolio stay with the cheapest pint (as on the app)
+    cheapest_near: <><CheapestNearCard pubs={nearby} at={me.at} city={city} /><HomeTiles pubs={nearby} at={me.at} city={city} /><HomePortfolioCard /></>,
+    coming_next: <ComingNextCard />,
+    for_you: unlocks.isOn("pints_you_like") ? <ForYou pubs={nearby} at={me.at} city={city} /> : null,
+    popular_near_you: <PopularNearYou city={city} at={me.at} />,   // guests: the most-rated pubs near you (46b)
+    your_locals: <YourLocals />,
+    rate_where_youve_been: <RateWhereYouveBeen />,
+    best_rated: (
       <Card>
         <Link className="link-row row-between" to="/prices/best"><span className="strong">⭐ Best rated</span><span className="muted">›</span></Link>
         <p className="muted small">The best pints and pubs near you, rated by people who've been.</p>
       </Card>
+    ),
+    pint_stats: (
       <Link to="/market/stats" className="banner">
         <span className="grow"><strong>Pint Stats</strong><span className="muted small block">Prices, areas and trading, to share</span></span>
         <span className="muted" aria-hidden="true">›</span>
       </Link>
+    ),
+  };
+  const order = homeOrder(plan);   // null: the site's own order (the default plan, guests, and before 47d is live)
+
+  // The app's order (KHome, 11 Dec): the pub you're near, the cheapest pint, the tiles, the portfolio, picks, rate where
+  // you've been, Best rated and Pint Stats, then the Pint Index near you. A plan only reorders these (AI core, 47d).
+  return (
+    <div className="stack home-cards" data-density={plan.density}>
+      <CityHereCard at={me.at} />
+      <NewCityBanner />
+      <BringForwardChips />
+      {!order && cards.scout_week}
+      <h2 className="k-home-for-you">For you</h2>
+      {(order ?? APP_ORDER.filter((k) => k !== "scout_week")).map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       <IndexCard pubs={nearby} nearMe={!!me.at} />
-    </>
+    </div>
   );
 }
 

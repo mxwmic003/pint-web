@@ -10,6 +10,7 @@ import { useMatchInputs, useMyLocation } from "../lib/pubHooks";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
 import { PubRow } from "../components/PubRow";
+import { AssistantIfAvailable } from "../components/AiCore";
 
 // Ask in plain English (the app's AISearchView). Signed in: only the words typed go to Pint Trader's AI (parse-search,
 // Claude), never the location or your taste. Otherwise the words are understood here, in this browser.
@@ -57,6 +58,7 @@ export function AskPanel({ autoFocus = false }: { autoFocus?: boolean }) {
 
   return (
     <div className="stack">
+      <AssistantIfAvailable />{/* AI core: the assistant (signed in only); search below works as before */}
       <form className="card stack-s" onSubmit={(e) => { e.preventDefault(); ask(); }}>
         <input type="search" aria-label="Ask in plain English" autoFocus={autoFocus} placeholder="e.g. cheap stout with a beer garden in Clapham" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} />
         <button className="primary" disabled={busy || !text.trim()}>{busy ? "Thinking…" : "Search"}</button>
