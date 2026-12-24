@@ -77,6 +77,10 @@ export const LIVE_SQL = {
   // crowns on map pins. Live since 23 Dec (checked read-only: pub_crowns, popular_pubs, pub_crown answer guests as on
   // TEST; my_crown_shown, crown_holders and crown_opt_outs refuse them).
   crown: true,
+  // 47a–47f + the `assistant` Edge Function (AI core, Michael 20 Dec item C; pint-scraper AI_CORE_PLAN.md): on the TEST
+  // project only until Chat 2 says they're live on live (then true). Off: the Me rows stay hidden, For you keeps its own
+  // order and Ask keeps only search, exactly as before.
+  aiCore: IS_TEST_PROJECT,
 };
 
 // Where people write to for help (shown on Delete my account)

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { money, type City } from "../lib/city";
 import { loadTaste, picks, saveTaste } from "../lib/forYou";
+import { tellNotForMe, useTasteProfile } from "../lib/aiCore";
 import { useFeatureList, useMatchInputs } from "../lib/pubHooks";
 import type { Pub } from "../lib/pubs";
 
@@ -13,7 +14,11 @@ export function ForYou({ pubs, at, city }: { pubs: Pub[]; at: { lat: number; lng
   const { data: list = [] } = useFeatureList();
   const labels = useMemo(() => Object.fromEntries(list.map((f) => [f.key, f.label])), [list]);
   const chosen = picks(pubs, at, taste, inputs.features, labels, city);
-  const hide = (id: number) => { const t = { ...taste, hiddenPubs: [...taste.hiddenPubs, id] }; saveTaste(t); setTaste(t); };
+  const learning = useTasteProfile().data?.learning;
+  const hide = (id: number) => {
+    const t = { ...taste, hiddenPubs: [...taste.hiddenPubs, id] }; saveTaste(t); setTaste(t);
+    if (learning) tellNotForMe(id).catch(() => { /* the browser still hides it */ });   // with learning on (47c), the server too
+  };
 
   return (
     <section className="card" aria-label="Picks for you">

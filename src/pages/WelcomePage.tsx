@@ -7,6 +7,9 @@ import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChi
 import { useCity } from "../lib/city";
 import { Card, PageHeader } from "../components/PageHeader";
 import { AreaPicker } from "../components/AreaPicker";
+import { LearnToggle } from "../components/AiCore";
+import { chooseAtWelcome, learningChosen } from "../lib/aiCore";
+import { LIVE_SQL } from "../config";
 import {
   DRINK_CHOICES, loadPreferences, markWelcomeDone, savePreferences, toggle, USE_CHOICES, VIBE_CHOICES, welcomeDone, type Preferences,
 } from "../lib/preferences";
@@ -63,7 +66,12 @@ const TITLES = ["What will you use Pint Trader for?", "Your favourite drinks", "
 function Questions({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
-  const next = () => { savePreferences(prefs); if (step < 3) setStep(step + 1); else onDone(); };
+  const next = () => {
+    savePreferences(prefs);
+    if (step < 3) { setStep(step + 1); return; }
+    if (LIVE_SQL.aiCore) chooseAtWelcome(learningChosen());   // AI core (47c): sent at sign-in, only if it's a yes
+    onDone();
+  };
 
   return (
     <div className="page onboarding stack" data-testid="onboarding">
@@ -74,6 +82,7 @@ function Questions({ onDone }: { onDone: () => void }) {
       {step === 1 && <ChoiceGrid label={TITLES[1]} choices={DRINK_CHOICES} selected={prefs.drinks} onChange={(drinks) => setPrefs({ ...prefs, drinks })} />}
       {step === 2 && <ChoiceGrid label={TITLES[2]} choices={VIBE_CHOICES} selected={prefs.vibes} onChange={(vibes) => setPrefs({ ...prefs, vibes })} />}
       {step === 3 && <AreaPicker value={prefs.homeArea} onChange={(homeArea) => setPrefs({ ...prefs, homeArea })} />}
+      {step === 3 && LIVE_SQL.aiCore && <LearnToggle />}   {/* AI core (47c): off until chosen */}
       <div className="row-between">
         <button type="button" className="link" onClick={next}>Skip</button>
         <button type="button" className="primary narrow" onClick={next}>{step === 3 ? "Done" : "Next"}</button>
