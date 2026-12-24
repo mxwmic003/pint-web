@@ -1,6 +1,4 @@
 import { useMyPubRoles } from "./OwnerPage";
-import { useEffect, useMemo, useState } from "react";
-import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PUB_CARD, pubFromCache, shrinkingBack, usePubCardName, viewTransitions } from "../components/PubLink";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
@@ -53,7 +51,6 @@ export function PubPage() {
     placeholderData: () => pubFromCache(qc, id) });
   const grow = usePubCardName(id);
   const top = useRef<HTMLDivElement>(null);
-  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
   useEffect(() => showJsonLd("pub-jsonld", pub.data ? pubJsonLd(pub.data) : null), [pub.data]);   // schema.org, owner pubs only
   const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });

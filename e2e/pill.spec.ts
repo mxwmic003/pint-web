@@ -48,7 +48,7 @@ test("Explore: Map ↔ For you glides on the map, and List → Map carries the p
   const sw = page.getByRole("group", { name: "Show the pubs as" });
   await expect(sw).toHaveClass(/glide-ready/);
   const onList = await pill(sw);
-  await sw.getByRole("button", { name: "🗺 Map" }).click();
+  await sw.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page).toHaveURL(/#\/map$/);
   const sw2 = page.getByRole("group", { name: "Show the pubs as" });
   await expect(sw2).toHaveClass(/glide-ready/);

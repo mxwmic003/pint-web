@@ -13,10 +13,8 @@ export function PubRow({ pub, city, at, match }: { pub: Pub; city: City; at: { l
   const game = useScreenings().get(pub.id)?.[0];
   return (
     <li>
-      <Link to={`/prices/pub/${pub.id}`} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : `, ${NO_PRICE_YET}`}`}>
-        <span className={`pint-badge${pint ? "" : " empty"}`} aria-hidden="true"><PintGlass size={22} /></span>
       <PubLink pubId={pub.id} className="row link-row" aria-label={`${pub.name}${pint ? `, ${pint.name} ${money(livePrice(pint), city)}` : `, ${NO_PRICE_YET}`}`}>
-        <span className={`pint-badge${pint ? "" : " empty"}`} aria-hidden="true">🍺</span>
+        <span className={`pint-badge${pint ? "" : " empty"}`} aria-hidden="true"><PintGlass size={22} /></span>
         <span className="grow">
           <span className="row-title block">{pub.name}</span>
           <span className="muted small block one-line">{pint ? `${pint.name} · ${pub.address ?? pub.area}` : pub.area}</span>
