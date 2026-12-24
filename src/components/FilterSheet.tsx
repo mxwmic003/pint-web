@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useStored } from "../lib/stored";
 import { PIN_FILL_KEY, type PinFill } from "../lib/pinFill";
 import { FEATURE_GROUPS, type FeatureInfo, type RatingPin } from "../lib/pubs";
@@ -71,7 +72,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
     ...ratedDrinks.map((d) => ({ key: RATING_DRINK + d, label: `8+ ${d}` })),
   ];
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label="Filters" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-bar">
@@ -132,5 +133,5 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
         </div>
       </div>
     </div>
-  );
+  , document.body);
 }

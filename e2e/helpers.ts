@@ -13,8 +13,9 @@ export async function signIn(page: Page, who: Who) {
   const button = page.getByRole("button", { name: "Sign in", exact: true });
   await expect(button).toBeEnabled();
   await button.tap(); // a tap, like on an iPhone (WebKit's phone mode sometimes refuses a mouse click on this button)
-  await expect(page).toHaveURL(/#\/home$/);   // signing in lands on Home (9 Dec)
-  await expect(page.getByTestId("home-portfolio")).toBeVisible();
+  // Signing in lands on Home (9 Dec), which is the map with the new navigation (23 Dec)
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.getByTestId("nav-pint")).toBeVisible();
 }
 
 /** A second person on their own iPhone (for tests with A and B together) */
@@ -59,4 +60,21 @@ export async function flip(scope: Page | import("@playwright/test").Locator, nam
 export async function mapIdle(page: Page) {
   await expect(page.locator('[data-map-idle="false"]')).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator('[data-map-idle="true"]')).toHaveCount(1, { timeout: 15_000 });
+}
+
+/** Home's cards now live in "For you" over the map (new navigation, 23 Dec): open the map and that panel */
+export async function openForYou(page: Page) {
+  if (!/#\/map$/.test(page.url())) await page.goto("#/map");
+  const toggle = page.getByTestId("nav-foryou-toggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  const panel = page.getByTestId("nav-foryou");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+/** In For you: tap "Find the pub I'm at", unless the map has already found you (it asks for the location itself) */
+export async function findMe(page: Page) {
+  const find = page.getByRole("button", { name: "📍 Find the pub I'm at" });
+  await expect(find.or(page.getByTestId("home-near-pub"))).toBeVisible({ timeout: 15_000 });
+  if (await find.isVisible()) await find.click();
 }

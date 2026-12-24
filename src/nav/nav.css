@@ -2,6 +2,11 @@
 
 /* tab bar: Explore · the big 🍺 · Market */
 .nav-tabbar { display: grid !important; grid-template-columns: 1fr 96px 1fr; align-items: center; }
+/* it still steps aside while you type on a phone (k.css, 9 Dec); the !important above would otherwise keep it up */
+@media (pointer: coarse) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select):focus)
+    .nav-tabbar { display: none !important; }
+}
 .nav-pint {
   justify-self: center; width: 78px; height: 78px; margin-top: -30px; border-radius: 50%; border: 3px solid #FFF6E0;
   background: radial-gradient(circle at 35% 30%, #FFD566, #FFB81C 55%, #C46A0A); box-shadow: 0 8px 24px rgb(0 0 0 / .45);

@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { authFile, type Who } from "./helpers";
 import { contrastFails, describeFails } from "./contrast";
 
-// The new navigation (NAV_PROTO.md, phase 1, PARITY GAP 16; Michael 16 Dec). It's behind the new_nav switch, off on the
-// live site; on the test build each test turns it on for itself (localStorage "newNav"), so the rest of the suite still
+// The new navigation (NAV_PROTO.md, phase 1, PARITY GAP 16; Michael 16 Dec). It's behind the new_nav switch, on on the
+// live site since 23 Dec; on the test build each test turns it on for itself (localStorage "newNav"), so the rest of the suite still
 // runs the old tabs. Explore · 🍺 · Market, Me from your picture, the Wallet in Me, For you over the map, and the 🍺 as
 // the private "I'm here" (the location never sent) with pour to rate.
 const LAMP = { latitude: 51.508, longitude: -0.1265 };            // The Lamplighter (test); The Scout's Rest is 121 m away
@@ -16,15 +16,6 @@ async function newNav(browser: Browser, who: Who, extra: BrowserContextOptions =
   await context.addInitScript(() => localStorage.setItem("newNav", "1"));
   return { context, page: await context.newPage() };
 }
-
-test("switch off (as on the live site): the old tab bar, no 🍺", async ({ browser }) => {
-  const context = await browser.newContext({ ...devices["iPhone 15"], storageState: authFile("A") });
-  const page = await context.newPage();
-  await page.goto("#/home");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Wallet" })).toBeVisible();
-  await expect(page.getByTestId("nav-pint")).toHaveCount(0);
-  await context.close();
-});
 
 test("three tabs, Me from your picture, the Wallet in Me, Your pints on Market, For you over the map", async ({ browser }) => {
   const { context, page } = await newNav(browser, "A");
@@ -75,7 +66,7 @@ test("the 🍺 is the private I'm here: pick the pub, pour to rate with the keyb
   await page.route("**/rest/v1/rpc/friends_me", (route) => route.fulfill({ json: { set_up: true, username: "pretend_a" } }));
   await page.goto("#/map");
   await page.getByTestId("nav-pint").click();
-  const sheet = page.getByRole("dialog", { name: "I'm here" });
+  const sheet = page.getByRole("dialog", { name: "I'm here", exact: true });
   await expect(sheet.getByText("Which pub are you in?")).toBeVisible({ timeout: 20_000 });   // two pubs within 150 m
   await sheet.getByRole("button", { name: /^The Lamplighter \(test\)/ }).click();
   await expect(sheet.getByTestId("nav-here")).toHaveText("📍 You're at The Lamplighter (test)");
@@ -128,7 +119,7 @@ test("pour by sliding a finger up the glass; reduced motion: no pouring animatio
   const { context, page } = await newNav(browser, "A", { geolocation: LAMP, permissions: ["geolocation"], reducedMotion: "reduce" });
   await page.goto("#/map");
   await page.getByTestId("nav-pint").click();
-  const sheet = page.getByRole("dialog", { name: "I'm here" });
+  const sheet = page.getByRole("dialog", { name: "I'm here", exact: true });
   await sheet.getByRole("button", { name: /^The Lamplighter \(test\)/ }).click({ timeout: 20_000 });
   await sheet.getByRole("button", { name: "Rate a pint" }).click();
   await sheet.getByRole("group", { name: "Which pint" }).getByRole("button").first().click();
@@ -156,7 +147,7 @@ test("Tell friends I'm here only shows once friends is set up (as on the app)", 
   await page.route("**/rest/v1/rpc/friends_me", (route) => route.fulfill({ json: { set_up: false } }));
   await page.goto("#/map");
   await page.getByTestId("nav-pint").click();
-  const sheet = page.getByRole("dialog", { name: "I'm here" });
+  const sheet = page.getByRole("dialog", { name: "I'm here", exact: true });
   await sheet.getByRole("button", { name: /^The Lamplighter \(test\)/ }).click({ timeout: 20_000 });
   await expect(sheet.getByRole("button", { name: "Rate a pint" })).toBeVisible();
   await expect(sheet.getByTestId("nav-tell-friends")).toHaveCount(0);
@@ -188,7 +179,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByTestId("nav-foryou-toggle").click(); await shot("2-for-you");
     await page.getByTestId("nav-foryou-toggle").click();
     await page.getByTestId("nav-pint").click();
-    const sheet = page.getByRole("dialog", { name: "I'm here" });
+    const sheet = page.getByRole("dialog", { name: "I'm here", exact: true });
     await expect(sheet.getByText("Which pub are you in?")).toBeVisible({ timeout: 20_000 });
     await shot("3-which-pub");
     await sheet.getByRole("button", { name: /^The Lamplighter \(test\)/ }).click();

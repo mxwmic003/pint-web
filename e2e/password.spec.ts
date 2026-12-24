@@ -54,7 +54,7 @@ test("the reset link sets a new password that then signs in", async ({ page, bas
     await page.getByLabel("Email").fill(accounts.DELETE.email);
     await page.getByLabel(/^Password/).fill(fresh);
     await page.getByRole("button", { name: "Sign in", exact: true }).tap();
-    await expect(page).toHaveURL(/#\/home$/);   // signing in lands on Home (9 Dec)
+    await expect(page).toHaveURL(/#\/map$/);   // signing in lands on Home (9 Dec), the map since the new navigation (23 Dec)
   } finally {
     await ensureDeleteAccount(); // its usual password again
   }

@@ -26,7 +26,7 @@ test("a visitor sees the menu, deals, trust badges and What's here", async ({ pa
   const guinness = menu.getByRole("link", { name: /Guinness/ });
   await expect(guinness).toContainText(/MARKET \d+\.\d\d PC/);
   await expect(guinness.locator(".k-move")).toHaveText(/^[▲▼] \d+\.\d%$/);
-  await expect(page.getByRole("button", { name: "I'm here" })).toHaveCount(0);   // signed out: no I'm here
+  await expect(page.getByRole("button", { name: "I'm here", exact: true })).toHaveCount(0);   // signed out: no I'm here
   const here = page.locator("section", { has: page.getByRole("heading", { name: "What's here" }) });
   await expect(here).toContainText("Beer garden");
   await expect(here).toContainText("Dog-friendly");

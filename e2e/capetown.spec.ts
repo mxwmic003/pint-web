@@ -1,5 +1,5 @@
 import { test, expect, devices, type Page } from "@playwright/test";
-import { mapIdle, personOnIPhone } from "./helpers";
+import { mapIdle, personOnIPhone, openForYou } from "./helpers";
 
 // Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): open to everyone since 44a (13 Dec,
 // practice only; before that only testers saw it), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
@@ -16,16 +16,16 @@ const cityChoices = (page: Page) => page.getByTestId("city-chip").first().getByR
 
 // 44a (Michael, 13 Dec): Cape Town is public, so guests and every account see it, not just the tester list
 test("guests, non-testers and testers all see London and Cape Town", async ({ browser, page }) => {
-  await page.goto("#/home");
+  await page.goto("#/prices");
   await expect(cityChoices(page)).toHaveText(["London", "Cape Town"]);
 
   const b = await personOnIPhone(browser, "B");
-  await b.page.goto("#/home");
+  await b.page.goto("#/prices");
   await expect(cityChoices(b.page)).toHaveText(["London", "Cape Town"]);
   await b.context.close();
 
   const a = await personOnIPhone(browser, "A");
-  await a.page.goto("#/home");
+  await a.page.goto("#/prices");
   await expect(cityChoices(a.page)).toHaveText(["London", "Cape Town"]);
   await a.context.close();
 });
@@ -64,22 +64,25 @@ test("London is unchanged: £, no size, no per line", async ({ page }) => {
 test("You're in Cape Town: offered once per trip, from this device's location", async ({ browser }) => {
   const { context, page } = await personOnIPhone(browser, "A", { geolocation: IN_CAPE_TOWN, permissions: ["geolocation"] });
   await londonChosen(page);
-  await page.goto("#/home");
+  await openForYou(page);
   const card = page.getByTestId("city-here");
   await expect(card).toContainText("You're in Cape Town. Switch to Cape Town?");
   await card.getByRole("button", { name: "Not now" }).tap();
   await expect(card).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole("heading", { name: "For you", exact: true })).toBeVisible();
+  await openForYou(page);
   await expect(card).toHaveCount(0);                                   // not again this trip
   // back in London, then in Cape Town again: a new trip, so it's offered again; Switch changes the city
   await context.setGeolocation({ latitude: 51.5074, longitude: -0.1278 });
   await page.reload();
+  await openForYou(page);                                              // the card that notices you've left Cape Town
   // seen outside Cape Town's box: the trip is over (kept only in this browser)
   await expect.poll(() => page.evaluate(() => localStorage.getItem("cityTripAnswered"))).toBeNull();
   await context.setGeolocation(IN_CAPE_TOWN);
   await page.reload();
+  await openForYou(page);
   await card.getByRole("button", { name: "Switch" }).tap();
+  await page.goto("#/prices");
   await expect(page.getByTestId("city-chip").first()).toContainText("Cape Town");
   await context.close();
 });
@@ -88,10 +91,11 @@ test("a guest in Cape Town is offered Cape Town too (44a: it's public), and stil
   const context = await browser.newContext({ geolocation: IN_CAPE_TOWN, permissions: ["geolocation"] });
   const page = await context.newPage();
   await londonChosen(page);
-  await page.goto("#/home");
+  await openForYou(page);
   const card = page.getByTestId("city-here");
   await expect(card).toContainText("You're in Cape Town. Switch to Cape Town?");
   await card.getByRole("button", { name: "Switch" }).click();
+  await page.goto("#/prices");
   await expect(page.getByTestId("city-chip").first()).toContainText("Cape Town");
   await page.goto("#/prices/pub/178");                                  // Bree Street Beerhouse, on Pint Trader
   await expect(page.getByText("Buying isn't open in Cape Town yet")).toBeVisible();
