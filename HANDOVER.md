@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 22:00.
+This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 22:30.
 
 ## Start of every session
 
@@ -65,14 +65,13 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-**State at 22:00, 24 Dec.** AI core MERGED and published (main 9d8af66, 21:10; full suite 243/244, the 1 a leaderboard
-timing flake, 5/5 on rerun). Live check 21:17 failed 7/50 because the LIVE Supabase project stopped answering at ~21:25
-(even auth health times out; TEST fine). Log kept: ../pint-web-safety-logs/2026-12-24_2117-ai-core.log. Chat 2 told
-(inbox 0c4cb3d). Not a web fault. Rerun safety:live once live answers.
-Design batch 1: every item's own specs pass on TEST (fixed on the way: pill glide endless loop + jump, drawn List/Map
-on the switch, odometer plain text at rest, toast tests). All merged into `design-batch1` (../pint-web-batch1, efd1084);
-full suite running (logs/batch1-full-24dec.log). Publish only when the suite passes AND live answers again.
-Test session "Pint Trader web" is mine since 20:54: `session end` when the report is ready.
+**State at 22:30, 24 Dec.** AI core MERGED and published (main 9d8af66, 21:10; full suite 243/244, the 1 a leaderboard
+timing flake, 5/5 on rerun). The LIVE Supabase project hasn't answered since ~21:25 (even auth health; TEST fine);
+live check 21:17 failed 7/50 on it, log kept (../pint-web-safety-logs/2026-12-24_2117-ai-core.log). Chat 2 told (inbox
+0c4cb3d), no reply yet. Design batch 1 + launch items: all in `design-batch1` (../pint-web-batch1, ce0131a), full suite
+275/276 + the one fixed (3/3 x3). READY TO MERGE, held only because live is down (no post-publish check possible).
+Cookies on live (visitor, read only, 22:27): none; localStorage "appearance" only. Test session ended 22:28.
+Next: when live answers, `npm run safety:live` (the AI core check), then merge design-batch1 → main, live check again.
 
 1. When the session starts: aicore.spec → full suite on ai-core → merge to main (publishes) → `npm run safety:live`
    ~10 min later (log in ../pint-web-safety-logs). Then each design branch's own spec(s) + "before" screenshots from
