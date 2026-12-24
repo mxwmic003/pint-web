@@ -156,7 +156,7 @@ test("Explore: the floating List | Map switch and the Plan a crawl chip; on the 
   await page.goto("#/prices");
   const sw = page.getByRole("group", { name: "Show the pubs as" });
   await expect(sw.getByRole("button", { name: "☰ List" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".explore-bar").getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
+  await expect(page.locator(".explore-bar").getByRole("link", { name: "Plan a crawl" })).toBeVisible();
   const [s1, tabs, title] = [await box(".explore-switch"), await box("nav.tabbar"), await box("h1")];
   const pint = await box("[data-testid='nav-pint']");                                     // the 🍺 rises above the bar
   expect(s1.y + s1.height).toBeLessThanOrEqual(Math.min(tabs.y, pint.y));                 // just above the tab bar and the 🍺

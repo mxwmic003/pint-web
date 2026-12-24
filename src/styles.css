@@ -457,3 +457,11 @@ html:not([data-look]) .claim-form select { background: var(--background); color:
 .coming-next .link { align-self: flex-start; text-align: left; padding-left: 0; }
 .feature-row + .feature-row { border-top: 1px solid var(--line, rgba(127, 127, 127, 0.25)); padding-top: 12px; margin-top: 12px; }
 .feature-row > p { margin: 0; }
+
+/* Drawn icons (Standard §3; design batch 1): sized to the text, in its colour; the stroke matches the label's weight */
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; stroke-width: 2; flex: none; display: inline-block; }
+:is(strong, b, .strong, .row-title, h1, h2, h3, .fchip.on, .explore-chip) > .icon,
+:is(strong, b, .strong, h1, h2, h3) .icon { stroke-width: 2.5; }
+.fchip .icon, .explore-chip .icon { margin-right: 6px; }
+.pint-badge .k-glass { display: block; }
+.nav-pint .k-glass { display: block; margin-top: 2px; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .35)); }

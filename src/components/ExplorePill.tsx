@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate } from "react-router";
 import { LIVE_SQL } from "../config";
 import { useStored } from "../lib/stored";
+import { Icon } from "./k/Icon";
 
 // Explore is the pub list and the Map in one tab, with a List / Map switch remembered on this device (the app's
 // ExploreView, 2 Dec). The list lives at #/prices and the map at #/map, so old links keep working.
@@ -11,7 +12,7 @@ export function ExploreBar() {
   if (!LIVE_SQL.crawls) return null;
   return (
     <div className="explore-bar">
-      <Link className="explore-chip" to="/crawl/plan">🍻 Plan a crawl</Link>
+      <Link className="explore-chip" to="/crawl/plan"><Icon name="cheers" />Plan a crawl</Link>
     </div>
   );
 }

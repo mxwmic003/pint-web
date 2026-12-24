@@ -22,7 +22,8 @@ test("a game on now: the list line, the Match on filter, and Showing on the pub 
   try {
     await search(page, "Lamplighter");
     const row = page.getByRole("link", { name: new RegExp(`^${PUB.replace(/[()]/g, "\\$&")}`) });
-    await expect(row.getByTestId("match-line")).toHaveText("⚽ On now: Web Test Derby");
+    await expect(row.getByTestId("match-line")).toHaveText(/^\s*On now: Web Test Derby$/);
+    await expect(row.getByTestId("match-line").locator("svg[data-icon='ball']")).toHaveCount(1);   // drawn, not ⚽
 
     await row.click();
     const showing = page.getByRole("region", { name: "Showing" });

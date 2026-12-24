@@ -29,6 +29,7 @@ import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 import { PubCrown } from "../components/Crown";
 import { NotOnPintTrader } from "../components/NotOnPintTrader";
+import { Icon } from "../components/k/Icon";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -159,8 +160,8 @@ function PubChips({ pub }: { pub: Pub }) {
   if (!on && has.length === 0) return null;
   return (
     <ul className="k-pub-chips" aria-label="At this pub">
-      {on && <li>{sportIcon(on.sport)} Showing now</li>}
-      {has.map((f) => <li key={f.key}>{featureIcon(f.key)} {f.label}</li>)}
+      {on && <li><Icon name={sportIcon(on.sport)} /> Showing now</li>}
+      {has.map((f) => <li key={f.key}><Icon name={featureIcon(f.key)} /> {f.label}</li>)}
     </ul>
   );
 }
@@ -390,7 +391,7 @@ function WhatsHere({ pub }: { pub: Pub }) {
       </Card>
       {asked < 2 && question && (
         <Card title="Help other drinkers">
-          <p className="strong">{featureIcon(question.key)} {question.question}</p>
+          <p className="strong"><Icon name={featureIcon(question.key)} /> {question.question}</p>
           {!session ? <p className="muted small">Sign in on the Me tab to help other drinkers.</p>
             : question.kind === "rating" ? (
               <>
@@ -487,7 +488,7 @@ function Showing({ pubId, city }: { pubId: number; city: City }) {
       <ul className="rows">
         {games.map((g) => (
           <li key={g.id} className="row" data-testid="screening">
-            <span aria-hidden="true">{sportIcon(g.sport)}</span>
+            <Icon name={sportIcon(g.sport)} />
             <span className="grow">
               <strong className="block">{g.title}</strong>
               <span className={`small block ${isOn(g) ? "good strong" : "muted"}`}>{when(g, city.time_zone)}</span>

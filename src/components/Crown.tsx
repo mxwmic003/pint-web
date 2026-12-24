@@ -7,6 +7,7 @@ import { money, type City } from "../lib/city";
 import { fetchCrownShown, fetchPopularPubs, fetchPubCrown, nearestPopular, setCrownShown } from "../lib/crown";
 import { featured, fetchPubsById, livePrice } from "../lib/pubs";
 import { Toggle } from "./Toggle";
+import { Icon } from "./k/Icon";
 
 // 46b screens (the app's PubCrownRow, CrownSetting and PopularNearYouSection, same wording). All hidden until
 // LIVE_SQL.crown is on (46b run on live).
@@ -18,7 +19,7 @@ export function PubCrown({ pubId }: { pubId: number }) {
   const c = crown.data;
   return (
     <section className="card stack-s" aria-label="Price Scout crown" data-testid="pub-crown">
-      <p className="strong"><span aria-hidden="true">👑 </span>{c.is_me ? "Price Scout crown: you" : `Price Scout crown: ${c.name}`}</p>
+      <p className="strong"><Icon name="crown" /> {c.is_me ? "Price Scout crown: you" : `Price Scout crown: ${c.name}`}</p>
       <p className="muted small">The top Price Scout here over the last 30 days, for keeping prices right. Recognition only.</p>
     </section>
   );

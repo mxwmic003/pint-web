@@ -228,6 +228,10 @@ Standard. Items marked *to decide* are open questions for Michael (see `design/S
   ticks keep their own: the split-flap tick (60–70 ms), the pour (1.8 s loop), the bubbles (6 s / 14 s), the Market
   ticker (18 s), the QR countdown ring (1 s linear, real time) and "lights dim" (400 ms crossfade, 9 Dec). All of them
   stop with Reduce Motion. `src/lib/motion.test.ts` fails on any other raw duration.
+- **Icons (§3).** Done 24 Dec (design batch 1): one drawn line set (`src/components/k/Icon.tsx`, 24 px grid, round
+  caps, stroke 2 / 2.5 beside bold labels), not Lucide; the centre button and pint badges use the K filling-pint glass.
+  Still emoji on purpose: 📍 in button labels ("📍 Find the pub I'm at" and the like: Michael's list didn't include it,
+  and the labels are what screen readers say), ⭐ in ratings, and the passport stamps. The Ask icon lost its sparkle.
 - **Split-flap name and pour repeating every 20 s on Home and Welcome (§1.3 "small moments, not wallpaper").** Kept:
   Michael's 9 Dec choice; paused in the background and off with Reduce Motion. *To decide* whether Home keeps the repeat.
 - **Bubbles behind every glass screen (§1.3).** *To decide*: the Standard keeps personality to welcome, loading and one

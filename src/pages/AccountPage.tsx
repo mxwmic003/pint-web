@@ -25,6 +25,7 @@ import { useCity } from "../lib/city";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { LIVE_SQL } from "../config";
 import { CrownSetting } from "../components/Crown";
+import { Icon } from "../components/k/Icon";
 
 // The Me tab (2 Dec; was Account, the app's AccountView): your profile, Friends, My ratings, Price Scout and your pubs,
 // or the sign-in form. Settings (city, appearance, Pro charts, Home Screen, report a bug, sign out, delete my account)
@@ -86,10 +87,10 @@ function MeSignedIn({ name, email }: { name: string; email: string }) {
         <MeCard to="/account/month" data-testid="account-month" title="📅 Your month" detail={sum.month ?? "Pubs explored, money saved and more. Only you can see it."} />
       )}
       {LIVE_SQL.crawls && (
-        <MeCard to="/account/crawls" data-testid="account-crawls" title="🍻 My crawls" detail={sum.crawls ?? "Plan an evening with friends: short walks, prices and deals at each stop."} />
+        <MeCard to="/account/crawls" data-testid="account-crawls" title={<><Icon name="cheers" /> My crawls</>} detail={sum.crawls ?? "Plan an evening with friends: short walks, prices and deals at each stop."} />
       )}
       {LIVE_SQL.rewards && (
-        <MeCard to="/account/price-scout" title="🏅 Price Scout" detail={sum.scout ?? "Points for keeping prices right. They count once other visitors confirm them."} />
+        <MeCard to="/account/price-scout" title={<><Icon name="medal" /> Price Scout</>} detail={sum.scout ?? "Points for keeping prices right. They count once other visitors confirm them."} />
       )}
       {LIVE_SQL.rounds && (
         <MeCard to="/friends/ious" data-testid="account-ious" title="🍺 Pint IOUs" detail={sum.ious ?? "Who owes whom a pint. Nothing owed right now."} />

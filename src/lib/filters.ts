@@ -91,12 +91,13 @@ export function filterLabel(key: string, labels: Record<string, string>): string
   return labels[key] ?? key;
 }
 
-/** Web stand-ins for the app's SF Symbols (Apple's symbols aren't allowed on the web) */
+/** Drawn line icons standing in for the app's SF Symbols (src/components/k/Icon.tsx; design batch 1, 24 Dec) */
 const ICONS: Record<string, string> = {
-  beer_garden: "🌳", outdoor_seating: "🪑", roof_terrace: "🏙️", waterside: "🌊", smoking_area: "🚬", heated_covered: "🔥",
-  food: "🍽️", sunday_roast: "🥩", real_ale: "🍺", cocktails: "🍸", no_low: "💧", dog_friendly: "🐾", family_friendly: "👨‍👧",
-  step_free: "♿", accessible_toilets: "🚻", toilet_cleanliness: "✨", live_sport: "⚽", pool: "🎱", darts: "🎯", quiz: "❓",
-  live_music: "🎤", karaoke: "🎵", board_games: "🎲", open_now: "🕐", late_licence: "🌙", takes_bookings: "📅", wifi: "📶",
-  quiet: "🤫", fireplace: "🪵", historic: "🏛️", [SUN_OUT]: "☀️", [MATCH_ON]: "⚽", [RATING_PUB]: "⭐", [RATING_WELL_KEPT]: "✅",
+  beer_garden: "tree", outdoor_seating: "chair", roof_terrace: "building", waterside: "wave", smoking_area: "smoke", heated_covered: "flame",
+  food: "plate", sunday_roast: "roast", real_ale: "pint", cocktails: "cocktail", no_low: "drop", dog_friendly: "paw", family_friendly: "family",
+  step_free: "access", accessible_toilets: "toilet", toilet_cleanliness: "sparkle", live_sport: "ball", pool: "pool", darts: "target", quiz: "question",
+  live_music: "mic", karaoke: "note", board_games: "dice", open_now: "clock", late_licence: "moon", takes_bookings: "calendar", wifi: "wifi",
+  quiet: "hush", fireplace: "logs", historic: "columns", [SUN_OUT]: "sun", [MATCH_ON]: "ball", [RATING_PUB]: "star", [RATING_WELL_KEPT]: "check",
 };
-export const featureIcon = (key: string) => ICONS[key] ?? (key.startsWith(RATING_DRINK) ? "🍺" : "•");
+/** The icon's name for a feature or filter (render it with <Icon name={…} />) */
+export const featureIcon = (key: string) => ICONS[key] ?? (key.startsWith(RATING_DRINK) ? "pint" : "dot");

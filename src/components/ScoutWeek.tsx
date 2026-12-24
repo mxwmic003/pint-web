@@ -4,6 +4,7 @@ import { useAuth } from "../lib/auth";
 import { LONDON, useCity } from "../lib/city";
 import { endsText, fetchMyScoutBadges, fetchScoutWeek, homeLine, medal, meLine, ordinal, shoutOut, weekDay, wonLine } from "../lib/scoutWeek";
 import { ShareButton } from "./ShareCard";
+import { Icon } from "./k/Icon";
 
 // Price Scout week (44e, 14 Dec; the app's ScoutWeek.swift): the weekly board on Price Scout, your badges on Me, and the
 // Home card outside London. Recognition only: no money, credit or prizes.
@@ -41,7 +42,7 @@ export function ScoutWeekSection({ fallback }: { fallback: React.ReactNode }) {
             <li key={t.rank} className="row-between" data-testid="scout-week-row">
               <span><span className="accent strong scout-place">{t.rank <= 3 ? medal(t.rank) : t.rank}</span>{" "}
                 {t.is_me ? <strong>{t.name} (you)</strong> : <strong>{t.name}</strong>}
-                {t.badges > 0 && <span className="small" aria-label={`${t.badges} past top-3 ${t.badges === 1 ? "week" : "weeks"}`}> 🏅{t.badges > 1 ? `×${t.badges}` : ""}</span>}</span>
+                {t.badges > 0 && <span className="small" aria-label={`${t.badges} past top-3 ${t.badges === 1 ? "week" : "weeks"}`}> <Icon name="medal" />{t.badges > 1 ? `×${t.badges}` : ""}</span>}</span>
               <span className="mono strong">{t.points} pts</span>
             </li>
           ))}
@@ -96,7 +97,7 @@ export function ScoutWeekHomeCard() {
   if (!outside || !week.data) return null;
   return (
     <Link to="/account/price-scout" className="card card-link me-card" data-testid="scout-week-home">
-      <span className="me-card-body"><span className="strong">🏅 Price Scout week in {city.name}</span>
+      <span className="me-card-body"><span className="strong"><Icon name="medal" /> Price Scout week in {city.name}</span>
         <span className="muted small block">{homeLine(week.data)}</span></span>
       <span className="me-card-end"><span className="chev" aria-hidden="true">›</span></span>
     </Link>

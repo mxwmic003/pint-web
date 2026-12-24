@@ -8,13 +8,14 @@ import { featureIcon, filterLabel, MATCH_ON, OPEN_NOW, RATING_DRINK, RATING_PUB,
 import { WEATHER_CREDIT } from "../lib/sun";
 import type { City } from "../lib/city";
 import { Toggle } from "./Toggle";
+import { Icon } from "./k/Icon";
 
 /** One feature chip: filled when confirmed, dashed when unconfirmed, dark when selected */
 export function Chip({ label, icon, selected = false, confirmed = true, onClick }: {
   label: string; icon: string; selected?: boolean; confirmed?: boolean; onClick?: () => void;
 }) {
   const cls = `fchip${selected ? " on" : ""}${confirmed ? "" : " dashed"}`;
-  const body = <><span aria-hidden="true">{icon}</span>{label}</>;
+  const body = <><Icon name={icon} />{label}</>;
   return onClick
     ? <button type="button" className={cls} aria-pressed={selected} onClick={onClick}>{body}</button>
     : <span className={cls}>{body}</span>;
@@ -35,7 +36,7 @@ export function ActiveFilterBar({ features }: { features: FeatureInfo[] }) {
     <div className="chips wrap" aria-label="Filters on">
       {selected.map((k) => (
         <button key={k} type="button" className="fchip on" onClick={() => toggleFilter(k)} aria-label={`Remove ${filterLabel(k, labels)} filter`}>
-          <span aria-hidden="true">{featureIcon(k)}</span>{filterLabel(k, labels)} ✕
+          <Icon name={featureIcon(k)} />{filterLabel(k, labels)} ✕
         </button>
       ))}
       <button type="button" className="link small" onClick={() => setFilters({ selected: [], includeUnconfirmed })}>Clear all</button>
