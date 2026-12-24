@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { BackIcon } from "./Icons";
+import { useGlide } from "../lib/glide";
 
 /** A page title like the app's navigation bar, with an optional back link */
 export function PageHeader({ title, back, backLabel = "Back", action, display }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode;
@@ -29,8 +30,9 @@ export function Card({ title, subtitle, children, className = "", boxRef, label 
 export function Segmented<T extends string | number | boolean>({ options, value, onChange, label }: {
   options: { label: string; value: T }[]; value: T; onChange: (v: T) => void; label: string;
 }) {
+  const glide = useGlide<HTMLDivElement>();
   return (
-    <div className="segmented" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div ref={glide} className="segmented glide" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" className={o.value === value ? "on" : ""} aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}>{o.label}</button>
