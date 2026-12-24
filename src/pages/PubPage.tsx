@@ -29,6 +29,7 @@ import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 import { PubCrown } from "../components/Crown";
 import { NotOnPintTrader } from "../components/NotOnPintTrader";
+import { pubJsonLd, showJsonLd } from "../lib/schema";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -42,6 +43,7 @@ export function PubPage() {
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { session } = useAuth();
   const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  useEffect(() => showJsonLd("pub-jsonld", pub.data ? pubJsonLd(pub.data) : null), [pub.data]);   // schema.org, owner pubs only
   const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
