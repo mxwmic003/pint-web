@@ -71,6 +71,11 @@ Standard: CLAUDE.md "Design" section, K_DESIGN.md header + "Deliberate exception
 23 Dec; TEST only until they say 47a–47f are live).
 In progress: branch `tests-new-nav` (worktree ../pint-web-tests): the test build now follows NEW_NAV_LIVE (newNav=0
 opts a test out), sign-in lands on the map. Full-suite run to find what breaks: `logs/tests-new-nav-1.log` there.
+Run 1 (24 Dec 02:42): 168 passed, 81 failed (52 in screens.spec: the old 5-link tab bar). Fixed in WIP `f27b4a0`: helpers
+openForYou()/findMe(); old Home tests now open For you over the map; deleted the tests of screens that are gone (Home's
+name flip x4, old tab bar x2, "switch off" in newnav). Two real bugs found and fixed: the share and filter sheets sat
+under the new nav (now portalled to body), and the new tab bar didn't step aside while typing. Next: rerun in a queue
+session ("Pint Trader web"), fix, merge to main (publishes), live check, `session end`.
 
 1. Fix the failures, priority: sign-up, rate a pint, report a price, Wallet, Market; delete tests of screens that no
    longer exist (old Home, Explore start, old tab bar); full suite; merge (Michael: at Medium).
