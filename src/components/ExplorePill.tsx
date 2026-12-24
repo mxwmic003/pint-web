@@ -31,7 +31,7 @@ export function ExploreSwitch({ showing, forYou }: { showing: "list" | "map";
       {(["list", "map"] as const).map((v) => (
         <button key={v} type="button" aria-pressed={showing === v && !panel} data-testid={showing === v ? `explore-${v}` : "explore-toggle"}
           onClick={() => { if (showing !== v) go(v === "map"); else if (panel) forYou!.setOpen(false); }}>
-          {v === "list" ? "☰ List" : "🗺 Map"}
+          {v === "list" ? <><Icon name="list" />List</> : <><Icon name="map" />Map</>}
         </button>
       ))}
       {forYou && (

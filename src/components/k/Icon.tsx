@@ -51,6 +51,8 @@ const P: Record<string, ReactNode> = {
   star: <><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></>,
   check: <><circle cx="12" cy="12" r="9" /><path d="M8 12.3l2.7 2.7L16 9.5" /></>,
   dot: <circle cx="12" cy="12" r="2.5" />,
+  list: <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>,
+  map: <><path d="M9 4L3.5 6.3v13.7L9 17.7l6 2.3 5.5-2.3V4L15 6.3z" /><path d="M9 4v13.7M15 6.3V20" /></>,
 };
 
 export type IconName = keyof typeof P;

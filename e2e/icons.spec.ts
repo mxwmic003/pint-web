@@ -38,8 +38,12 @@ for (const scheme of ["light", "dark"] as const) {
     await page.screenshot({ path: `${SHOTS}/after-me-${scheme}.png`, fullPage: true });
     expect(describeFails(await contrastFails(page)), "contrast: Me").toBe("");
 
-    const panel = await openForYou(page);
-    await expect(panel.locator("svg").first()).toBeVisible();
+    await openForYou(page);
+    // the List | Map switch: drawn icons, no emoji
+    const sw = page.getByRole("group", { name: "Show the pubs as" });
+    await expect(sw.locator("svg[data-icon='list']")).toBeVisible();
+    await expect(sw.locator("svg[data-icon='map']")).toBeVisible();
+    expect(await sw.innerText()).not.toMatch(/[☰🗺]/u);
     await context.close();
   });
 }
