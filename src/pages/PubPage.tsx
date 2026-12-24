@@ -30,6 +30,7 @@ import { PubCrown } from "../components/Crown";
 import { NotOnPintTrader } from "../components/NotOnPintTrader";
 import { SkeletonPage } from "../components/Skeleton";
 import { Icon } from "../components/k/Icon";
+import { ProgressBar, ProgressButton, useProgress } from "../components/ProgressButton";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -261,21 +262,20 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   const asksSize = city.id !== LONDON;   // Cape Town asks the size (42a); London asks none
   const [size, setSize] = useState(500);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-  const [sending, setSending] = useState(false);
+  const progress = useProgress();   // button → progress → tick (Standard §5.1 #6)
   const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
   const value = Number(price);
   const valid = name.trim().length >= 2 && Number.isFinite(value) && value >= city.price_min && value <= city.price_max;
 
   async function send() {
-    setSending(true);
     try {
-      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined);
+      await progress.run(() => reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined));
       // Points for it (Price Scout): the server decides; show what happened, like the app
       const row = LIVE_SQL.rewards ? (await fetchRewardHistory(1).catch(() => []))[0] : undefined;
       setMessage({ text: row ? `Thanks! Your price is in. ${describePoints(row.points, row.status, row.reason)}` : "Thanks! 🍺 Your price is in.", error: false });
       queryClient.invalidateQueries({ queryKey: ["pub", pub.id] });
       queryClient.invalidateQueries({ queryKey: ["my_rewards"] });
-    } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); } finally { setSending(false); }
+    } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); }
   }
 
   return (
@@ -298,7 +298,7 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
       </label>
       {!valid && price !== "" && <p className="muted small">Prices between {money(city.price_min, city)} and {money(city.price_max, city)}.</p>}
       <div className="actions">
-        <button className="primary" disabled={!valid || sending} onClick={send}>{sending ? "Sending…" : "Send price"}</button>
+        <ProgressButton state={progress.state} label="Send price" working="Sending…" done="Sent" disabled={!valid} onClick={send} />
         <button className="link" onClick={onDone}>Close</button>
       </div>
       {message && <p className={message.error ? "error" : "good strong"} role="status">{message.text}</p>}
@@ -423,16 +423,16 @@ function WhatsHere({ pub }: { pub: Pub }) {
 function MenuPhoto({ pubId }: { pubId: number }) {
   const qc = useQueryClient();
   const [kind, setKind] = useState<"menu" | "receipt">("menu");
-  const [busy, setBusy] = useState(false);
+  const progress = useProgress();   // the photo's progress, then a tick (Standard §5.1 #6)
   const [message, setMessage] = useState<string | null>(null);
   const [drinks, setDrinks] = useState<{ name: string; price: number }[]>([]);
   const { city } = useCity();
 
   async function picked(file: File | undefined) {
     if (!file) return;
-    setBusy(true); setMessage(null); setDrinks([]);
+    setMessage(null); setDrinks([]);
     try {
-      const result = await sendPhoto(pubId, kind, await photoToJpegBase64(file));
+      const result = (await progress.run(async () => sendPhoto(pubId, kind, await photoToJpegBase64(file))))!;
       setDrinks(result.refused ? [] : result.drinks);
       setMessage(photoMessage(result));
       qc.invalidateQueries({ queryKey: ["pub", pubId] });
@@ -440,7 +440,7 @@ function MenuPhoto({ pubId }: { pubId: number }) {
       qc.invalidateQueries({ queryKey: ["my_reward_history"] });
     } catch (e) {
       setMessage(e instanceof Error ? e.message : serverMessage(e));
-    } finally { setBusy(false); }
+    }
   }
 
   return (
@@ -454,7 +454,7 @@ function MenuPhoto({ pubId }: { pubId: number }) {
       <p className="muted small" data-testid="photo-kind-note">{kind === "receipt"
         ? "Only if you have one: a receipt from the last 14 days, with the date. It earns the same as a menu photo."
         : "Photograph the pub's own drinks menu or board, not a screen. One photo can price the whole pub."}</p>
-      {busy ? <p className="muted">Reading the photo…</p> : (
+      {progress.state !== "idle" ? <ProgressBar state={progress.state} working="Reading the photo…" done="Photo read" /> : (
         <div className="button-row start">
           <label className="button secondary-button">
             📷 Take a photo

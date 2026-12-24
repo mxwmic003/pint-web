@@ -504,3 +504,24 @@ button.link-row.plain { background: none; border: 0; padding: 0; width: 100%; co
 .glide > * { transition: color var(--motion-micro) var(--ease-standard); }
 html[data-look="glass"] .segmented.glide::before { background: var(--button); }
 .explore-switch.glide::before { border-radius: 999px; background: #FFFFFF; box-shadow: none; }
+/* Button → progress → tick (Standard §5.1 #6 and #18): the button keeps its size; a bar fills it while the work runs
+   (it creeps to 90%, then completes); the tick draws in; then back. Reduce Motion: the states crossfade only. */
+.progress-button { position: relative; overflow: hidden; isolation: isolate; }
+.progress-button[data-state="working"], .progress-button[data-state="done"] { opacity: 1; cursor: default; }
+.progress-button .pb-fill { position: absolute; inset: 0; z-index: -1; transform-origin: left center; transform: scaleX(0);
+  background: color-mix(in oklch, currentColor 22%, transparent); }
+.progress-button[data-state="working"] .pb-fill { animation: pb-creep calc(var(--motion-expressive) * 8) var(--ease-standard) forwards; }
+.progress-button[data-state="done"] .pb-fill { transform: scaleX(1); opacity: 0; transition: transform var(--motion-standard) var(--ease-standard), opacity var(--motion-standard) var(--ease-standard) var(--motion-standard); }
+@keyframes pb-creep { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+.progress-button .pb-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pb-tick { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.pb-tick circle { stroke-dasharray: 57; stroke-dashoffset: 57; animation: pb-draw var(--motion-standard) var(--ease-standard) forwards; }
+.pb-tick path { stroke-dasharray: 12; stroke-dashoffset: 12; animation: pb-draw var(--motion-standard) var(--ease-standard) var(--motion-standard) forwards; }
+@keyframes pb-draw { to { stroke-dashoffset: 0; } }
+.progress-button.as-bar { display: flex; justify-content: center; align-items: center; min-height: 44px; border-radius: 12px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .progress-button[data-state="working"] .pb-fill { animation: none; transform: scaleX(1); opacity: .5; }
+  .pb-tick circle, .pb-tick path { animation: none; stroke-dashoffset: 0; }
+  .progress-button .pb-label { animation: content-in var(--motion-fade) linear; }
+}
+@keyframes content-in { from { opacity: 0; } }
