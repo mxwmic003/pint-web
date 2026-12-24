@@ -36,7 +36,7 @@ html[data-look] .page:has(.nav-pint) .map-page { bottom: calc(66px + 24px + 56px
   display: flex; flex-direction: column; border-radius: 22px;
   background: var(--k-glass-sheet, var(--background)); border: 1px solid var(--line); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); color: var(--text);
-  animation: nav-foryou-in .22s ease;
+  animation: nav-foryou-in var(--motion-standard) var(--ease-standard);
 }
 @keyframes nav-foryou-in { from { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) { .nav-foryou { animation: none; } }
@@ -69,9 +69,9 @@ html[data-look] .page:has(.nav-pint) .map-page { bottom: calc(66px + 24px + 56px
 .pour-glass { position: relative; touch-action: none; cursor: ns-resize; color: #FFF6E0; border-radius: 12px; }
 .pour-glass:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 4px; }
 .pour-glass svg { display: block; }
-.pour-beer, .pour-foam { transition: y .18s ease, height .18s ease; }
+.pour-beer, .pour-foam { transition: y var(--motion-micro) var(--ease-standard), height var(--motion-micro) var(--ease-standard); }
 .pour[data-still] .pour-beer, .pour[data-still] .pour-foam, .pour[data-still] .pour-number { transition: none; }
-.pour-number { position: absolute; left: calc(100% + 12px); transform: translateY(-50%); font: 800 34px var(--k-mono, monospace); color: var(--text); transition: top .18s ease; min-width: 52px; text-align: left; }
+.pour-number { position: absolute; left: calc(100% + 12px); transform: translateY(-50%); font: 800 34px var(--k-mono, monospace); color: var(--text); transition: top var(--motion-micro) var(--ease-standard); min-width: 52px; text-align: left; }
 .pour-help { text-align: center; margin: 0; }
 .pour-fresh { width: 100%; }
 

@@ -9,9 +9,23 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --tabbar-height: 58px;
+  /* Motion (Enzula Design Standard §5; the same values as the app's KMotion, agreed in the inbox 24 Dec). Every
+     transition uses these; with Reduce Motion they become instant, and changes that carry meaning crossfade (--motion-fade). */
+  --motion-micro: 180ms;       /* toggles, taps, icon swaps */
+  --motion-standard: 280ms;    /* sheets, menus, cards, the segmented pill */
+  --motion-expressive: 450ms;  /* hero moments, celebrations */
+  --motion-exit: 150ms;        /* anything leaving the screen */
+  --motion-fade: 150ms;        /* the Reduce Motion crossfade */
+  --ease-standard: cubic-bezier(.2, .8, .2, 1);
+  --ease-exit: ease-in;
+  /* the iOS spring(response: 0.5, dampingFraction: 0.7), sampled */
+  --ease-expressive: linear(0, 0.043, 0.146, 0.28, 0.423, 0.561, 0.685, 0.79, 0.874, 0.938, 0.984, 1.015, 1.034, 1.043, 1.046, 1.044, 1.039, 1.033, 1);
   /* chart colours: the app's default Swift Charts colours (Apple's system colours) */
   --c1: #007AFF; --c2: #34C759; --c3: #FF9500; --c4: #AF52DE; --c5: #FF3B30; --c6: #30B0C7; --c7: #FFCC00; --c8: #A2845E;
   --t-lager: #2E9E5B; --t-pale-ale: #D99A12; --t-ale: #B5562B; --t-stout: #2F5DA8; --t-cider: #8A5CC2; --t-af: #1C9C9C; --t-other: #7D7D7D; --t-cash: #C9BFAE;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-micro: 0ms; --motion-standard: 0ms; --motion-expressive: 0ms; --motion-exit: 0ms; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -113,8 +127,8 @@ footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
 .legend { display: flex; align-items: center; gap: 6px; color: var(--muted); } .legend .dot:not(:first-child) { margin-left: 10px; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; cursor: pointer; }
 .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.toggle .track { flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
-.toggle .thumb { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / .25); transition: transform .2s; }
+.toggle .track { flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--line); position: relative; transition: background var(--motion-micro) var(--ease-standard); }
+.toggle .thumb { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / .25); transition: transform var(--motion-micro) var(--ease-standard); }
 .toggle input:checked + .track { background: var(--button); }
 .toggle input:checked + .track .thumb { transform: translateX(20px); }
 .toggle input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -393,7 +407,7 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
 .ask-bubble { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(var(--tabbar-height) + 16px + env(safe-area-inset-bottom));
   z-index: 20; width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--button); color: var(--button-text); box-shadow: 0 4px 14px rgb(0 0 0 / .25); cursor: pointer;
-  transition: transform .15s ease; }
+  transition: transform var(--motion-micro) var(--ease-standard); }
 .ask-bubble:active { transform: scale(.94); }
 .ask-bubble:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .page.has-bubble { padding-bottom: calc(var(--tabbar-height) + 100px + env(safe-area-inset-bottom)); }
