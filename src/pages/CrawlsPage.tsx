@@ -10,6 +10,7 @@ import {
 } from "../lib/crawls";
 import { Card, PageHeader } from "../components/PageHeader";
 import { SkeletonPage } from "../components/Skeleton";
+import { toast } from "../lib/toast";
 
 const CrawlMap = lazy(() => import("../components/CrawlMap"));
 
@@ -98,7 +99,7 @@ export function CrawlPage() {
   async function share(text: string) {
     try {
       if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); setShared("Copied. Paste it into a message to your friends."); }
+      else { await navigator.clipboard.writeText(text); setShared(null); toast("Copied. Paste it into a message to your friends."); }
     } catch { /* closed */ }
   }
 

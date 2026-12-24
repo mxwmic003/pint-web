@@ -90,13 +90,13 @@ test("the 🍺 is the private I'm here: pick the pub, pour to rate with the keyb
   // no Save button (Michael 17 Dec, as on the app): about 1 s after the last key it saves by itself, once
   await expect(sheet.getByTestId("pour-save")).toHaveCount(0);
   await expect(sheet.getByTestId("pour-said")).toHaveText("Saved, 8 out of 10", { timeout: 5_000 });
-  await expect(sheet.getByTestId("pour-saved")).toHaveText("Saved 8/10 ·Undo");
+  await expect(page.getByTestId("pour-saved")).toHaveText("Saved 8/10 ·Undo");
   const rates = sent.filter((s) => s.includes("/rpc/rate_pint"));
   expect(rates.length, "one save for all those steps, not one per step").toBe(1);
   expect(rates[0]).toContain('"p_score":8');
   expect(rates[0], "no head chosen: p_freshness left out").not.toContain("p_freshness");
   // Undo: there was no rating before, so it's removed again
-  await sheet.getByTestId("pour-saved").getByRole("button", { name: "Undo" }).click();
+  await page.getByTestId("pour-saved").getByRole("button", { name: "Undo" }).click();
   await expect(sheet.getByTestId("pour-said")).toHaveText("Undone, rating removed");
   await expect(glass).toHaveAttribute("aria-valuetext", "Not rated yet");
   await expect(sheet.getByRole("group", { name: "Which pint" }).getByRole("button").first()).not.toContainText("you gave");
@@ -135,9 +135,9 @@ test("pour by sliding a finger up the glass; reduced motion: no pouring animatio
   await page.mouse.down(); await page.mouse.move(g.x + g.width / 2, g.y + g.height - 2); await page.mouse.up();
   await expect(sheet.getByTestId("pour-glass")).toHaveAttribute("aria-valuenow", "1");
   // lifting the finger saves at once; "Saved 1/10 · Undo" shows for 5 s, then goes
-  await expect(sheet.getByTestId("pour-saved")).toHaveText("Saved 1/10 ·Undo", { timeout: 3_000 });
+  await expect(page.getByTestId("pour-saved")).toHaveText("Saved 1/10 ·Undo", { timeout: 3_000 });
   await page.mouse.move(0, 0);
-  await expect(sheet.getByTestId("pour-saved")).toHaveCount(0, { timeout: 8_000 });
+  await expect(page.getByTestId("pour-saved")).toHaveCount(0, { timeout: 8_000 });
   expect(await sheet.locator(".pour-beer").evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
   await context.close();
 });

@@ -80,9 +80,3 @@ html[data-look] .page:has(.nav-pint) .map-page { bottom: calc(66px + 24px + 56px
 .page:has(.nav-pint):has(.map-page) footer { visibility: hidden; }
 /* three buttons in the switch (List | Map | For you): keep each label on one line */
 .explore-switch:has(.nav-foryou-toggle) button { min-width: 0; padding: 0 14px; white-space: nowrap; }
-/* where the Save button was: "Saved 7/10 · Undo" for 5 s, else a hint (a fixed height, so nothing jumps) */
-.pour-saved-row { min-height: 52px; width: 100%; display: flex; align-items: center; justify-content: center; text-align: center; }
-.pour-saved-row p { margin: 0; }
-.pour-saved { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
-  background: #FFFFFF; color: #3A1F04; font-weight: 800; font-size: 17px; }
-.pour-saved .link { color: #3A1F04; text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 4px; }

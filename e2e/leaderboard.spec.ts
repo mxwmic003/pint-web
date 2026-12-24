@@ -16,7 +16,7 @@ test("A shows a leaderboard name; B sees it and can report it", async ({ browser
   if (!(await toggle.isChecked())) await a.page.locator("label.toggle", { hasText: "Show my name on the leaderboard" }).click();
   await a.page.getByLabel("Leaderboard name").fill(NAME);
   await a.page.getByRole("button", { name: "Save" }).click();
-  await expect(a.page.getByText(`Saved: you show as "${NAME}".`)).toBeVisible();
+  await expect(a.page.getByTestId("toast").filter({ hasText: `Saved: you show as "${NAME}".` })).toBeVisible();
 
   await a.page.goto("#/market");
   const boardA = a.page.locator("section", { has: a.page.getByRole("heading", { name: "Leaderboard", exact: true }) });

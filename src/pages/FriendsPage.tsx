@@ -23,6 +23,7 @@ import { Ago, Card, PageHeader, Segmented } from "../components/PageHeader";
 import { QrCode } from "../components/QrCode";
 import { Toggle } from "../components/Toggle";
 import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
+import { toast } from "../lib/toast";
 
 // Friends and check-ins (the app's FriendsViews.swift). Privacy first: friends only by default, close friends or only
 // me per check-in, pause, delay, no drink logging. Pubs never see who checked in. Every rule is on the server.
@@ -380,11 +381,11 @@ function FriendCode({ me }: { me: FriendsMe }) {
   async function share() {
     try {
       if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); setMessage("Copied. Paste it into a message to your friend."); }
+      else { await navigator.clipboard.writeText(text); toast("Copied. Paste it into a message to your friend."); }
     } catch { /* they closed the share sheet */ }
   }
   async function renew() {
-    try { await friendsNewCode(); qc.invalidateQueries({ queryKey: ["friends_me"] }); setMessage("New code made: the old one has stopped working."); }
+    try { await friendsNewCode(); qc.invalidateQueries({ queryKey: ["friends_me"] }); setMessage(null); toast("New code made: the old one has stopped working."); }
     catch (e) { setMessage(serverMessage(e)); }
   }
   return (

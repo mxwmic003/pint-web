@@ -310,6 +310,7 @@ body.sheet-open { overflow: hidden; }
 .map-page .map-controls { top: calc(10px + env(safe-area-inset-top)); }
 .map-page .map { position: absolute; inset: 0; }   /* beats MapLibre's own "position: relative" */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visually-hidden-focusable:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .map-controls { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2; }
 .map-controls .secondary { box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
 .map-note { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
@@ -429,8 +430,33 @@ label.button { cursor: pointer; } label.button.disabled { opacity: .6; pointer-e
   background: var(--hero); color: var(--hero-text); text-decoration: none; }
 .pints-here:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.copy-code { background: none; border: 0; color: inherit; cursor: pointer; width: 100%; padding: 6px; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-height) + 24px + env(safe-area-inset-bottom));
-  z-index: 60; background: var(--text); color: var(--background); padding: 10px 16px; border-radius: 999px; font-weight: 700; }
+/* The toast stack (src/components/Toaster.tsx, Standard §5.1 #16): above the tab bar and every sheet. The text colours
+   are the page's own two (var(--text) on var(--background), reversed), so it reads in light and dark. */
+.toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-height) + 20px + env(safe-area-inset-bottom));
+  z-index: 1000; width: min(92vw, 420px); pointer-events: none;
+  transition: height var(--motion-standard) var(--ease-standard); }
+.toast-card { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; display: flex; align-items: center;
+  justify-content: center; gap: 6px; flex-wrap: wrap; text-align: center; min-height: 48px; box-sizing: border-box;
+  padding: 10px 18px; border-radius: 24px; background: var(--text); color: var(--background); font-weight: 700;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .22);
+  transform: translateY(var(--toast-y, 0)) scale(var(--toast-scale, 1)); transform-origin: 50% 0;
+  transition: transform var(--motion-standard) var(--ease-standard), opacity var(--motion-standard) var(--ease-standard); }
+.toast-card[data-state="entering"] { transform: translateY(calc(var(--toast-y, 0px) + 24px)) scale(var(--toast-scale, 1)); opacity: 0; }
+.toast-card[data-state="leaving"] { opacity: 0; transform: translateY(calc(var(--toast-y, 0px) + 12px)) scale(var(--toast-scale, 1));
+  transition: transform var(--motion-exit) var(--ease-exit), opacity var(--motion-exit) var(--ease-exit); pointer-events: none; }
+.toasts:not([data-open]) .toast-card[data-depth="1"], .toasts:not([data-open]) .toast-card[data-depth="2"] { color: transparent; }
+.toasts:not([data-open]) .toast-card[data-depth="1"] *, .toasts:not([data-open]) .toast-card[data-depth="2"] * { visibility: hidden; }
+.toasts:not([data-open]) .toast-card[data-depth="3"], .toasts:not([data-open]) .toast-card[data-depth="4"] { opacity: 0; }
+.toast-card .toast-action { color: inherit; text-decoration: underline; font-weight: 800; min-height: 32px; padding: 0 4px;
+  background: none; border: 0; cursor: pointer; font-size: inherit; }
+.toast-card .toast-action:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  /* no sliding or scaling: a 150 ms crossfade */
+  .toasts { transition: none; }
+  .toast-card, .toast-card[data-state="leaving"] { transition: opacity var(--motion-fade) linear; }
+  .toast-card[data-state="entering"] { transform: translateY(var(--toast-y, 0)) scale(var(--toast-scale, 1)); }
+  .toast-card[data-state="leaving"] { transform: translateY(var(--toast-y, 0)) scale(var(--toast-scale, 1)); }
+}
 /* "PC 88.30 · practice £": Pint Credits next to the city's currency, so it's clear what they stand for (never money) */
 .pc-currency { font: 600 14px var(--sans); color: var(--hero-muted); margin-left: 8px; }
 .ledger-sum { display: grid; gap: 4px; } .ledger-sum .total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 800; }

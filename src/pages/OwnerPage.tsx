@@ -20,6 +20,7 @@ import {
 import { SPORTS, sportIcon, when, type Screening } from "../lib/matchday";
 import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
 import { Icon } from "../components/k/Icon";
+import { toast } from "../lib/toast";
 
 /** Me > Manage my pubs (the app's MyPubsView, behind the two-step gate): the pubs this account owns or manages */
 export function MyPubsPage() {
@@ -101,7 +102,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };
   const act = async (f: () => Promise<unknown>, done?: string) => {
-    try { await f(); setMessage(done ?? null); refresh(); } catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); }
+    try { await f(); setMessage(null); if (done) toast(done); refresh(); } catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); }
   };
   const priceOk = (v: string) => Number(v) >= city.price_min && Number(v) <= city.price_max;
 
@@ -112,7 +113,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
       if (!priceOk(v)) { setMessage(`${d.name}: prices are between ${money(city.price_min, city)} and ${money(city.price_max, city)}.`); return; }
       if (!(await saveDrinkPrice(d.id, Math.round(Number(v) * 100) / 100))) { setMessage(`You don't have permission to change ${d.name}.`); return; }
     }
-    setMessage("Saved ✓");
+    setMessage(null); toast("Saved ✓");
     refresh();
   }
 
@@ -171,7 +172,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
             </div>
           </div>
         ))}
-        {adding ? <DealEditor pubId={p.id} onDone={(saved) => { setAdding(false); if (saved) { setMessage("Deal added."); refresh(); } }} />
+        {adding ? <DealEditor pubId={p.id} onDone={(saved) => { setAdding(false); if (saved) { toast("Deal added."); refresh(); } }} />
           : <button className="secondary" onClick={() => setAdding(true)}>＋ Add a deal</button>}
       </Card>
 

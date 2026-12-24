@@ -306,7 +306,7 @@ html[data-look="board"] .city-chip { font: 700 .85rem var(--k-mono); letter-spac
 html[data-look] .pill { color: #1A0F05; }
 html[data-look="glass"] .pill { background: var(--k-on-glass-2); }
 html[data-look] :is(.deal-tag, .badge) { color: #1A0F05; }
-html[data-look] .toast { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */
+html[data-look] .toast-card { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */
 /* Welcome: the tagline and the city note sit on the card scrim (straight on the mid-orange gradient they're ~3:1) */
 html[data-look="glass"] :is(.welcome-text, .welcome-city-note) { background: var(--k-glass-card); border-radius: 12px; padding: 6px 12px; color: #FFFFFF; }
 
