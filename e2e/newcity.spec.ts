@@ -15,8 +15,11 @@ test("the banner on Explore and Home in Cape Town, never in London", async ({ pa
   await expect(page.getByTestId("new-city-banner")).toHaveText(new RegExp(`^${TEXT.replace(/[.:]/g, "\\$&")}`));
   await openForYou(page);
   await expect(page.getByTestId("new-city-banner")).toBeVisible();
+  await page.goto("#/prices");                                          // the city chip is on the list
   await chooseCity(page, "london");
   await expect(page.getByTestId("new-city-banner")).toHaveCount(0);
+  await openForYou(page);
+  await expect(page.getByTestId("nav-foryou").getByTestId("new-city-banner")).toHaveCount(0);
 });
 
 test("banner › Report a price: unpriced pubs first with be the first (×2 points), then the pub's report form", async ({ browser }) => {

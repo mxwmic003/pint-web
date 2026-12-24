@@ -56,7 +56,7 @@ test("a new person signs up on a phone and lands on Home, signed in, with their 
     expect(sent.email).toBe(email);
 
     // Either straight in, or "Check your email" (the project's setting); then confirm as the email link would
-    const home = page.getByTestId("nav-pint");                      // Home is the map with the 🍺 (new navigation)
+    const home = page.getByTestId("nav-foryou-toggle");             // Home is the map (new navigation); only the map has For you
     const checkEmail = page.getByRole("heading", { name: "Check your email" });
     await expect(home.or(checkEmail)).toBeVisible({ timeout: 20_000 });
     if (await checkEmail.isVisible()) {

@@ -75,6 +75,7 @@ test("You're in Cape Town: offered once per trip, from this device's location", 
   // back in London, then in Cape Town again: a new trip, so it's offered again; Switch changes the city
   await context.setGeolocation({ latitude: 51.5074, longitude: -0.1278 });
   await page.reload();
+  await openForYou(page);                                              // the card that notices you've left Cape Town
   // seen outside Cape Town's box: the trip is over (kept only in this browser)
   await expect.poll(() => page.evaluate(() => localStorage.getItem("cityTripAnswered"))).toBeNull();
   await context.setGeolocation(IN_CAPE_TOWN);
