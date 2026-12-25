@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 24 Dec 2026, 22:30.
+This repo is public: nothing private goes in this file. Last updated: 25 Dec 2026.
 
 ## Start of every session
 
@@ -65,13 +65,15 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
-**State at 22:30, 24 Dec.** AI core MERGED and published (main 9d8af66, 21:10; full suite 243/244, the 1 a leaderboard
-timing flake, 5/5 on rerun). The LIVE Supabase project hasn't answered since ~21:25 (even auth health; TEST fine);
-live check 21:17 failed 7/50 on it, log kept (../pint-web-safety-logs/2026-12-24_2117-ai-core.log). Chat 2 told (inbox
-0c4cb3d), no reply yet. Design batch 1 + launch items: all in `design-batch1` (../pint-web-batch1, ce0131a), full suite
-275/276 + the one fixed (3/3 x3). READY TO MERGE, held only because live is down (no post-publish check possible).
-Cookies on live (visitor, read only, 22:27): none; localStorage "appearance" only. Test session ended 22:28.
-Next: when live answers, `npm run safety:live` (the AI core check), then merge design-batch1 → main, live check again.
+**State 25 Dec.** Michael: live and TEST move to local Supabase in Docker on this Mac (Chat 2 leads). HOLD design-batch1
+until Chat 2 posts the new live address. Then: `local-supabase` (../pint-web-local, 672b74f, from design-batch1) gets the
+new address + key in src/liveProject.ts → full suite against the local TEST (needs the new TEST_DB_* in .env) → merge
+into main (publishes) → `npm run safety:live` against the new address (log in ../pint-web-safety-logs).
+`local-supabase` already reads every address from one place (e2e/env.ts testDbConninfo, liveProject.ts for the safety
+check). What I asked Chat 2 for, and the 4 safety points (new JWT secret/keys, only Kong exposed, SMTP/redirects/
+webhooks/cron/storage/backups, the Mac must stay awake): inbox 544e2ac.
+Earlier: AI core published 24 Dec (9d8af66); the old live project stopped answering ~21:25 (log kept,
+2026-12-24_2117-ai-core.log). design-batch1 ce0131a passed the full suite (275/276 + the one fixed).
 
 1. When the session starts: aicore.spec → full suite on ai-core → merge to main (publishes) → `npm run safety:live`
    ~10 min later (log in ../pint-web-safety-logs). Then each design branch's own spec(s) + "before" screenshots from
