@@ -21,7 +21,8 @@ describe("scripts can't write to live by accident", () => {
 
   it("the browser tests refuse the live project, and every secret-key use gets its address from e2e/env.ts", () => {
     const env = readFileSync("e2e/env.ts", "utf8");
-    expect(env).toMatch(/if \(!testRef \|\| testRef === LIVE_REF\) throw new Error\("Refusing/);
+    expect(env).toMatch(/if \(!testRef \|\| testRef === LIVE_REF \|\| testUrl === LIVE_SUPABASE_URL\) throw new Error\("Refusing/);
+    expect(env).toMatch(/if \(host === live\) throw new Error\("Refusing/);
     for (const f of readdirSync("e2e").filter((x) => x.endsWith(".ts") && x !== "env.ts")) {
       const text = readFileSync(join("e2e", f), "utf8");
       if (SECRETS.some((re) => re.test(text)) || /testPsql|\/admin\//.test(text)) {

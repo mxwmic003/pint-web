@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, type Browser, type BrowserContext, type Page, devices } from "@playwright/test";
-import { accounts, dbPassword, testRef } from "./env";
+import { accounts, dbPassword, testDbConninfo } from "./env";
 
 export type Who = keyof typeof accounts;
 export const authFile = (who: Who) => `e2e/.auth/${who}.json`;
@@ -27,8 +27,7 @@ export async function personOnIPhone(browser: Browser, who: Who, extra: Paramete
 /** Run psql on the TEST project. If the connection itself fails (a short network drop, e.g. while the Mac idles), wait
  *  and try again, up to 3 times; the SQL never ran in that case, so trying again is safe. SQL errors fail at once. */
 export function testPsql(args: string[], input?: string): string {
-  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
-  const all = [`host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`, ...args];
+  const all = [testDbConninfo(), ...args];
   for (let attempt = 1; ; attempt++) {
     try {
       return execFileSync(process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql", all, {

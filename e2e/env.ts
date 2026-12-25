@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { LIVE_SUPABASE_URL } from "../src/liveProject";
 
 // The test project's settings and the test accounts' logins, read from pint-scraper's .env on this computer.
 // They're never printed, saved in this repo or sent anywhere but the test project.
@@ -28,8 +29,24 @@ function need(name: string): string {
 }
 
 export const testUrl = need("TEST_SUPABASE_URL").replace(/\/(rest\/v1\/?)?$/, "");
-export const testRef = testUrl.match(/^https:\/\/([a-z0-9]+)\./)?.[1] ?? "";
-if (!testRef || testRef === LIVE_REF) throw new Error("Refusing: TEST_SUPABASE_URL is missing or is the live project");
+// TEST may be a hosted project (https://<ref>.supabase.co) or the local Supabase in Docker on this Mac
+// (http://127.0.0.1:<port>, 25 Dec). Either way it must never be live's address.
+const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(testUrl);
+export const testRef = LOCAL ? "local" : testUrl.match(/^https:\/\/([a-z0-9]+)\./)?.[1] ?? "";
+if (!testRef || testRef === LIVE_REF || testUrl === LIVE_SUPABASE_URL) throw new Error("Refusing: TEST_SUPABASE_URL is missing or is the live project");
+
+/** How psql reaches the TEST database: TEST_DB_HOST/PORT/USER/SSLMODE in .env for the local stack (Docker: 127.0.0.1,
+ *  54322, postgres, disable), else the hosted project's pooler as before */
+export function testDbConninfo(): string {
+  if (raw.TEST_DB_HOST) {
+    const host = raw.TEST_DB_HOST, port = raw.TEST_DB_PORT ?? "54322", user = raw.TEST_DB_USER ?? "postgres";
+    const live = new URL(LIVE_SUPABASE_URL).hostname;
+    if (host === live) throw new Error("Refusing: TEST_DB_HOST is the live address");
+    return `host=${host} port=${port} user=${user} dbname=${raw.TEST_DB_NAME ?? "postgres"} sslmode=${raw.TEST_DB_SSLMODE ?? "disable"}`;
+  }
+  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
+  return `host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`;
+}
 
 export const testKey = need("TEST_SUPABASE_PUBLISHABLE_KEY");
 export const dbPassword = () => need("TEST_SUPABASE_DB_PASSWORD");

@@ -1,12 +1,13 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { dbPassword, testRef } from "../e2e/env";
+import { dbPassword, testDbConninfo, testKey, testUrl } from "../e2e/env";
+import { LIVE_SUPABASE_PUBLISHABLE_KEY, LIVE_SUPABASE_URL } from "../src/liveProject";
 
 // Visitor safety on the LIVE site (npm run safety:live): what a stranger with the public key can reach. Read-only:
 // it never signs in and never changes anything. The table list comes from the TEST project, which is a copy of live's
 // structure (no live data is needed to know which tables exist).
-const LIVE_URL = "https://uwtmahxfxkowsiihfowc.supabase.co";
-const LIVE_KEY = "sb_publishable_oro2yJqjIU6xbvoIESDuhQ_k7RAgFZx";
+const LIVE_URL = LIVE_SUPABASE_URL;   // one place: src/liveProject.ts (also what the published site uses)
+const LIVE_KEY = LIVE_SUPABASE_PUBLISHABLE_KEY;
 const SITE = "https://mxwmic003.github.io/pint-web/";
 const headers = { apikey: LIVE_KEY, Authorization: `Bearer ${LIVE_KEY}` };
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -15,9 +16,8 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const PRIVATE = /^(user_id|owner_id|buyer_user_id|seller_user_id|first_user_id|from_user|to_user|friend_id|email|contact_email|code|friend_code.*|payment_intent_id|stripe_.*|username.*|reporter_id|reported_by)$/;
 
 function structure(): { table: string; column: string }[] {
-  const pooler = process.env.TEST_SUPABASE_POOLER_HOST ?? "aws-1-eu-west-1.pooler.supabase.com";
   const out = execFileSync(process.env.PSQL ?? "/opt/homebrew/opt/libpq/bin/psql", [
-    `host=${pooler} port=5432 user=postgres.${testRef} dbname=postgres sslmode=require`, "-At", "-X", "-F", "\t", "-c",
+    testDbConninfo(), "-At", "-X", "-F", "\t", "-c",
     "select table_name, column_name from information_schema.columns where table_schema = 'public' order by 1, ordinal_position",
   ], { env: { ...process.env, PGPASSWORD: dbPassword() } }).toString();
   return out.trim().split("\n").map((l) => { const [table, column] = l.split("\t"); return { table, column }; });
@@ -130,7 +130,8 @@ test("the live site: right keys, no secrets, security policy on", async ({ reque
 
   expect(js).toContain("0x4AAAAAAGa1ojLPmNCDQ2v-"); // the live Turnstile site key
   expect(js).not.toContain("1x00000000000000000000AA"); // never Cloudflare's always-pass test key
-  expect(js).not.toContain(testRef); // never the test project
+  expect(js).not.toContain(testUrl); // never the test project's address
+  expect(js).not.toContain(testKey); // or its key
   // secret-key patterns, written in pieces so no-secrets.test.ts doesn't flag this file itself
   // (the prefix plus a key's characters: Supabase's library mentions the prefix "sb_secret_" to recognise key types)
   for (const secret of ["sk_(live|test)_[A-Za-z0-9]{8,}", "whsec" + "_[A-Za-z0-9]{8,}", "sb_" + "secret_[A-Za-z0-9_-]{8,}",
