@@ -94,6 +94,13 @@ Earlier: AI core published 24 Dec (9d8af66); the old live project stopped answer
 
 ## Rules that bite
 
+- **Mac test queue: hold the session until the batch is green (Michael, 27 Dec).** One `mac-test-queue session start
+  "Pint Trader web"` per batch, kept through the full run, every fix and rerun until green, the screenshots and checks,
+  and the merge and push. `session end` only when green and merged (or the report is ready); never between a failure
+  and its rerun or with a fix unchecked. It lapses after 30 min with no run: if a fix takes longer, run the failing test
+  alone meanwhile. Then let go at once and stop your own dev servers and test runners. Unchanged: never edit the lock or
+  tickets, never test around the queue, Playwright at most 2 workers, light work needs no queue.
+
 - Live is never used for tests; `npm run safety:live` is read-only, about 10 minutes after a deploy.
 - The test project is shared with the app's UI tests: `npm run e2e` takes the lock; never re-seed; pretend pubs only.
 - A feature whose SQL isn't live yet sits behind `LIVE_SQL` in `src/config.ts`.
