@@ -20,7 +20,7 @@ export function NavTabBar() {
       <nav className="tabbar nav-tabbar" aria-label="Main">
         <NavLink to="/map" {...lightsDim(pathname, "/map")} className={explore ? "tab on" : "tab"}><KExploreIcon /><span>Explore</span></NavLink>
         <button type="button" className="nav-pint" aria-label="I'm here: rate a pint or report a price" data-testid="nav-pint" onClick={() => setOpen(true)}>
-          <PintGlass size={40} outline="#3A1F04" />
+          <PintGlass size={40} outline="#3A1F04" pour />
         </button>
         <NavLink to="/market" {...lightsDim(pathname, "/market")} className={({ isActive }) => (isActive ? "tab on" : "tab")}><KMarketIcon /><span>Market</span></NavLink>
       </nav>

@@ -70,13 +70,15 @@ export function Icon({ name, label, className = "" }: { name: IconName | string;
 }
 
 /** Design K's filling-pint glass, full and still: the centre button and the pint badge (the loader's drawing) */
-export function PintGlass({ size = 40, outline = "currentColor", label }: { size?: number; outline?: string; label?: string }) {
+/** The K glass (K_DESIGN §3, the app's paths). `pour`: the beer fills once when it appears (the app's FillingPintIcon
+ *  on the nav's centre button); a full glass at once with Reduce Motion. */
+export function PintGlass({ size = 40, outline = "currentColor", label, pour = false }: { size?: number; outline?: string; label?: string; pour?: boolean }) {
   return (
-    <svg width={size} height={Math.round(size * 140 / 104)} viewBox="0 0 104 140" className="k-glass" role={label ? "img" : undefined}
+    <svg width={size} height={Math.round(size * 140 / 104)} viewBox="0 0 104 140" className={`k-glass${pour ? " k-glass-pour" : ""}`} role={label ? "img" : undefined}
       aria-label={label} aria-hidden={label ? undefined : true}>
       <defs><clipPath id={`kg${size}`}><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" /></clipPath></defs>
       <g clipPath={`url(#kg${size})`}>
-        <rect x="0" y="34" width="104" height="104" fill="#FFB81C" />
+        <rect className="k-glass-beer" x="0" y="34" width="104" height="104" fill="#FFB81C" />
         <circle cx="36" cy="112" r="3" fill="#FFE7A8" /><circle cx="56" cy="96" r="2.5" fill="#FFE7A8" /><circle cx="72" cy="118" r="3" fill="#FFE7A8" />
         <path d="M0 14 H104 V38 Q90 46 78 38 Q64 30 52 38 Q40 46 26 38 Q12 30 0 38 Z" fill="#FFFFFF" />
       </g>
