@@ -7,7 +7,7 @@ import { liveGuard } from "../scripts/live-guard.mjs";
 // Nothing may write to the LIVE project by accident (Michael, 11 Dec). A script that could reach live must go through
 // scripts/live-guard.mjs: a dry run by default, --live plus typing LIVE to write. The browser tests write only to the
 // TEST project, through e2e/env.ts, which refuses the live project's address.
-const LIVE = [/uwtmahxfxkowsiihfowc/, /LIVE_SUPABASE/, /liveProject/];
+const LIVE = [/uwtmahxfxkowsiihfowc/, /tailda2909\.ts\.net/, /LIVE_SUPABASE/, /liveProject/];
 const SECRETS = [/SECRET_KEY/, /DB_PASSWORD/, /service_?role/];   // (written so it doesn't trip no-secrets.test.ts)
 
 describe("scripts can't write to live by accident", () => {

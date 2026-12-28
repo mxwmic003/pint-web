@@ -5,7 +5,7 @@ import { LIVE_SUPABASE_URL } from "../src/liveProject";
 
 // The test project's settings and the test accounts' logins, read from pint-scraper's .env on this computer.
 // They're never printed, saved in this repo or sent anywhere but the test project.
-const LIVE_REF = "uwtmahxfxkowsiihfowc";
+const LIVE_REF = "uwtmahxfxkowsiihfowc";   // the old cloud live (gone since 28 Dec), still refused
 const ENV_FILE = process.env.PINT_SCRAPER_ENV ?? join(homedir(), "Projects/pint-scraper/.env");
 
 function load(): Record<string, string> {
