@@ -3,7 +3,7 @@
 Read this first when you take over Chat 1. Chat 2 (the iPhone app and the server) keeps its own handover in the
 PinTrader repo: **never write that file**. Anything for Chat 2 goes in `CHAT_INBOX.md` in `~/Projects/pint-scraper-main`
 (newest at the top, `date time · from → to · subject`, then `status: open/done`; never secrets; commit to main and push).
-This repo is public: nothing private goes in this file. Last updated: 27 Dec 2026.
+This repo is public: nothing private goes in this file. Last updated: 28 Dec 2026.
 
 ## Start of every session
 
@@ -65,6 +65,13 @@ Old merged branches are kept as branches (their worktrees were removed 17 Dec).
 
 ## Next 3 steps
 
+**28 Dec (NOW, top priority, Michael):** live is up on the Mac at `https://michaels-macbook-pro.tailda2909.ts.net`
+(inbox 13:40; publishable key there). The published site still calls the dead cloud project, so it's broken for
+everyone. `local-supabase` a31d0d6 has the new address + key (unit 376/376; read-only probe: auth/REST 200, /project/
+default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0.1:56321, DB 56322). Steps: one Mac
+session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
+to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
+hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
 **27 Dec:** a new Chat 2 session runs the move; it posts in the inbox when local live is up. Per Chat 2 (25 Dec): cloud
 live answers 503 since ~04:00 25 Dec (the live site has no data until the move); local TEST is ready on
 127.0.0.1:56321 (DB 56322) but .env still points at cloud TEST until `move-to-docker` merges; live address waits on
