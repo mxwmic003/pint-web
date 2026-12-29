@@ -72,6 +72,10 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**29 Dec status:** full suite on local TEST 262/276 (logs/full-local-28dec.log in ../pint-web-local). Test-only fixes
+pushed (sign-up refusal stood in; Cape Town prices dated today). What's left are server settings after the move; the
+details are in the private inbox (29 Dec entries, a51fd94 + 5b4722e), not here (public repo). Second full run:
+logs/full2-local-29dec.log.
 **27 Dec:** a new Chat 2 session runs the move; it posts in the inbox when local live is up. Per Chat 2 (25 Dec): cloud
 live answers 503 since ~04:00 25 Dec (the live site has no data until the move); local TEST is ready on
 127.0.0.1:56321 (DB 56322) but .env still points at cloud TEST until `move-to-docker` merges; live address waits on
