@@ -16,11 +16,15 @@ test("open a practice account, buy and sell Guinness at the best price", async (
   await page.getByRole("link", { name: /Guinness/ }).first().click();
   await expect(page.getByRole("heading", { name: "Guinness" })).toBeVisible();
   const holds = page.locator(".row-between", { hasText: "You hold" });
+  // A may already hold some Guinness from earlier tests (e.g. an auction that hasn't settled): count from there
+  await expect(holds).toBeVisible();
+  await page.waitForLoadState("networkidle");   // the holding has arrived (it shows 0 until then)
+  const before = Number((await holds.innerText()).match(/You hold\s*(\d+)/)?.[1] ?? 0);
 
   await page.getByRole("button", { name: "One more" }).click();
   await page.getByRole("button", { name: "Buy 2 at best price" }).click();
   await expect(page.getByRole("status")).toHaveText("Bought Guinness at the best price ✓");
-  await expect(holds).toContainText(/2 at avg PC \d+\.\d\d/);
+  await expect(holds).toContainText(new RegExp(`^You hold\\s*${before + 2} at avg PC \\d+\\.\\d\\d`));
 
   await page.getByRole("group", { name: "Buy or sell" }).getByRole("button", { name: "Sell", exact: true }).click();
   await page.getByRole("button", { name: "One fewer" }).click();
