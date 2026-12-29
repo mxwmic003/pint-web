@@ -72,9 +72,13 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
-**29 Dec 17:48: PUBLISHED.** local-supabase (live on the Mac + design batch 1) merged into main 53a8bd1; full suite on
-local TEST 276/276, unit 376/376. Next: `npm run safety:live` + hand checks (sign-in, a price list, sign-up "check
-your email", admin pages 404), session end, inbox reply, ONE list. One server item waits for Michael (private inbox).
+**29 Dec 18:05: DONE.** local-supabase (live on the Mac + design batch 1) merged and published (main 53a8bd1, 17:48;
+6943230 = live-check fixes). Suite on local TEST 276/276, unit 376/376. safety:live 46/50: the 4 left wait on one server
+item for Michael (private inbox ffca66e); rerun `npm run safety:live` when Chat 2 posts it's done. First run's log kept
+(2026-12-29_1757-local-live.log: Chrome on this Mac sees the live name as a tailnet address and blocks it; the live
+config now resolves it as a visitor does). Hand checks (read-only) pass: handcheck/ in ../pint-web-local (untracked).
+Toasts now sit at the top while a sheet is open. Session ended 18:03. Next: the 4 safety checks after the server fix;
+then the older list below (new-nav, crown, id-buy-here, menu-photos).
 **29 Dec earlier:** full suite on local TEST 262/276 (logs/full-local-28dec.log in ../pint-web-local). Test-only fixes
 pushed (sign-up refusal stood in; Cape Town prices dated today). What's left are server settings after the move; the
 details are in the private inbox (29 Dec entries, a51fd94 + 5b4722e), not here (public repo). Second full run:
