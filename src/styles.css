@@ -435,6 +435,9 @@ button.copy-code { background: none; border: 0; color: inherit; cursor: pointer;
 .toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-height) + 20px + env(safe-area-inset-bottom));
   z-index: 1000; width: min(92vw, 420px); pointer-events: none;
   transition: height var(--motion-standard) var(--ease-standard); }
+/* while a sheet is open (the pour sheet, filters…) toasts sit at the top, so "Saved 7/10 · Undo" never covers the glass or
+   the sheet's buttons (29 Dec: a second pour started on the toast) */
+body:has(.sheet[role="dialog"]) .toasts { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 .toast-card { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; display: flex; align-items: center;
   justify-content: center; gap: 6px; flex-wrap: wrap; text-align: center; min-height: 48px; box-sizing: border-box;
   padding: 10px 18px; border-radius: 24px; background: var(--text); color: var(--background); font-weight: 700;

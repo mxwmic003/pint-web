@@ -7,6 +7,9 @@ import { accounts, authFile, testValue, openForYou } from "./helpers";
 test.use({ storageState: authFile("A") });
 
 test("the Market column, the bar price line and Where to get", async ({ page }) => {
+  // the seed dates the pretend London prices 1 Dec, and a price loses a point of confidence a day after a week (under 70
+  // it's off the bar line): the pubs' own Guinness prices are checked today here, so the test doesn't age out (29 Dec)
+  testValue("update drinks d set price_checked_at = now() from pubs p where p.id = d.pub_id and p.city_id = 'london' and p.name like '% (test)' and d.name = 'Guinness' and d.source = 'pub'");
   const sent: string[] = [];
   page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
   await page.goto("#/market");

@@ -31,7 +31,7 @@ test("open a practice account, buy and sell Guinness at the best price", async (
   await expect(page.getByText(/Seller's fee/)).toBeVisible();
   await page.getByRole("button", { name: "Sell 1 at best price" }).click();
   await expect(page.getByRole("status")).toHaveText("Sold Guinness at the best price ✓");
-  await expect(holds).toContainText(/^You hold1 at avg/);
+  await expect(holds).toContainText(new RegExp(`^You hold\\s*${before + 1} at avg`));
 });
 
 test("a waiting order at my price, then cancel it", async ({ page }) => {
