@@ -72,7 +72,10 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
-**29 Dec status:** full suite on local TEST 262/276 (logs/full-local-28dec.log in ../pint-web-local). Test-only fixes
+**29 Dec 17:48: PUBLISHED.** local-supabase (live on the Mac + design batch 1) merged into main 53a8bd1; full suite on
+local TEST 276/276, unit 376/376. Next: `npm run safety:live` + hand checks (sign-in, a price list, sign-up "check
+your email", admin pages 404), session end, inbox reply, ONE list. One server item waits for Michael (private inbox).
+**29 Dec earlier:** full suite on local TEST 262/276 (logs/full-local-28dec.log in ../pint-web-local). Test-only fixes
 pushed (sign-up refusal stood in; Cape Town prices dated today). What's left are server settings after the move; the
 details are in the private inbox (29 Dec entries, a51fd94 + 5b4722e), not here (public repo). Second full run:
 logs/full2-local-29dec.log.
