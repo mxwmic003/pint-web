@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth";
 import { fetchPub } from "../lib/pubs";
 import { CLAIM_ROLES, claimDate, fetchMyClaims, requestClaim, type ClaimRole } from "../lib/claims";
 import { serverMessage } from "../lib/sim";
+import { SkeletonCard } from "../components/Skeleton";
 
 // Claim your bar (44c, PARITY gap 14; same words and test ids as the app). From the "Not on Pint Trader yet" card on a
 // pub page. Signed in only: the bar is linked to your account. Your phone and email go only to our team (the QC hub).
@@ -42,7 +43,7 @@ export function ClaimBarPage() {
   return (
     <div className="stack">
       <PageHeader title="Claim your bar" back={back} backLabel={p?.name ?? "Pub"} />
-      {!p ? <p className="muted">{pub.isError ? "This pub couldn't be loaded." : "Loading…"}</p>
+      {!p ? (pub.isError ? <p className="muted">This pub couldn't be loaded.</p> : <SkeletonCard lines={2} />)
         : !session ? (
           <Card title={`Run ${p.name}?`}>
             <p data-testid="claim-sign-in"><Link to="/account">Sign in on the Me tab</Link> to claim your bar. The bar is linked to your account.</p>

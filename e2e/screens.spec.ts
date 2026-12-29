@@ -155,8 +155,8 @@ test("Explore: the floating List | Map switch and the Plan a crawl chip; on the 
     a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
   await page.goto("#/prices");
   const sw = page.getByRole("group", { name: "Show the pubs as" });
-  await expect(sw.getByRole("button", { name: "☰ List" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".explore-bar").getByRole("link", { name: "🍻 Plan a crawl" })).toBeVisible();
+  await expect(sw.getByRole("button", { name: "List", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".explore-bar").getByRole("link", { name: "Plan a crawl" })).toBeVisible();
   const [s1, tabs, title] = [await box(".explore-switch"), await box("nav.tabbar"), await box("h1")];
   const pint = await box("[data-testid='nav-pint']");                                     // the 🍺 rises above the bar
   expect(s1.y + s1.height).toBeLessThanOrEqual(Math.min(tabs.y, pint.y));                 // just above the tab bar and the 🍺
@@ -165,10 +165,10 @@ test("Explore: the floating List | Map switch and the Plan a crawl chip; on the 
   expect((await box(".explore-bar")).y).toBeGreaterThan(title.y);                          // the chip is under the title
   if (await page.locator(".ask-bubble").count()) expect(apart(s1, await box(".ask-bubble"))).toBe(true);
 
-  await sw.getByRole("button", { name: "🗺 Map" }).click();
+  await sw.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Explore: map" })).toBeAttached();
   await expect(page.locator(".ask-bubble")).toHaveCount(0);
-  await expect(sw.getByRole("button", { name: "🗺 Map" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sw.getByRole("button", { name: "Map", exact: true })).toHaveAttribute("aria-pressed", "true");
   const [map, s2, bar, controls] = [await box(".map"), await box(".explore-switch"), await box(".explore-bar"), await box(".map-controls")];
   expect(s2.y).toBeGreaterThanOrEqual(map.y + map.height);                                 // its own strip, under the map
   expect(controls.y).toBeGreaterThanOrEqual(bar.y + bar.height);                           // the buttons start below the chip

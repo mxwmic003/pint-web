@@ -12,9 +12,11 @@ test("Me > Pint passport: counts, badges with progress, and stamps by area", asy
   await expect(page.getByTestId("passport-counts")).toContainText(/\d+\s*pubs?\s*\d+\s*areas?\s*\d+\s*badges/);
   // the city line counts every stamped area plus the busy ones still to get (a stamp in a small area counts too)
   await expect(page.getByTestId("passport-city")).toHaveAttribute("aria-label", /: \d+ of \d+ areas$/);
-  const [got, total] = (await page.getByTestId("passport-city").getAttribute("aria-label"))!.match(/(\d+) of (\d+)/)!.slice(1).map(Number);
-  expect(total).toBeGreaterThanOrEqual(got + await page.locator(".k-area.todo").count());   // the "?" tiles show the busiest few
-  expect(await page.locator(".k-area.stamped").count()).toBe(got);
+  // read once the city's areas have arrived (on the fast local TEST the count was read while they were still loading)
+  const city = async () => (await page.getByTestId("passport-city").getAttribute("aria-label"))!.match(/(\d+) of (\d+)/)!.slice(1).map(Number);
+  await expect.poll(async () => { const [g, t] = await city(); return t >= g + await page.locator(".k-area.todo").count(); }).toBe(true);   // the "?" tiles show the busiest few
+  const [got] = await city();
+  await expect(page.locator(".k-area.stamped")).toHaveCount(got);
   await expect(page.getByText("only 3 new pubs a day count, so a crawl earns no more than a quiet evening")).toBeVisible();
   const badges = page.getByRole("region", { name: "Badges" });
   await expect(badges.locator("[data-testid^=passport-badge-]").first()).toBeVisible();

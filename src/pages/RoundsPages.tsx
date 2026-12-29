@@ -5,6 +5,7 @@ import { fetchIous, makeIou, setMySpot, SPOTS, statusWords, tally, updateIou } f
 import { serverMessage } from "../lib/sim";
 import { PageHeader } from "../components/PageHeader";
 import { Gate } from "./FriendsPage";
+import { toast } from "../lib/toast";
 
 // Friends > Pint IOUs and Save my seat (32a, the app's Rounds.swift). Friends only, usernames only.
 
@@ -122,7 +123,7 @@ function SaveSeat() {
   async function save() {
     try {
       await setMySpot(spot, seats, note.trim() || null);
-      setMessage("Saved: your friends can see it on your check-in.");
+      setMessage(null); toast("Saved: your friends can see it on your check-in.");
       qc.invalidateQueries({ queryKey: ["friends_spots"] });
     } catch (e) { setMessage(serverMessage(e)); }
   }

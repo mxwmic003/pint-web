@@ -23,8 +23,10 @@ import { MarketRows } from "../components/MarketRows";
 import { marketPrice, practiceValue, usePcRate } from "../lib/barPrice";
 import { useMyLocation } from "../lib/pubHooks";
 import { Ticker } from "../components/k/Ticker";
-import { PourLoader } from "../components/k/PourLoader";
 import { useStartCash } from "../lib/pubHooks";
+import { Bone, Skeleton, SkeletonRows } from "../components/Skeleton";
+import { Icon } from "../components/k/Icon";
+import { Odometer } from "../components/Odometer";
 
 // The practice market: trade drinks with 100 Pint Credits (PC) (the app's Practice screen)
 export function MarketPage() {
@@ -77,7 +79,7 @@ export function MarketPage() {
       <PageHeader title="Market" action={<CityChip />} display={<FlapText text="Market" size="sm" />} />
       {NEW_NAV && (
         <Link to="/wallet" className="banner" data-testid="nav-your-pints">
-          <span className="grow"><strong>🍺 Your pints</strong><span className="muted small block">Pints you've bought, ready to show at the bar</span></span>
+          <span className="grow"><strong><Icon name="pint" /> Your pints</strong><span className="muted small block">Pints you've bought, ready to show at the bar</span></span>
           <span className="muted" aria-hidden="true">›</span>
         </Link>
       )}
@@ -87,7 +89,7 @@ export function MarketPage() {
         <section className="hero">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
           <div className="hero-number">
-            <span>{pc(total)}</span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span>
+            <span><Odometer text={pc(total)} testid="market-total" /></span><span className="pc-currency" data-testid="pc-currency">{practiceValue(total, rate, city)}</span>
             <small className={gain >= 0 ? "hero-good" : "hero-bad"}>{gain >= 0 ? "▲ +" : "▼ −"}{pc(Math.abs(gain))}</small>
           </div>
           <p className="hero-muted small">Cash {pc(account.data.cash)} · Drinks {pc(holdingsValue)}</p>
@@ -96,7 +98,7 @@ export function MarketPage() {
       ) : session && account.isPending ? (
         <section className="hero" aria-busy="true">
           <div className="label">YOUR PRACTICE ACCOUNT</div>
-          <PourLoader label="Opening your account…" />
+          <Skeleton label="Opening your account…"><Bone w="55%" h={34} /><Bone w="35%" h={12} /></Skeleton>
         </section>
       ) : (
         <section className="hero">
@@ -130,7 +132,7 @@ export function MarketPage() {
       {typeFilter && !searching && <TypeIndexCard type={typeFilter} />}
 
       <Card title="Practice market" subtitle="Prices move every 30 seconds. Tap a drink to trade.">
-        {market.isPending && <PourLoader label="Opening the practice market…" />}
+        {market.isPending && <SkeletonRows rows={6} card={false} label="Opening the practice market…" />}
         {market.isError && <p className="error">The market couldn't load. <button className="link" onClick={() => market.refetch()}>Try again</button></p>}
         {market.data && shown.length === 0 && (
           <p className="muted" role="status">{searching ? noMatchText(search, typeFilter)

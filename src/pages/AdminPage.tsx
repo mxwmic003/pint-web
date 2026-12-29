@@ -5,6 +5,7 @@ import { serverMessage } from "../lib/sim";
 import { approveLabel, decide, fetchCounts, fetchQcStatus, fetchQueue, fetchScorecard, KINDS, kindLabel, type QcItem, type ScoreWeek } from "../lib/qc";
 import { LIVE_SQL } from "../config";
 import { PageHeader } from "../components/PageHeader";
+import { SkeletonCard } from "../components/Skeleton";
 
 // The data QC hub (Build Checklist row 133): one review queue, one-tap decisions, the weekly scorecard. Admins only:
 // the page asks the server, and every function behind it refuses anyone who isn't an admin.
@@ -148,7 +149,7 @@ function Scorecard() {
           <Metric label="Spot-checks right" value={pct(now.spot_accuracy_pct)} />
           <Metric label="AI misreads" value={pct(now.ai_misread_pct)} hint="of unsure reads spot-checked" />
         </div>
-      ) : <p className="muted">{card.isError ? "Couldn't load the scorecard." : "Loading…"}</p>}
+      ) : card.isError ? <p className="muted">Couldn't load the scorecard.</p> : <SkeletonCard lines={4} heading={false} />}
       {(card.data?.length ?? 0) > 1 && (
         <div className="table-scroll">
           <table className="score-table">

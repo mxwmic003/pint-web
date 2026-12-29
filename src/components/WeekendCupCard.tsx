@@ -4,6 +4,7 @@ import { fetchWeekendCup, type WeekendCup } from "../lib/sim";
 import { percentText } from "../lib/format";
 import { ReportName } from "./ReportName";
 import { useCity } from "../lib/city";
+import { Icon } from "./k/Icon";
 
 // The weekend cup: Friday 6pm to Sunday 11:59pm London time, ranked by % gain among people who trade that weekend.
 // A badge for the top 3, no prizes. The server works it all out; this only shows it.
@@ -62,7 +63,7 @@ export function WeekendCupCard() {
         </ol>
       )}
       {cup && cup.my_badges.length > 0 && (
-        <p className="accent strong small">🏅 Your badges: {cup.my_badges.slice(0, 5).map((b) => `${placeText(b.place)} (${shortDay(b.week)})`).join(", ")}</p>
+        <p className="accent strong small"><Icon name="medal" /> Your badges: {cup.my_badges.slice(0, 5).map((b) => `${placeText(b.place)} (${shortDay(b.week)})`).join(", ")}</p>
       )}
       {message && <p className="muted small">{message}</p>}
       <p className="muted tiny">Practice only: a badge for the top 3, no prizes. Pint Credits aren't money.</p>

@@ -16,6 +16,16 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="icon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" href="icon-180.png" />
+    <!-- schema.org for AI agents and search engines (Enzula Design Standard §9.3); pubs add their own on their page -->
+    <script type="application/ld+json">
+      {"@context": "https://schema.org", "@graph": [
+        {"@type": "Organization", "@id": "https://mxwmic003.github.io/pint-web/#organization", "name": "Pint Trader",
+         "url": "https://mxwmic003.github.io/pint-web/", "logo": "https://mxwmic003.github.io/pint-web/icon-512.png",
+         "description": "Pint prices at pubs and bars in London and Cape Town, on a map and in a list, with a practice market for drinks (practice money only)."},
+        {"@type": "WebSite", "name": "Pint Trader", "url": "https://mxwmic003.github.io/pint-web/",
+         "publisher": {"@id": "https://mxwmic003.github.io/pint-web/#organization"}}
+      ]}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -5,7 +5,7 @@ import { metres } from "../lib/pubs";
 import { useMyLocation } from "../lib/pubHooks";
 import { useCheapestFor } from "../lib/barPrice";
 import { PageHeader } from "../components/PageHeader";
-import { PourLoader } from "../components/k/PourLoader";
+import { SkeletonRows } from "../components/Skeleton";
 
 // "Where to get <drink>" (#/market/where/:drink, 9 Dec, the same screen as the app): the cheapest confirmed prices for
 // one drink in the city, with price, distance, when it was last confirmed and the Reliable label. Each row opens the
@@ -29,7 +29,7 @@ export function WhereToGetPage() {
       <PageHeader title={`Where to get ${drink}`} back="/market" backLabel="Market" />
       <p className="muted small">The cheapest confirmed prices in {city.name}{me.at ? ", with how far each is from you (worked out in this browser, never sent)" : ""}.</p>
       {!me.at && <button type="button" className="secondary small" onClick={me.ask} disabled={me.asking}>{me.asking ? "Finding you…" : "📍 Show distances from me"}</button>}
-      {rows.isPending ? <PourLoader label="Finding the cheapest pints…" />
+      {rows.isPending ? <SkeletonRows rows={6} card={false} badge={false} label="Finding the cheapest pints…" />
         : rows.isError ? <p className="error">Couldn't load the prices. <button className="link" onClick={() => rows.refetch()}>Try again</button></p>
         : list.length === 0 ? <p className="muted" role="status">No confirmed prices for {drink} in {city.name} yet.</p>
         : (

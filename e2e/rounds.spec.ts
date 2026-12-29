@@ -69,7 +69,7 @@ test("Save my seat: A checks in and saves 2 seats in the garden; B sees it under
   await a.page.getByLabel("Seats saved").fill("2");
   await a.page.getByLabel("Note").fill("Under the big umbrella");
   await a.page.getByRole("button", { name: "Save", exact: true }).tap();
-  await expect(a.page.getByRole("status")).toHaveText("Saved: your friends can see it on your check-in.");
+  await expect(a.page.getByTestId("toast").filter({ hasText: "Saved: your friends can see it on your check-in." })).toBeVisible();
   // A's own Friends page: the saved-seat card under the check-in (my_current_check_in, like the app)
   await a.page.goto("#/friends");
   await expect(a.page.getByTestId("my-seat")).toContainText("Seat saved at The Scout's Rest (test)");

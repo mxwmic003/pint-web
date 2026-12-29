@@ -7,6 +7,7 @@ import { deleteMyRating, distanceWords, fetchRatingStatus, fetchHereRadius, fetc
 import { serverMessage } from "../lib/sim";
 import { fetchFriendsMe } from "../lib/friends";
 import { PourRate } from "./PourRate";
+import { SkeletonRows } from "../components/Skeleton";
 
 // The big centre 🍺 (NAV_PROTO.md, phase 1): "I'm here", the PRIVATE one (26a). The browser works out which pubs are
 // within the "I'm here" distance (the server's im_here_radius_m, 150 m today); only "I'm here at this pub" is sent,
@@ -149,7 +150,7 @@ function RateHere({ here, status: first }: { here: Here; status: RatingStatus | 
   return (
     <>
       <p className="strong">Which pint at {here.pubName}?</p>
-      {pub.isPending ? <p className="muted">Loading the drinks…</p> : names.length === 0 ? <p className="muted">This pub has no drinks listed yet.</p> : (
+      {pub.isPending ? <SkeletonRows rows={3} card={false} badge={false} right={false} label="Loading the drinks…" /> : names.length === 0 ? <p className="muted">This pub has no drinks listed yet.</p> : (
         <div className="chips wrap" role="group" aria-label="Which pint">
           {names.map((n) => {
             const earlier = rated(n);

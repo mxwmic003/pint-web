@@ -106,7 +106,7 @@ html[data-look="glass"] body::before, html[data-look="board"] body::before {
   content: ""; position: fixed; inset: -2px; z-index: -2; pointer-events: none; background: var(--k-glass-bg);
 }
 .k-lights { position: fixed; inset: 0; z-index: -1; background: var(--k-board-bg); opacity: 0; pointer-events: none;
-  transition: opacity var(--k-fade) ease; }
+  transition: opacity var(--k-fade) var(--ease-standard); }
 html[data-look="board"] .k-lights { opacity: 1; }
 html[data-look="plain"] .k-lights { display: none; }
 
@@ -160,7 +160,7 @@ html[data-look="board"] :focus-visible { outline-color: var(--k-amber); }
 html[data-look="glass"] .tabbar, html[data-look="board"] .tabbar {
   left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); height: 66px; border-radius: 22px;
   padding: 0 6px; border: 1px solid var(--line); background: var(--k-tabbar-glass);
-  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) ease;
+  backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transition: background var(--k-fade) var(--ease-standard);
 }
 html[data-look="board"] .tabbar { background: var(--k-tabbar-board); border-color: var(--k-board-line-2); }
 html[data-look="glass"] .tab, html[data-look="board"] .tab { height: 66px; color: rgba(255, 246, 224, .86); font: 700 12px var(--k-font); }
@@ -306,7 +306,7 @@ html[data-look="board"] .city-chip { font: 700 .85rem var(--k-mono); letter-spac
 html[data-look] .pill { color: #1A0F05; }
 html[data-look="glass"] .pill { background: var(--k-on-glass-2); }
 html[data-look] :is(.deal-tag, .badge) { color: #1A0F05; }
-html[data-look] .toast { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */
+html[data-look] .toast-card { color: #1A0F05; }   /* the toast is light (var(--text)) on both looks */
 /* Welcome: the tagline and the city note sit on the card scrim (straight on the mid-orange gradient they're ~3:1) */
 html[data-look="glass"] :is(.welcome-text, .welcome-city-note) { background: var(--k-glass-card); border-radius: 12px; padding: 6px 12px; color: #FFFFFF; }
 
@@ -398,7 +398,7 @@ html[data-look] :is(.map-friends, .deal-tag) { background: var(--k-good); color:
 /* Me: each panel is one tappable card: no underlined words, the chevron on the right, a highlight on hover (mouse
    only, so it never sticks after a tap on a phone) and a press on tap */
 html[data-look] :is(a.card-link, a.banner, a.link-row) { text-decoration: none; -webkit-tap-highlight-color: transparent;
-  transition: box-shadow .15s ease, transform .1s ease; }
+  transition: box-shadow var(--motion-micro) var(--ease-standard), transform var(--motion-micro) var(--ease-standard); }
 html[data-look] :is(a.card-link, a.banner, a.link-row) * { text-decoration: none; }
 a.me-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; }
 .me-card-body { display: grid; gap: 4px; min-width: 0; }
@@ -591,7 +591,7 @@ html[data-look] .map-mug-cluster, .map-mug-cluster { background: transparent; bo
 .pin-head { fill: #FFFFFF; }
 .mug-count { font: 700 7.5px var(--k-mono, monospace); fill: #2A1706; }
 /* the beer rises into the mug as it appears (0.45 s ease-out); never with reduced motion */
-.pin-pour { animation: pin-pour .45s ease-out both; }
+.pin-pour { animation: pin-pour var(--motion-expressive) var(--ease-expressive) both; }
 @keyframes pin-pour { from { transform: translateY(21px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pin-pour { animation: none; } }
 .map-pint-price { padding: 2px 6px; border-radius: 8px; background: #FFFFFF; color: #2A1706; border: 2px solid var(--k-amber, #FFB81C);
@@ -667,3 +667,19 @@ html[data-look] .maplibregl-ctrl-attrib, html[data-look] .maplibregl-ctrl-attrib
 html[data-look] main .map-page p.map-note.notice { background: rgba(26, 15, 5, .94); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .45); }
 /* Tags (LIVE on news): the muted cream on its tint was 4.2:1 in stout; full text colour */
 html[data-look="glass"] .tag { color: var(--k-on-glass); background: rgba(26, 15, 5, .4); }
+
+/* A pub card grows into its pub page (design batch 1, item 7; src/components/PubLink.tsx): the shared "pub-card"
+   moves with the expressive spring; the rest of the screen crossfades. No View Transitions (html[data-no-vt], set in
+   PubLink.tsx): the page's top fades in (--motion-standard). Reduce Motion: no movement (the rule above), and a plain 150 ms fade in place of the grow. */
+.k-pub-top { display: flex; flex-direction: column; gap: 16px; }
+::view-transition-group(pub-card) { animation-duration: var(--motion-expressive); animation-timing-function: var(--ease-expressive); }
+::view-transition-old(pub-card), ::view-transition-new(pub-card) { animation-duration: var(--motion-standard); height: 100%; object-fit: cover; object-position: top; }
+html[data-no-vt] .pub-enter { animation: pub-enter var(--motion-standard) var(--ease-standard) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pub-enter { animation: pub-enter var(--motion-fade) linear both; }
+}
+@keyframes pub-enter { from { opacity: 0; } }
+
+/* The nav's centre glass fills once when it appears (K's pour, 1.8 s, the app's FillingPintIcon); still with Reduce Motion */
+.k-glass-pour .k-glass-beer { transform-box: fill-box; transform-origin: 50% 100%; animation: k-pour 1.8s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .k-glass-pour .k-glass-beer { animation: none; } }

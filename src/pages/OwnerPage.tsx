@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +18,9 @@ import {
   addScreening, fetchMyPubRoles, fetchOwnerScreenings, fetchPintsToServe, leavePub, removeScreening, roleName, type PubRole,
 } from "../lib/portal";
 import { SPORTS, sportIcon, when, type Screening } from "../lib/matchday";
+import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
+import { Icon } from "../components/k/Icon";
+import { toast } from "../lib/toast";
 
 /** Me > Manage my pubs (the app's MyPubsView, behind the two-step gate): the pubs this account owns or manages */
 export function MyPubsPage() {
@@ -30,7 +32,7 @@ export function MyPubsPage() {
       <PageHeader title="Manage my pubs" back="/account" backLabel="Me" />
       {!session ? <p><Link to="/account">Sign in</Link> first.</p> : (
         <TwoStepGate>
-          {roles.isPending ? <PourLoader label="Loading…" /> : managed.length ? (
+          {roles.isPending ? <SkeletonRows rows={2} badge={false} right={false} /> : managed.length ? (
             <Card subtitle="For pub owners and managers: prices, deals, games shown, staff and your weekly report.">
               <ul className="rows">
                 {managed.map((p) => (
@@ -74,7 +76,7 @@ export function OwnerPage() {
   const roles = useMyPubRoles();
   const role = roles.data?.find((r) => r.pub_id === id)?.role;
   if (!session) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p><Link to="/account">Sign in</Link> first.</p></>;
-  if (roles.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><PourLoader label="Loading…" /></>;
+  if (roles.isPending) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><SkeletonCard cards={2} /></>;
   if (!role) return <><PageHeader title="Your pub" back="/account" backLabel="Me" /><p className="muted">This account doesn't manage that pub.</p></>;
   if (role === "staff") return <StaffPubView pubId={id} />;
   return <TwoStepGate><ManagePub id={id} role={role} /></TwoStepGate>;
@@ -95,12 +97,12 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
     if (pub.data) setPrices(Object.fromEntries(pub.data.drinks.map((d) => [d.id, d.price.toFixed(2)])));
   }, [pub.data]);
 
-  if (pub.isPending) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><PourLoader label="Loading…" /></>;
+  if (pub.isPending) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><SkeletonCard cards={2} /></>;
   if (!pub.data) return <><PageHeader title="Your pub" back="/account/pubs" backLabel="My pubs" /><p className="muted">Couldn't load this pub.</p></>;
   const p = pub.data;
   const refresh = () => { queryClient.invalidateQueries({ queryKey: ["pub", id] }); queryClient.invalidateQueries({ queryKey: ["deals", id] }); };
   const act = async (f: () => Promise<unknown>, done?: string) => {
-    try { await f(); setMessage(done ?? null); refresh(); } catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); }
+    try { await f(); setMessage(null); if (done) toast(done); refresh(); } catch (e) { setMessage(serverMessage(e, "Couldn't save that. Please try again.")); }
   };
   const priceOk = (v: string) => Number(v) >= city.price_min && Number(v) <= city.price_max;
 
@@ -111,7 +113,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
       if (!priceOk(v)) { setMessage(`${d.name}: prices are between ${money(city.price_min, city)} and ${money(city.price_max, city)}.`); return; }
       if (!(await saveDrinkPrice(d.id, Math.round(Number(v) * 100) / 100))) { setMessage(`You don't have permission to change ${d.name}.`); return; }
     }
-    setMessage("Saved ✓");
+    setMessage(null); toast("Saved ✓");
     refresh();
   }
 
@@ -170,7 +172,7 @@ function ManagePub({ id, role }: { id: number; role: PubRole }) {
             </div>
           </div>
         ))}
-        {adding ? <DealEditor pubId={p.id} onDone={(saved) => { setAdding(false); if (saved) { setMessage("Deal added."); refresh(); } }} />
+        {adding ? <DealEditor pubId={p.id} onDone={(saved) => { setAdding(false); if (saved) { toast("Deal added."); refresh(); } }} />
           : <button className="secondary" onClick={() => setAdding(true)}>＋ Add a deal</button>}
       </Card>
 
@@ -237,7 +239,7 @@ function OwnerGames({ pubId }: { pubId: number }) {
       <ul className="rows">
         {(games.data ?? []).map((g) => (
           <li key={g.id} className="row" data-testid="owner-match-row">
-            <span className="row-title">{sportIcon(g.sport)} {g.title}
+            <span className="row-title"><Icon name={sportIcon(g.sport)} /> {g.title}
               <span className="muted small block">{when(g as unknown as Screening, city.time_zone)}{g.deal_percent != null ? ` · ${Math.round(g.deal_percent)}% off during the game` : ""}</span></span>
             <button className="link danger-text" aria-label={`Remove ${g.title}`} onClick={() => remove(g.id)}>Remove</button>
           </li>
@@ -315,7 +317,7 @@ function OwnerFeatures({ pubId, onMessage }: { pubId: number; onMessage: (m: str
             <summary>{group}</summary>
             {items.map((f) => (
               <div key={f.key} className="feature-setting">
-                <span>{featureIcon(f.key)} {f.label}</span>
+                <span><Icon name={featureIcon(f.key)} /> {f.label}</span>
                 <Segmented label={f.label} value={value(f.key)} onChange={(v) => set(f.key, v)}
                   options={[{ label: "Not set", value: "notset" }, { label: "Yes", value: "yes" }, { label: "No", value: "no" }]} />
               </div>

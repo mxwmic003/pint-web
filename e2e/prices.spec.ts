@@ -14,7 +14,7 @@ test("Prices: the Pint Index card and the pubs around the centre", async ({ page
 
 test("Prices: Cheapest sorts the featured pints from cheapest up", async ({ page }) => {
   await page.goto("#/prices");
-  await expect(page.locator("ul.rows li").first()).toBeVisible();
+  await expect(page.locator("ul.rows li .number").first()).toBeVisible();   // real rows (the skeleton has the same list shape)
   await page.getByRole("group", { name: "Sort by" }).getByRole("button", { name: "Cheapest" }).click();
   const prices = (await page.locator("ul.rows li .number").allInnerTexts()).map((t) => Number(t.replace(/[^0-9.]/g, "")));
   expect(prices.length).toBeGreaterThan(3);
@@ -33,7 +33,7 @@ test("Prices: search finds a pub anywhere in the city", async ({ page }) => {
 
 test("Prices: the filter sheet (Beer garden, include unconfirmed, Open now, clear)", async ({ page }) => {
   await page.goto("#/prices");
-  await expect(page.locator("ul.rows li").first()).toBeVisible();
+  await expect(page.locator("ul.rows li .number").first()).toBeVisible();   // real rows (the skeleton has the same list shape)
   await page.getByRole("button", { name: "Filters" }).click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
   await sheet.getByRole("button", { name: /Beer garden/ }).click();

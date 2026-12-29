@@ -17,9 +17,9 @@ export async function fetchScreenings(city: City, hours = 36): Promise<Screening
 }
 
 export const SPORTS: Record<string, { name: string; icon: string }> = {
-  football: { name: "Football", icon: "⚽" }, rugby: { name: "Rugby", icon: "🏉" }, cricket: { name: "Cricket", icon: "🏏" },
-  tennis: { name: "Tennis", icon: "🎾" }, motor: { name: "Motor racing", icon: "🏁" }, boxing: { name: "Boxing", icon: "🥊" },
-  darts: { name: "Darts", icon: "🎯" }, other: { name: "Other", icon: "🏟️" },
+  football: { name: "Football", icon: "ball" }, rugby: { name: "Rugby", icon: "rugby" }, cricket: { name: "Cricket", icon: "cricket" },
+  tennis: { name: "Tennis", icon: "tennis" }, motor: { name: "Motor racing", icon: "flag" }, boxing: { name: "Boxing", icon: "glove" },
+  darts: { name: "Darts", icon: "target" }, other: { name: "Other", icon: "stadium" },
 };
 export const sportIcon = (sport: string) => (SPORTS[sport] ?? SPORTS.other).icon;
 

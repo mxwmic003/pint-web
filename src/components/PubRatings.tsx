@@ -9,6 +9,8 @@ import {
   CONDITION, distanceWords, fetchHereRadius, fetchRatingStatus, noteTitle, ratePint, ratePub, ratingsHere, reportRating, TASTE, visitText, type RatingStatus,
 } from "../lib/ratings";
 import { Card } from "./PageHeader";
+import { ProgressButton, useProgress } from "./ProgressButton";
+import { MOTION, reducedMotion } from "../lib/motion";
 
 // A pub's ratings (the app's PubRatingsSection): scores from real visits, and rating after you've been. "I'm here":
 // the browser checks you're within about 150 m of the pub; only "I'm here at this pub" is sent, never your location.
@@ -203,12 +205,14 @@ function RatePub({ pub, status, onDone }: { pub: Pub; status?: RatingStatus; onD
   const [atmosphere, setAtmosphere] = useState<number | null>(e?.atmosphere ?? null);
   const [value, setValue] = useState<number | null>(e?.value ?? null);
   const [toilets, setToilets] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
+  const progress = useProgress();   // button → progress → tick (Standard §5.1 #6), then the form closes
   const [message, setMessage] = useState<string | null>(null);
   async function save() {
     if (overall == null) return;
-    setSaving(true);
-    try { await ratePub(pub.id, { overall, service, atmosphere, value, toilets }); onDone(); } catch (err) { setMessage(serverMessage(err)); setSaving(false); }
+    try {
+      await progress.run(() => ratePub(pub.id, { overall, service, atmosphere, value, toilets }));
+      window.setTimeout(onDone, reducedMotion() ? 0 : MOTION.standard * 3);   // let the tick show
+    } catch (err) { setMessage(serverMessage(err)); }
   }
   return (
     <section className="form rate-form" aria-label={`Rate ${pub.name}`}>
@@ -220,7 +224,7 @@ function RatePub({ pub, status, onDone }: { pub: Pub; status?: RatingStatus; onD
       <p className="muted tiny">1 = awful, 10 = spotless. This adds to the pub's toilet score under "What's here".</p>
       {message && <p className="error" role="alert">{message}</p>}
       <div className="button-row start">
-        <button className="primary" disabled={saving || overall == null} onClick={save}>{saving ? "Saving…" : "Save rating"}</button>
+        <ProgressButton state={progress.state} label="Save rating" working="Saving…" done="Saved" disabled={overall == null} onClick={save} />
         <button className="link" onClick={onDone}>Cancel</button>
       </div>
       <p className="muted tiny">You can change it for 24 hours. Only your latest rating of this pub counts.</p>

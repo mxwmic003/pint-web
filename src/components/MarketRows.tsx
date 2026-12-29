@@ -13,7 +13,7 @@ export function MarketRows({ rows, city, rate, at }: { rows: MarketRow[]; city: 
   return (
     <>
       <div className="k-board-head" aria-hidden="true"><span>Drink</span><span>Market</span><span>Today</span></div>
-      <ul className="k-rows">
+      <ul className="k-rows content-in">
         {rows.map((d) => {
           const price = marketPrice(d.price, rate, city);
           return (

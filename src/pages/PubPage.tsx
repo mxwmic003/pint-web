@@ -1,6 +1,6 @@
 import { useMyPubRoles } from "./OwnerPage";
-import { PourLoader } from "../components/k/PourLoader";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PUB_CARD, pubFromCache, shrinkingBack, usePubCardName, viewTransitions } from "../components/PubLink";
 import { loadTaste, noteOpened, saveTaste } from "../lib/forYou";
 import { pubOpened } from "../lib/unlocks";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -29,6 +29,10 @@ import { useScreenings } from "../lib/pubHooks";
 import { Chip } from "../components/FilterSheet";
 import { PubCrown } from "../components/Crown";
 import { NotOnPintTrader } from "../components/NotOnPintTrader";
+import { SkeletonPage } from "../components/Skeleton";
+import { Icon } from "../components/k/Icon";
+import { ProgressBar, ProgressButton, useProgress } from "../components/ProgressButton";
+import { pubJsonLd, showJsonLd } from "../lib/schema";
 
 const ASK_FIRST = ["beer_garden", "outdoor_seating", "step_free", "accessible_toilets", "dog_friendly", "food", "live_sport", "quiet",
   "quiz", "smoking_area", "real_ale", "toilet_cleanliness"];
@@ -41,7 +45,13 @@ export function PubPage() {
   useEffect(() => { pubOpened(id); }, [id]);   // Your locals (46a): counted in this browser only, never sent
   const [params] = useSearchParams(); // ?rate=1: "Rate" from Home, Rate where you've been, or a map pin
   const { session } = useAuth();
-  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000 });
+  const qc = useQueryClient();
+  // the pub as the list already had it shows at once (the card grows into it), then the page's own fetch replaces it
+  const pub = useQuery({ queryKey: ["pub", id], queryFn: () => fetchPub(id), enabled: Number.isFinite(id), refetchInterval: 60_000,
+    placeholderData: () => pubFromCache(qc, id) });
+  const grow = usePubCardName(id);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => showJsonLd("pub-jsonld", pub.data ? pubJsonLd(pub.data) : null), [pub.data]);   // schema.org, owner pubs only
   const city = usePubCity(pub.data);   // the pub's own city (its prices in its money), as the app
   const deals = useQuery({ queryKey: ["deals", id], queryFn: () => fetchDeals(id), enabled: Number.isFinite(id) });
   const roles = useMyPubRoles();   // owners and managers (39b) get Manage this pub
@@ -54,7 +64,7 @@ export function PubPage() {
   const canBuyHere = buyingOpen(pcLive) && city.buying_enabled && pub.data?.on_pint_trader === true;
   const offers = useQuery({ queryKey: ["offers", id], queryFn: () => fetchOffers(id), enabled: canBuyHere, refetchInterval: 30_000 });
 
-  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><PourLoader label="Loading…" /></>;
+  if (pub.isPending) return <><PageHeader title="Pub" back="/explore" backLabel="Explore" /><SkeletonPage cards={3} label="Loading the pub…" /></>;
   if (!pub.data) return <><PageHeader title="Pub not found" back="/explore" backLabel="Explore" /><p className="muted">That pub isn't on Pint Trader.</p></>;
   const p = pub.data;
   const pint = featured(p);
@@ -70,15 +80,18 @@ export function PubPage() {
   const bounty = LIVE_SQL.rewardsPhotos && !p.on_pint_trader && !!pint && isBounty(p);
 
   return (
-    <div className="stack k-pub">
+    <div className="stack k-pub content-in">
       <NudgeTaste pub={p} />
       {/* KPub (k-reference-2): the name with "I'm here" on the right, where/open, the score, then what's on as chips */}
+      <div className="k-pub-top pub-enter" ref={top} style={grow} data-testid="pub-top">
       <PageHeader title={p.name} back="/explore" backLabel="Explore"
+        backTransition={viewTransitions()} onBack={() => { if (top.current) top.current.style.viewTransitionName = PUB_CARD; shrinkingBack(p.id); }}
         action={session ? <button type="button" className="k-here-button" onClick={() => setHere((n) => n + 1)}>I'm here</button> : undefined} />
       <div className="k-pub-facts">
         <p className="k-pub-where">📍 {p.address ?? p.area}{open != null && <> · <span className={open ? "good strong" : ""}>{open ? "Open now" : "Closed now"}</span></>}
           {" · "}<a className="strong" href={directions} target="_blank" rel="noreferrer">Directions</a></p>
         <PubScoreLine pubId={p.id} />
+      </div>
       </div>
       <PubChips pub={p} />
       <PintsHere pubId={p.id} />
@@ -159,8 +172,8 @@ function PubChips({ pub }: { pub: Pub }) {
   if (!on && has.length === 0) return null;
   return (
     <ul className="k-pub-chips" aria-label="At this pub">
-      {on && <li>{sportIcon(on.sport)} Showing now</li>}
-      {has.map((f) => <li key={f.key}>{featureIcon(f.key)} {f.label}</li>)}
+      {on && <li><Icon name={sportIcon(on.sport)} /> Showing now</li>}
+      {has.map((f) => <li key={f.key}><Icon name={featureIcon(f.key)} /> {f.label}</li>)}
     </ul>
   );
 }
@@ -260,21 +273,20 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
   const asksSize = city.id !== LONDON;   // Cape Town asks the size (42a); London asks none
   const [size, setSize] = useState(500);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-  const [sending, setSending] = useState(false);
+  const progress = useProgress();   // button → progress → tick (Standard §5.1 #6)
   const names = useMemo(() => [...new Set([...pub.drinks.map((d) => d.name), ...(catalogue.data ?? []).map((d) => d.name)])], [pub.drinks, catalogue.data]);
   const value = Number(price);
   const valid = name.trim().length >= 2 && Number.isFinite(value) && value >= city.price_min && value <= city.price_max;
 
   async function send() {
-    setSending(true);
     try {
-      await reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined);
+      await progress.run(() => reportPrice(pub.id, name.trim(), type, Math.round(value * 100) / 100, asksSize ? size : undefined));
       // Points for it (Price Scout): the server decides; show what happened, like the app
       const row = LIVE_SQL.rewards ? (await fetchRewardHistory(1).catch(() => []))[0] : undefined;
       setMessage({ text: row ? `Thanks! Your price is in. ${describePoints(row.points, row.status, row.reason)}` : "Thanks! 🍺 Your price is in.", error: false });
       queryClient.invalidateQueries({ queryKey: ["pub", pub.id] });
       queryClient.invalidateQueries({ queryKey: ["my_rewards"] });
-    } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); } finally { setSending(false); }
+    } catch (e) { setMessage({ text: serverMessage(e, "Couldn't send that. Please try again."), error: true }); }
   }
 
   return (
@@ -297,7 +309,7 @@ function ReportPrice({ pub, city, startDrink, onDone }: { pub: Pub; city: City; 
       </label>
       {!valid && price !== "" && <p className="muted small">Prices between {money(city.price_min, city)} and {money(city.price_max, city)}.</p>}
       <div className="actions">
-        <button className="primary" disabled={!valid || sending} onClick={send}>{sending ? "Sending…" : "Send price"}</button>
+        <ProgressButton state={progress.state} label="Send price" working="Sending…" done="Sent" disabled={!valid} onClick={send} />
         <button className="link" onClick={onDone}>Close</button>
       </div>
       {message && <p className={message.error ? "error" : "good strong"} role="status">{message.text}</p>}
@@ -390,7 +402,7 @@ function WhatsHere({ pub }: { pub: Pub }) {
       </Card>
       {asked < 2 && question && (
         <Card title="Help other drinkers">
-          <p className="strong">{featureIcon(question.key)} {question.question}</p>
+          <p className="strong"><Icon name={featureIcon(question.key)} /> {question.question}</p>
           {!session ? <p className="muted small">Sign in on the Me tab to help other drinkers.</p>
             : question.kind === "rating" ? (
               <>
@@ -422,16 +434,16 @@ function WhatsHere({ pub }: { pub: Pub }) {
 function MenuPhoto({ pubId }: { pubId: number }) {
   const qc = useQueryClient();
   const [kind, setKind] = useState<"menu" | "receipt">("menu");
-  const [busy, setBusy] = useState(false);
+  const progress = useProgress();   // the photo's progress, then a tick (Standard §5.1 #6)
   const [message, setMessage] = useState<string | null>(null);
   const [drinks, setDrinks] = useState<{ name: string; price: number }[]>([]);
   const { city } = useCity();
 
   async function picked(file: File | undefined) {
     if (!file) return;
-    setBusy(true); setMessage(null); setDrinks([]);
+    setMessage(null); setDrinks([]);
     try {
-      const result = await sendPhoto(pubId, kind, await photoToJpegBase64(file));
+      const result = (await progress.run(async () => sendPhoto(pubId, kind, await photoToJpegBase64(file))))!;
       setDrinks(result.refused ? [] : result.drinks);
       setMessage(photoMessage(result));
       qc.invalidateQueries({ queryKey: ["pub", pubId] });
@@ -439,7 +451,7 @@ function MenuPhoto({ pubId }: { pubId: number }) {
       qc.invalidateQueries({ queryKey: ["my_reward_history"] });
     } catch (e) {
       setMessage(e instanceof Error ? e.message : serverMessage(e));
-    } finally { setBusy(false); }
+    }
   }
 
   return (
@@ -453,7 +465,7 @@ function MenuPhoto({ pubId }: { pubId: number }) {
       <p className="muted small" data-testid="photo-kind-note">{kind === "receipt"
         ? "Only if you have one: a receipt from the last 14 days, with the date. It earns the same as a menu photo."
         : "Photograph the pub's own drinks menu or board, not a screen. One photo can price the whole pub."}</p>
-      {busy ? <p className="muted">Reading the photo…</p> : (
+      {progress.state !== "idle" ? <ProgressBar state={progress.state} working="Reading the photo…" done="Photo read" /> : (
         <div className="button-row start">
           <label className="button secondary-button">
             📷 Take a photo
@@ -487,7 +499,7 @@ function Showing({ pubId, city }: { pubId: number; city: City }) {
       <ul className="rows">
         {games.map((g) => (
           <li key={g.id} className="row" data-testid="screening">
-            <span aria-hidden="true">{sportIcon(g.sport)}</span>
+            <Icon name={sportIcon(g.sport)} />
             <span className="grow">
               <strong className="block">{g.title}</strong>
               <span className={`small block ${isOn(g) ? "good strong" : "muted"}`}>{when(g, city.time_zone)}</span>

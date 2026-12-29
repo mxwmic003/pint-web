@@ -81,7 +81,7 @@ test("B was 1st in Cape Town last week: Well done and the shout-out, the board, 
   await shots(page, "me-badge");
 
   await openForYou(page);                                                          // Home, outside London
-  await expect(page.getByTestId("scout-week-home")).toContainText("🏅 Price Scout week in Cape Town");
+  await expect(page.getByTestId("scout-week-home")).toContainText("Price Scout week in Cape Town");
   await expect(page.getByTestId("scout-week-home")).toContainText(/Top 3 this week get a badge and a shout-out card\. (\d days left · ends Sunday at midnight|Ends tonight at midnight)\.›$/);
   await page.getByTestId("scout-week-home").scrollIntoViewIfNeeded();
   await shots(page, "home-card");
@@ -109,6 +109,6 @@ test("a visitor in Cape Town sees the Home card without a place", async ({ brows
   const page = await context.newPage();
   await inCity(page, CITY);
   await openForYou(page);
-  await expect(page.getByTestId("scout-week-home")).toContainText(/^🏅 Price Scout week in Cape TownTop 3 this week get a badge/);
+  await expect(page.getByTestId("scout-week-home")).toContainText(/^\s*Price Scout week in Cape TownTop 3 this week get a badge/);
   await context.close();
 });

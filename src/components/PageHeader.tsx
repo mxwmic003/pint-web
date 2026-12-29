@@ -1,12 +1,14 @@
 import { Link } from "react-router";
 import { BackIcon } from "./Icons";
+import { useGlide } from "../lib/glide";
 
 /** A page title like the app's navigation bar, with an optional back link */
-export function PageHeader({ title, back, backLabel = "Back", action, display }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode;
-  /** What to show in place of the plain title (Design K's split-flap name); the heading's name stays `title` */ display?: React.ReactNode }) {
+export function PageHeader({ title, back, backLabel = "Back", action, display, onBack, backTransition }: { title: string; back?: string; backLabel?: string; action?: React.ReactNode;
+  /** What to show in place of the plain title (Design K's split-flap name); the heading's name stays `title` */ display?: React.ReactNode;
+  /** The pub page: Back shrinks the page into the card it came from (a view transition) */ onBack?: () => void; backTransition?: boolean }) {
   return (
     <header className="pagehead">
-      {back && <Link to={back} className="back"><BackIcon />{backLabel}</Link>}
+      {back && <Link to={back} className="back" viewTransition={backTransition} onClick={onBack}><BackIcon />{backLabel}</Link>}
       {action ? <div className="row-between"><h1>{display ?? title}</h1>{action}</div> : <h1>{display ?? title}</h1>}
     </header>
   );
@@ -29,8 +31,9 @@ export function Card({ title, subtitle, children, className = "", boxRef, label 
 export function Segmented<T extends string | number | boolean>({ options, value, onChange, label }: {
   options: { label: string; value: T }[]; value: T; onChange: (v: T) => void; label: string;
 }) {
+  const glide = useGlide<HTMLDivElement>();
   return (
-    <div className="segmented" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div ref={glide} className="segmented glide" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" className={o.value === value ? "on" : ""} aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}>{o.label}</button>

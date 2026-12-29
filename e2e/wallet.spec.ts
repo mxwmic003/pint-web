@@ -161,6 +161,6 @@ test("using a pint: You have N pints here on the pub page, and tapping the code 
   await page.goto("#/wallet");
   await page.getByRole("link", { name: /Guinness at The Lamplighter \(test\): use at the bar/ }).click();
   await page.getByTestId("voucher-code").click();
-  await expect(page.getByRole("status").filter({ hasText: /^Copied/ })).toBeVisible();
+  await expect(page.getByTestId("toast").filter({ hasText: /^Copied/ })).toBeVisible();
   await context.close();
 });

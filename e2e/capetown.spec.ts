@@ -1,5 +1,5 @@
 import { test, expect, devices, type Page } from "@playwright/test";
-import { mapIdle, personOnIPhone, openForYou } from "./helpers";
+import { mapIdle, personOnIPhone, openForYou, testValue } from "./helpers";
 
 // Cape Town on the web (42a, CAPE_TOWN_PLAN.md, the same contract as the app): open to everyone since 44a (13 Dec,
 // practice only; before that only testers saw it), R prices with the drink's size, "per 500 ml" where prices are compared or ranked, the "You're in Cape
@@ -125,6 +125,9 @@ test("Bree Street Beerhouse (on Pint Trader): 'Buying isn't open in Cape Town ye
 });
 
 test("Where to get Castle Lite in Cape Town: cheapest per 500 ml first, with the size and the per line", async ({ browser }) => {
+  // The pretend Cape Town prices are dated 12 Dec in the seed, and a price loses a point of confidence a day after a week
+  // (under 70 it's off the list): checked today here, so the test doesn't age out (29 Dec)
+  testValue("update drinks d set price_checked_at = now() from pubs p where p.id = d.pub_id and p.name like '% CPT (test)' and d.name = 'Castle Lite'");
   const { context, page } = await personOnIPhone(browser, "A");
   await page.goto("#/prices");
   await page.getByTestId("city-chip").first().getByRole("combobox", { name: "City" }).selectOption("cape-town");

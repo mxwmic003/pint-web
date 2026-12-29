@@ -15,6 +15,7 @@ import { copyText } from "../lib/copy";
 import { QrCode } from "../components/QrCode";
 import { TwoStepGate, TwoStepSetup, twoStepKey, useTwoStep } from "../components/TwoStepGate";
 import { useMyPubRoles } from "./OwnerPage";
+import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
 
 // The pub portal's own pages (PUB_PORTAL_PLAN.md; the app's PubTeam.swift, TwoStep.swift and Reports.swift):
 // #/account/pubs/:id/team, #/account/pubs/:id/report, #/account/work, #/account/two-step
@@ -34,7 +35,7 @@ function ManagerOnly({ id, title, children }: { id: number; title: string; child
   const m = usePubManager(id);
   const header = <PageHeader title={m.name ? `${title}` : title} back={`/account/pubs/${id}`} backLabel={m.name ?? "Your pub"} />;
   if (!session) return <>{header}<p><Link to="/account">Sign in</Link> first.</p></>;
-  if (m.loading) return <>{header}<PourLoader label="Loading…" /></>;
+  if (m.loading) return <>{header}<SkeletonCard cards={2} /></>;
   if (!m.role || !m.name) return <>{header}<p className="muted">This account doesn't manage that pub.</p></>;
   return <div className="stack">{header}<TwoStepGate>{children(m.name, m.role)}</TwoStepGate></div>;
 }
@@ -59,7 +60,7 @@ function Team({ pubId, pubName, myRole }: { pubId: number; pubName: string; myRo
   return (
     <>
       <Card title={`Team at ${pubName}`} subtitle="Staff can scan pints, see tonight's pints to serve and mark a drink out of stock. They never see prices, sales or payouts. Removing someone ends their access at once.">
-        {team.isPending ? <PourLoader label="Loading…" /> : !team.data?.length ? (
+        {team.isPending ? <SkeletonRows rows={2} card={false} badge={false} right={false} /> : !team.data?.length ? (
           <p className="muted small">No staff or managers yet. Invite someone below: they use their own account, never yours.</p>
         ) : (
           <ul className="rows">
@@ -142,7 +143,7 @@ function Scans({ pubId }: { pubId: number }) {
   const scans = useQuery({ queryKey: ["scans", pubId], queryFn: () => fetchScans(pubId) });
   return (
     <>
-      {scans.isPending ? <PourLoader label="Loading…" /> : scans.data?.length ? (
+      {scans.isPending ? <SkeletonRows rows={3} card={false} badge={false} /> : scans.data?.length ? (
         <ul className="rows">
           {scans.data.map((s) => (
             <li key={`${s.redeemed_at}-${s.code_end}`} className="row" data-testid="scan-row">
@@ -159,7 +160,7 @@ function Scans({ pubId }: { pubId: number }) {
 
 function TeamLog({ pubId }: { pubId: number }) {
   const log = useQuery({ queryKey: ["team_log", pubId], queryFn: () => fetchTeamLog(pubId) });
-  if (log.isPending) return <PourLoader label="Loading…" />;
+  if (log.isPending) return <SkeletonRows rows={3} card={false} badge={false} right={false} />;
   if (!log.data?.length) return <p className="muted small">Nothing yet.</p>;
   return (
     <ul className="rows">
@@ -202,7 +203,7 @@ function Report({ pubId }: { pubId: number }) {
           {[2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} weeks ago</option>)}
         </select>
       </label>
-      {report.isPending ? <PourLoader label="Loading…" /> : !r ? <p className="error" role="alert">{serverMessage(report.error, "Couldn't load the report.")}</p> : (
+      {report.isPending ? <SkeletonCard cards={2} /> : !r ? <p className="error" role="alert">{serverMessage(report.error, "Couldn't load the report.")}</p> : (
         <>
           {/* At the top, so it shows on a phone without scrolling (Michael, 10 Dec) */}
           <button className="primary" data-testid="report-csv" onClick={download}>⬇ Download this week as CSV</button>

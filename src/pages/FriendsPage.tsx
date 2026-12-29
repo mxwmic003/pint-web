@@ -1,4 +1,3 @@
-import { PourLoader } from "../components/k/PourLoader";
 import { useFriendsExtras } from "../components/Unlocks";
 import { fetchFriendsSpots, fetchIous, fetchMyCurrentCheckIn, spotWords, tally } from "../lib/rounds";
 import { LIVE_SQL } from "../config";
@@ -23,6 +22,8 @@ import { useStored } from "../lib/stored";
 import { Ago, Card, PageHeader, Segmented } from "../components/PageHeader";
 import { QrCode } from "../components/QrCode";
 import { Toggle } from "../components/Toggle";
+import { SkeletonCard, SkeletonRows } from "../components/Skeleton";
+import { toast } from "../lib/toast";
 
 // Friends and check-ins (the app's FriendsViews.swift). Privacy first: friends only by default, close friends or only
 // me per check-in, pause, delay, no drink logging. Pubs never see who checked in. Every rule is on the server.
@@ -60,7 +61,7 @@ export function Gate({ title, back = "/friends", children }: { title: string; ba
     );
   }
   if (me.isError) return <div className="stack"><PageHeader title={title} back={back} /><p className="error">Couldn't load Friends. <button className="link" onClick={() => me.refetch()}>Try again</button></p></div>;
-  if (!me.data) return <div className="stack"><PageHeader title={title} back={back} /><PourLoader label="Loading Friends…" /></div>;
+  if (!me.data) return <div className="stack"><PageHeader title={title} back={back} /><SkeletonRows rows={4} right={false} label="Loading Friends…" /></div>;
   if (!me.data.set_up) return <div className="stack"><PageHeader title="Friends" back="/account" backLabel="Me" /><SetUp /></div>;
   return <>{children(me.data)}</>;
 }
@@ -217,7 +218,7 @@ function FeedList({ items, loading, empty, act, onBlock }: {
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const spots = useQuery({ queryKey: ["friends_spots"], queryFn: fetchFriendsSpots, enabled: LIVE_SQL.rounds, refetchInterval: 60_000 });
-  if (loading) return <PourLoader label="Loading…" />;
+  if (loading) return <SkeletonRows rows={3} card={false} right={false} />;
   if (items.length === 0) return <p className="muted">{empty}</p>;
   return (
     <section aria-label="Friends' check-ins">
@@ -380,11 +381,11 @@ function FriendCode({ me }: { me: FriendsMe }) {
   async function share() {
     try {
       if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); setMessage("Copied. Paste it into a message to your friend."); }
+      else { await navigator.clipboard.writeText(text); toast("Copied. Paste it into a message to your friend."); }
     } catch { /* they closed the share sheet */ }
   }
   async function renew() {
-    try { await friendsNewCode(); qc.invalidateQueries({ queryKey: ["friends_me"] }); setMessage("New code made: the old one has stopped working."); }
+    try { await friendsNewCode(); qc.invalidateQueries({ queryKey: ["friends_me"] }); setMessage(null); toast("New code made: the old one has stopped working."); }
     catch (e) { setMessage(serverMessage(e)); }
   }
   return (
@@ -601,7 +602,7 @@ function CheckInForm({ me }: { me: FriendsMe }) {
   const [audience, setAudience] = useState<Audience>((me.default_audience ?? "friends") as Audience);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  if (!pub.data) return <div className="stack"><PageHeader title="Check in" back="/friends/check-in" />{pub.isPending ? <PourLoader label="Loading…" /> : <p className="muted">That pub isn't on our list.</p>}</div>;
+  if (!pub.data) return <div className="stack"><PageHeader title="Check in" back="/friends/check-in" />{pub.isPending ? <SkeletonCard lines={3} /> : <p className="muted">That pub isn't on our list.</p>}</div>;
   const p = pub.data;
   async function save() {
     setSaving(true);

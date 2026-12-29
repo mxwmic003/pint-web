@@ -12,7 +12,8 @@ export const IS_TEST_PROJECT = import.meta.env.MODE === "e2e";
 function testProject(): { url: string; key: string } {
   const url = String(import.meta.env.VITE_TEST_SUPABASE_URL ?? "").replace(/\/(rest\/v1\/?)?$/, "");
   const key = String(import.meta.env.VITE_TEST_SUPABASE_PUBLISHABLE_KEY ?? "");
-  if (!url.startsWith("https://") || !key) throw new Error("e2e mode needs the test project's address and key");
+  // https for a hosted project; plain http only for the local Supabase on this computer (Docker, 25 Dec)
+  if (!(url.startsWith("https://") || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(url)) || !key) throw new Error("e2e mode needs the test project's address and key");
   if (url === LIVE_SUPABASE_URL) throw new Error("e2e mode refuses the live project");
   return { url, key };
 }

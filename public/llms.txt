@@ -1,0 +1,26 @@
+# Pint Trader
+
+> Pint Trader shows what a pint costs at pubs and bars near you, in London and Cape Town, on a map and in a list. It's free, on the web and as an iPhone app. Prices come from drinkers, pubs and pubs' own websites. It also has a practice market where drinks are traded like stocks with Pint Credits: practice money, worth nothing in real money.
+
+Site: https://mxwmic003.github.io/pint-web/
+The site is a single-page app: its screens are at addresses like https://mxwmic003.github.io/pint-web/#/prices (the part after # is the screen).
+
+## What you can do
+
+- Find the cheapest pint near you, by drink, distance, deals and what the pub has (beer garden, live sport and more).
+- See each pub's drinks and prices, with how each price was checked: confirmed by the pub, reported by drinkers, or from the pub's website.
+- Report a price you paid, or photograph a menu, to keep prices up to date (Price Scout points).
+- Rate pints you've had.
+- Practise trading drinks on the market with Pint Credits (practice money only).
+
+## For pub and bar owners
+
+- [List your prices on Pint Trader. It's free.](https://mxwmic003.github.io/pint-web/list-your-prices.html): for Cape Town bar, pub and tavern owners.
+
+## Where the data comes from
+
+- Pub data © OpenStreetMap contributors, available under the Open Database Licence (ODbL).
+- Some Cape Town venues come from Overture Maps Foundation Places data (CDLA Permissive 2.0), including data from Meta, Microsoft and other contributors, and Foursquare Open Source Places (Apache License 2.0).
+- Weather: data supplied by the Met Office.
+- Prices come from drinkers, pubs and pubs' own websites.
+- Full notices: [About and data sources](https://mxwmic003.github.io/pint-web/#/account/about)

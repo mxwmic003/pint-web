@@ -1,5 +1,4 @@
 import { NewCityBanner } from "../components/NewCityBanner";
-import { PourLoader } from "../components/k/PourLoader";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
@@ -12,6 +11,7 @@ import { PubRow } from "../components/PubRow";
 import { ExploreBar, ExploreSwitch } from "../components/ExplorePill";
 import { CityChip } from "../components/CityChip";
 import { ActiveFilterBar, FilterButton, FilterSheet } from "../components/FilterSheet";
+import { SkeletonRows } from "../components/Skeleton";
 
 type Sort = "nearest" | "cheapest" | "nearby";
 const SORTS: { label: string; value: Sort }[] = [{ label: "Nearest", value: "nearest" }, { label: "Cheapest", value: "cheapest" }, { label: "Best Nearby", value: "nearby" }];
@@ -91,7 +91,7 @@ export function PricesPage() {
 
           <section className="card">
             {loaded.isError ? <p className="error">Couldn't load pubs. <button className="link" onClick={() => loaded.refetch()}>Try again</button></p>
-              : loaded.isPending ? <PourLoader label="Loading pubs…" />
+              : loaded.isPending ? <SkeletonRows rows={6} card={false} label="Loading pubs…" />
               : sorted.length === 0 ? (
                 filters.selected.length ? (
                   <div className="empty">
@@ -101,7 +101,7 @@ export function PricesPage() {
                   </div>
                 ) : <p className="muted">{sort === "nearby" && !me.at ? 'Tap "Near me" to see the best value within a mile.' : sort === "nearest" ? "There are no pubs near you." : "No pubs with prices near you yet."}</p>
               ) : (
-                <ul className="rows">
+                <ul className="rows content-in">
                   {sorted.map((p) => <PubRow key={p.id} pub={p} city={city} at={me.at} match={filters.selected.length ? matchPub(p, filters, inputs) : undefined} />)}
                 </ul>
               )}

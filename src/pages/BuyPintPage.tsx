@@ -13,7 +13,7 @@ import {
 } from "../lib/payments";
 import { stripeFor, type StripeElements, type StripeLike } from "../lib/stripe";
 import { PageHeader } from "../components/PageHeader";
-import { PourLoader } from "../components/k/PourLoader";
+import { SkeletonCard } from "../components/Skeleton";
 
 // Buy a pint (#/buy/:pubId/:drinkId, optional ?offer=): the app's BuyPintView, word for word (WEB_CHECKOUT_PLAN.md).
 // Choose how many pints, use any Pint Trader credit, pay the rest by card in Stripe's own form. The pint lands in the
@@ -26,7 +26,7 @@ export function BuyPintPage() {
   const pub = useQuery({ queryKey: ["pub", pubId], queryFn: () => fetchPub(pubId), enabled: Number.isFinite(pubId) });
   const offers = useQuery({ queryKey: ["offers", pubId], queryFn: () => fetchOffers(pubId), enabled: !!offerId });
 
-  if (pub.isPending || (offerId && offers.isPending)) return <><PageHeader title="Buy a pint" back="/market" backLabel="Market" /><PourLoader label="Loading…" /></>;
+  if (pub.isPending || (offerId && offers.isPending)) return <><PageHeader title="Buy a pint" back="/market" backLabel="Market" /><SkeletonCard cards={2} /></>;
   const p = pub.data;
   const drink = p?.drinks.find((d) => d.id === drinkId);
   const offer = offerId ? offers.data?.find((o) => o.id === offerId && o.drink_id === drinkId) ?? null : null;

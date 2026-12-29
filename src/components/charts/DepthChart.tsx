@@ -1,7 +1,7 @@
-import { PourLoader } from "../k/PourLoader";
 import { useQuery } from "@tanstack/react-query";
 import { fetchOrderBook, type BookLevel } from "../../lib/sim";
 import { pc } from "../../lib/format";
+import { SkeletonChart } from "../Skeleton";
 
 /** Bids from the best price down, asks from the best price up, each adding up as it goes (same as the app) */
 export function depthSteps(levels: BookLevel[]) {
@@ -60,7 +60,7 @@ export function DepthChart({ instrument }: { instrument: number }) {
   return (
     <section className="card">
       <div className="label-accent">DEPTH</div>
-      {body ?? (isPending ? <PourLoader label="Loading the order book…" /> : <p className="muted small">No orders waiting right now.</p>)}
+      {body ?? (isPending ? <SkeletonChart height={140} label="Loading the order book…" /> : <p className="muted small">No orders waiting right now.</p>)}
       {body && (
         <p className="legend small"><span className="dot up-bg" />Waiting to buy <span className="dot down-bg" />Waiting to sell</p>
       )}

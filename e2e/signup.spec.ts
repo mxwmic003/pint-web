@@ -5,8 +5,8 @@ import { adminSignUp, ensureDeleteAccount, testKey, testUrl } from "./env";
 // Sign-up from start to finish (Michael's pre-show check, 20 Dec): a new person on a phone creates an account, confirms
 // it if the project asks for that, and lands on Home signed in, with their name kept. It borrows the DELETE test
 // account's address: that account is removed first with the server's own "Delete my account", and made again after.
-// The test accounts use example.com addresses, which the server's sign-up refuses (20 Dec), so the test first checks
-// the form says so clearly (real server), then makes the account the way sign-up does, without an email being sent.
+// The test accounts use example.com addresses, which cloud TEST's sign-up refused (20 Dec), so the test first checks
+// the form says so clearly (the server's refusal, stood in), then makes the account the way sign-up does, no email sent.
 test.use({ ...devices["iPhone 15"] });
 
 const { email, password } = accounts.DELETE;
@@ -39,10 +39,14 @@ test("a new person signs up on a phone and lands on Home, signed in, with their 
     const create = page.getByRole("button", { name: "Create account", exact: true });
     await expect(create).toBeEnabled();
 
-    // The real server refuses an example.com address: the form says so in plain words, not "Something went wrong"
+    // A refused address: the form says so in plain words, not "Something went wrong". Cloud TEST refused example.com;
+    // the local TEST (28 Dec) doesn't, so the server's exact refusal (GoTrue 400 email_address_invalid) stands in here
+    await page.route(/\/auth\/v1\/signup/, (route) => route.fulfill({ status: 400,
+      json: { code: 400, error_code: "email_address_invalid", msg: `Email address "${email}" is invalid` } }));
     await create.tap();
     await expect(page.getByRole("alert")).toHaveText("That email address doesn't look right. Check it and try again.");
     expect(users()).toBe(0);
+    await page.unroute(/\/auth\/v1\/signup/);
 
     // Now the sign-up itself: what the form sends is checked, and the account is made on the server as sign-up does
     let sent: { email?: string; password?: string; data?: { display_name?: string } } = {};

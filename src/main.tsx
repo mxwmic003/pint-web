@@ -8,6 +8,7 @@ import { startMonitoring } from "./lib/monitoring";
 import "./lib/install"; // catch the browser's one-time install prompt early
 import { applyAppearance, loadAppearance } from "./lib/theme";
 import { Layout } from "./components/Layout";
+import { Toaster } from "./components/Toaster";
 import { MarketPage } from "./pages/MarketPage";
 import { NewsPage, StoryPage } from "./pages/NewsPage";
 import { AccountPage, SettingsPage } from "./pages/AccountPage";
@@ -121,6 +122,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

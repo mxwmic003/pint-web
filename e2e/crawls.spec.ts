@@ -10,7 +10,7 @@ test("plan a crawl, a friend joins by its link and votes to swap a stop, then ca
 
   // Planning is on Explore; "Plan" is never greyed out (it says what's missing)
   await a.page.goto("#/prices");
-  await a.page.getByRole("link", { name: "🍻 Plan a crawl" }).click();
+  await a.page.getByRole("link", { name: "Plan a crawl" }).click();
   const form = a.page.getByRole("region", { name: "Plan a crawl" });
   await form.getByRole("button", { name: "Plan", exact: true }).click();
   await expect(form.getByRole("alert")).toHaveText("Choose where to start: type a pub's name and tap it.");
