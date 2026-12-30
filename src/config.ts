@@ -9,6 +9,9 @@ import { LIVE_SUPABASE_PUBLISHABLE_KEY, LIVE_SUPABASE_URL } from "./liveProject"
 // never in this mode, and the test mode refuses to start against the live project. (import.meta.env.X is written out
 // in full so the published build replaces it with its value and drops the test-only code completely.)
 export const IS_TEST_PROJECT = import.meta.env.MODE === "e2e";
+/** "Let Pint Trader learn what you like" (47c): OFF on live until Michael approves its privacy wording (30 Dec); the
+ *  browser tests keep it, so it stays tested. On live, whoever already turned it on can still turn it off. */
+export const TASTE_OPT_IN = IS_TEST_PROJECT;
 function testProject(): { url: string; key: string } {
   const url = String(import.meta.env.VITE_TEST_SUPABASE_URL ?? "").replace(/\/(rest\/v1\/?)?$/, "");
   const key = String(import.meta.env.VITE_TEST_SUPABASE_PUBLISHABLE_KEY ?? "");
