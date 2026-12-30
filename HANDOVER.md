@@ -72,6 +72,18 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**30 Dec 16:25, IN PROGRESS: "wow" release for Michael to share tonight (publish by ~20:00; the Mac queue has quiet
+hours 19:30–23:00, so the final suite + publish + live check must START by ~18:30).** Branch `wow` (../pint-web-wow,
+3662d22), pushed, not merged. Built: privacy page #/privacy (footer, sign-up, Settings, opt-in links; draft status in
+design/PRIVACY_REVIEW.md, not on the page); opt-in wording as Michael approved (opt-in still OFF on live until the
+privacy page is live AND Chat 2 confirms 30-day deletion); "short break" page when the server can't be reached;
+welcome: hook over a drawn map, "Explore pubs near me" (map finds you), Popular near you; Try the market for guests
+(browser-only PC, practice_prices with sim_market fallback); guest assistant (assistant-guest; GUEST_ASSISTANT_LIVE
+false until Chat 2 posts it's live); share preview tags (og-image.png still to render: scripts/share-image.mjs);
+pages load on demand (start script 328 → 204 KB gz); scripts/lighthouse.sh; scripts/phone-shots.mjs (5 live shots,
+light/dark, after publish). Signature opening CONCEPT (not in the app) in design/concepts/opening/ (record.mjs makes
+the videos). Not yet run: any browser test of this branch (waiting for the Mac). Next: share image → specs (privacy,
+break, wow, aicore, screens, preshow) → Lighthouse → full suite → merge → publish → live check → shots → concept videos.
 **30 Dec 15:25:** live check 50/50 after Chat 2's server fix (logs 2026-12-30_1459 and _1519). Published a3447e4: the
 taste opt-in is OFF on live (`TASTE_OPT_IN` = test builds only, src/config.ts) until Michael approves its wording (inbox
 b7647df). On his "approved" (or changed wording): apply any changes, set TASTE_OPT_IN to true, update
