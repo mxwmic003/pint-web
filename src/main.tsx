@@ -108,6 +108,7 @@ const router = createHashRouter([
       { path: "friends/check-ins", element: <MyCheckInsPage /> },
       { path: "friends/check-in", element: <CheckInPickerPage /> },
       { path: "friends/check-in/:id", element: <CheckInPage /> },
+      { path: "privacy", lazy: () => import("./pages/PrivacyPage").then((m) => ({ Component: m.PrivacyPage })) },
       { path: "reset-password", lazy: () => import("./pages/ResetPasswordPage").then((m) => ({ Component: m.ResetPasswordPage })) },
       { path: "sign-in", element: <Navigate to="/account" replace /> },
       { path: "*", element: <NotFoundPage /> },

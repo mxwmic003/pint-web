@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
 import { useMyLocation } from "../lib/pubHooks";
 import {
-  askAssistant, assistantRequest, CHOICE_KEY, footnote, isMissing, JOBS, UNAVAILABLE, useAlerts, useExperience, useTasteProfile,
+  askAssistant, assistantRequest, CHOICE_KEY, LEARN_LABEL, LEARN_TEXT, footnote, isMissing, JOBS, UNAVAILABLE, useAlerts, useExperience, useTasteProfile,
   type AssistantAnswer, type Job,
 } from "../lib/aiCore";
 import { Toggle } from "./Toggle";
@@ -17,9 +17,9 @@ export function LearnToggle() {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(CHOICE_KEY) === "true"; } catch { return false; } });
   return (
     <div className="card stack-s" data-testid="onboarding-learn">
-      <Toggle label="Let Pint Trader learn what you like" checked={on}
+      <Toggle label={LEARN_LABEL} checked={on}
         onChange={(v) => { setOn(v); try { localStorage.setItem(CHOICE_KEY, String(v)); } catch { /* fine */ } }} />
-      <p className="muted small">Learned from your ratings, never how much you drink. Change it any time in Me.</p>
+      <p className="muted small" data-testid="learn-text">{LEARN_TEXT} <Link to="/privacy">Privacy policy</Link></p>
     </div>
   );
 }

@@ -564,3 +564,11 @@ html[data-look="glass"] .segmented.glide::before { background: var(--button); }
 .odo-col::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; display: block;
   transform: translateY(calc(var(--d) * -1lh)); transition: transform var(--motion-expressive) var(--ease-expressive); }
 @media (prefers-reduced-motion: reduce) { .odo-col::before { transition: none; } }
+
+/* Privacy policy and other legal pages: readable lines, quiet structure */
+.legal p, .legal li, .legal dd { line-height: 1.55; }
+.legal-list { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
+.legal-dl { margin: 0; display: grid; gap: 4px; }
+.legal-dl dt { font-weight: 800; margin-top: 10px; }
+.legal-dl dt:first-child { margin-top: 0; }
+.legal-dl dd { margin: 0; }
