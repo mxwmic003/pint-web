@@ -579,3 +579,12 @@ html[data-look="glass"] .segmented.glide::before { background: var(--button); }
 .break-page h1 { font-size: 1.6rem; line-height: 1.2; max-width: 16em; margin: 0; }
 .break-page p { margin: 0; max-width: 26em; }
 .break-page .muted { color: rgba(255, 255, 255, .72); }
+
+/* Market hero for guests: "Try the market" (main) beside a quieter "Sign up" */
+.hero .button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.button.secondary-on-hero { display: inline-block; width: auto; margin-top: 10px; background: transparent; color: var(--hero-text);
+  border: 1.5px solid color-mix(in srgb, var(--hero-text) 55%, transparent); }
+/* Try the market rows: name and price left, Sell / Buy right */
+.try-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.button-row.tight { display: flex; gap: 8px; }
+.small-button { min-height: 40px; padding: 0 14px; width: auto; }

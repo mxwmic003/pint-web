@@ -61,6 +61,7 @@ const router = createHashRouter([
       { path: "market/pubs/:drink", lazy: () => import("./pages/BuyAtPubPage").then((m) => ({ Component: m.BuyDrinkPage })) },
       { path: "market/where/:drink", lazy: () => import("./pages/WhereToGetPage").then((m) => ({ Component: m.WhereToGetPage })) },
       { path: "market/portfolio", lazy: () => import("./pages/PortfolioPage").then((m) => ({ Component: m.PortfolioPage })) },
+      { path: "market/try", lazy: () => import("./pages/TryMarketPage").then((m) => ({ Component: m.TryMarketPage })) },
       { path: "market/news", element: <NewsPage /> },
       ...(LIVE_SQL.auctions ? [{ path: "market/auctions", lazy: () => import("./pages/AuctionsPage").then((m) => ({ Component: m.AuctionsPage })) }] : []),
       { path: "market/stats", lazy: () => import("./pages/PintStatsPage").then((m) => ({ Component: m.PintStatsPage })) },

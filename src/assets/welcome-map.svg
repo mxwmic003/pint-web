@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+  <!-- Our own drawing (30 Dec): a few streets, a river and pub pins behind the welcome. Decoration only: no prices. -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" opacity=".16">
+    <path d="M-20 140 C 80 120, 160 190, 260 160 S 420 120, 440 150" stroke-width="10"/>
+    <path d="M-20 330 C 70 300, 150 360, 230 330 S 380 280, 440 310" stroke-width="7"/>
+    <path d="M60 -20 C 80 120, 40 260, 90 420 S 120 700, 80 840" stroke-width="7"/>
+    <path d="M300 -20 C 280 150, 330 300, 290 470 S 260 700, 320 840" stroke-width="9"/>
+    <path d="M-20 560 C 100 530, 200 600, 300 560 S 400 520, 440 540" stroke-width="6"/>
+    <path d="M170 -20 L 190 220 L 160 480 L 200 840" stroke-width="4"/>
+    <path d="M-20 690 L 440 720" stroke-width="4"/>
+    <path d="M220 230 L 400 260" stroke-width="3"/>
+    <path d="M0 450 L 170 470" stroke-width="3"/>
+  </g>
+  <path d="M-30 420 C 60 380, 120 470, 210 440 S 360 380, 440 430 L 440 470 C 360 420, 300 490, 210 480 S 60 420, -30 460 Z"
+        fill="#FFFFFF" opacity=".10"/>
+  <g fill="#F5A623" stroke="#3A1F04" stroke-width="2.5" opacity=".9">
+    <path d="M120 236 c-11 0-20 9-20 20 0 15 20 34 20 34 s20-19 20-34 c0-11-9-20-20-20z"/>
+    <path d="M262 352 c-9 0-16 7-16 16 0 12 16 27 16 27 s16-15 16-27 c0-9-7-16-16-16z"/>
+    <path d="M78 600 c-9 0-16 7-16 16 0 12 16 27 16 27 s16-15 16-27 c0-9-7-16-16-16z"/>
+    <path d="M318 560 c-11 0-20 9-20 20 0 15 20 34 20 34 s20-19 20-34 c0-11-9-20-20-20z"/>
+    <path d="M210 120 c-8 0-14 6-14 14 0 10 14 24 14 24 s14-14 14-24 c0-8-6-14-14-14z"/>
+  </g>
+  <g fill="#FFFFFF" opacity=".85">
+    <circle cx="120" cy="256" r="6"/><circle cx="262" cy="368" r="5"/><circle cx="78" cy="616" r="5"/><circle cx="318" cy="580" r="6"/><circle cx="210" cy="134" r="4.5"/>
+  </g>
+</svg>

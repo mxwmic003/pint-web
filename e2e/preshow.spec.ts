@@ -12,7 +12,7 @@ async function newcomer(browser: Browser, scheme: "light" | "dark", newNav: bool
   return { context, page: await context.newPage() };
 }
 
-test("first visit on a phone: the welcome, Continue as guest, then Home (both navigations, light and dark)", async ({ browser }) => {
+test("first visit on a phone: the welcome, Explore pubs near me, then the map (both navigations, light and dark)", async ({ browser }) => {
   mkdirSync(SHOTS, { recursive: true });
   for (const scheme of ["light", "dark"] as const) {
     for (const newNav of [false, true]) {
@@ -22,8 +22,8 @@ test("first visit on a phone: the welcome, Continue as guest, then Home (both na
       await expect(page).toHaveURL(/#\/welcome$/);
       await page.waitForTimeout(2500);   // let the name finish its flip-in before the picture
       await page.screenshot({ path: `${SHOTS}/welcome-${tag}.png`, fullPage: true });
-      await page.getByRole("button", { name: /Continue as guest/ }).click();
-      await expect(page).toHaveURL(/#\/(home|start)/);
+      await page.getByRole("button", { name: "Explore pubs near me" }).click();   // 30 Dec: replaces Continue as guest
+      await expect(page).toHaveURL(/#\/(home|start|map)/);
       await page.waitForLoadState("networkidle");
       await page.screenshot({ path: `${SHOTS}/home-${tag}.png`, fullPage: true });
       if (newNav) {

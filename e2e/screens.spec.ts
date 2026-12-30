@@ -96,9 +96,9 @@ test("an existing account: Sign in on the welcome screen opens the sign-in form"
   await expect(page.getByTestId("welcome")).toHaveCount(0);   // not shown again
 });
 
-test("Continue as guest: Home, and a nudge to sign up where an account is needed", async ({ page }) => {
+test("Explore pubs near me (no sign-up): the map, and a nudge to sign up where an account is needed", async ({ page }) => {
   await page.goto("#/welcome");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page.getByRole("button", { name: "Explore pubs near me" }).click();
   await expect(page).toHaveURL(/#\/map$/);                       // Home is the map (new navigation)
   await page.goto("#/friends");
   await page.getByTestId("sign-up-nudge").click();
@@ -135,7 +135,7 @@ test("after the welcome, the city is the one the device is in (worked out here, 
   const sent: string[] = [];
   page.on("request", (r) => sent.push(r.url() + " " + (r.postData() ?? "")));
   await page.goto("#/welcome");
-  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page.getByRole("button", { name: "Explore pubs near me" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("city"))).toBe("london");
   for (const s of sent) expect(s).not.toMatch(/51\.507|-0\.127/);
   await context.close();
