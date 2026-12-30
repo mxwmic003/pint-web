@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200">
+  <!-- Beer tap: a brass font with a tall wooden handle (Pint Trader's own drawing, 30 Dec). Separate file so an
+       illustrator's version can replace it without code changes. -->
+  <g stroke="#3A1F04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="42" y="8" width="36" height="92" rx="12" fill="#7A3E12"/>
+    <path d="M50 22 v62 M60 18 v70 M70 22 v62" stroke="#A35A1E" stroke-width="2"/>
+    <rect x="38" y="96" width="44" height="14" rx="5" fill="#E2B04A"/>
+    <path d="M46 110 h28 v30 h-28 z" fill="#C9902F"/>
+    <path d="M14 134 h92 a10 10 0 0 1 10 10 v8 h-112 v-8 a10 10 0 0 1 10 -10 z" fill="#E2B04A"/>
+    <path d="M52 152 h16 v22 q0 8 -8 8 q-8 0 -8 -8 z" fill="#C9902F"/>
+    <path d="M24 140 h72" stroke="#FFF3CF" stroke-width="2" opacity=".7"/>
+  </g>
+</svg>

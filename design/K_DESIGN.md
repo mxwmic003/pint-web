@@ -126,6 +126,29 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - Three columns, DRINK · MARKET · TODAY (see section 5), each row 46 px high, all in Space Mono.
 - **When a price updates (9 Dec):** only the changed digits tick over through the numbers to the new value (counting up, 9 wraps to 0; the same flap effect), the whole change **under 1 s**; the % beside it updates in green/red. Same on the ticker. **Never on first load**, only on a real change.
 
+**Signature opening (Standard v1.2 §5.4, 30 Dec 2026): CONCEPT, waiting for Michael's approval; not in the app.**
+Concept: `design/concepts/opening/opening-concept.html` (day and night, replay, Reduce Motion, returning visitor), videos
+`opening-day.mp4` and `opening-night.mp4`, drawings in `design/concepts/opening/art/` (one SVG each). Welcome and
+loading screens only, never inside the app.
+- **Hero object:** a full K pint glass under a brass beer tap, half off the bottom edge.
+- **Main action:** the tap handle pulls and the pint pours (Pint Trader's own "+": pouring is how you rate).
+- **The things:** pint glasses, hanging pub signs, price tags and QR pint vouchers burst out of the foam and swirl in depth.
+- **The main picture:** they settle into the split-flap price board, "Cheapest near you": each thing lands on a row and
+  the row flips to drink, pub and price. In the app the rows are real (the cheapest prices nearby, or the city's
+  cheapest when the location isn't known); before that, labelled sample rows. The end state is the board itself.
+- **The line:** "The ~~cheapest~~ best pint near you." ("cheapest" typed, struck and left visible, muted; then "best").
+  Michael's starting idea, kept: Pint Trader is about the best pint, which is price and rating together, so the edit
+  is the point. **Supporting sentence:** "Real prices from pubs and drinkers near you, rated by the people drinking
+  them." **Button:** "Let's begin" (returning: "Continue").
+- **Changes from Michael's starting idea, and why:** the glass is *under* the tap rather than "at the tap" so the pull
+  reads as the action (§5.4 item 2's "+"); pub signs hang (a recognisable pub shape at 54 px); the board is labelled
+  "Cheapest near you" so it explains itself.
+- **Timing:** 12 s first time (rise 0–1 s, pull and pour 1–3.2 s, burst and swirl 3–6 s, settle and flip 6–8.2 s, the
+  line 8.2–10.8 s, sentence and button by 11.6 s); about 2.5 s for returning visitors. Tap or Escape skips to the end.
+- **Reduce Motion:** the things fade in around the glass, then fade into the board; the line appears whole, already struck.
+- **Performance:** the opening must keep Lighthouse mobile at 95+ on the start page (§5.4 item 5): SVG + CSS transforms
+  only, no video or canvas in the app.
+
 ## 4. Which screens get which look
 
 | Screen | Look |

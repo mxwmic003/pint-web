@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 140">
+  <!-- The K glass (K_DESIGN §3 paths), full, for the things that burst out -->
+  <defs><clipPath id="c"><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect x="0" y="34" width="104" height="104" fill="#FFB81C"/>
+    <circle cx="36" cy="112" r="3" fill="#FFE7A8"/><circle cx="56" cy="96" r="2.5" fill="#FFE7A8"/><circle cx="72" cy="118" r="3" fill="#FFE7A8"/>
+    <path d="M0 14 H104 V38 Q90 46 78 38 Q64 30 52 38 Q40 46 26 38 Q12 30 0 38 Z" fill="#FFFFFF"/>
+  </g>
+  <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="none" stroke="#3A1F04" stroke-width="6" stroke-linejoin="round"/>
+</svg>
