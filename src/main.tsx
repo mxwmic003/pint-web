@@ -4,6 +4,7 @@ import { NEW_NAV } from "./nav/flag";
 import { createHashRouter, Navigate, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./lib/auth";
+import { ServerGate } from "./components/BreakPage";
 import { startMonitoring } from "./lib/monitoring";
 import "./lib/install"; // catch the browser's one-time install prompt early
 import { applyAppearance, loadAppearance } from "./lib/theme";
@@ -122,7 +123,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <ServerGate><RouterProvider router={router} /></ServerGate>
         <Toaster />
       </AuthProvider>
     </QueryClientProvider>
