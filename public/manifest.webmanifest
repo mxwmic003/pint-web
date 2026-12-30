@@ -2,7 +2,7 @@
   "id": "/pint-web/",
   "name": "Pint Trader",
   "short_name": "Pint Trader",
-  "description": "London's pint stock market: practise trading pints with Pint Credits.",
+  "description": "Find the cheapest pint near you, rate it by pouring, and trade pints for fun.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
