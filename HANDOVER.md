@@ -72,6 +72,10 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**30 Dec 15:25:** live check 50/50 after Chat 2's server fix (logs 2026-12-30_1459 and _1519). Published a3447e4: the
+taste opt-in is OFF on live (`TASTE_OPT_IN` = test builds only, src/config.ts) until Michael approves its wording (inbox
+b7647df). On his "approved" (or changed wording): apply any changes, set TASTE_OPT_IN to true, update
+src/taste-optin.test.ts, full suite, publish, live check. Michael agreed all design deviations (30 Dec).
 **29 Dec 18:05: DONE.** local-supabase (live on the Mac + design batch 1) merged and published (main 53a8bd1, 17:48;
 6943230 = live-check fixes). Suite on local TEST 276/276, unit 376/376. safety:live 46/50: the 4 left wait on one server
 item for Michael (private inbox ffca66e); rerun `npm run safety:live` when Chat 2 posts it's done. First run's log kept
