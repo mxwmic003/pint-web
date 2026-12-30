@@ -3,7 +3,8 @@ import { Link, Navigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
-import { fetchSimMarket } from "../lib/sim";
+import { fetchPracticePrices } from "../lib/sim";
+import { Sparkline } from "../components/Sparkline";
 import { pc, percentText } from "../lib/format";
 import { guestBuy, guestSell, guestWorth, loadGuest, saveGuest, fresh, type GuestPractice } from "../lib/guestPractice";
 import { sellerFee } from "../lib/ticket";
@@ -19,7 +20,7 @@ import { toast } from "../lib/toast";
 export function TryMarketPage() {
   const { session, ready } = useAuth();
   const { city } = useCity();
-  const market = useQuery({ queryKey: ["sim_market", city.id], queryFn: () => fetchSimMarket(city), refetchInterval: 10_000 });
+  const market = useQuery({ queryKey: ["practice_prices", city.id], queryFn: () => fetchPracticePrices(city), refetchInterval: 30_000 });
   const [g, setG] = useState<GuestPractice>(loadGuest);
   if (ready && session) return <Navigate to="/market" replace />;
 
@@ -57,6 +58,7 @@ export function TryMarketPage() {
       <Card title="Drinks">
         {market.isPending ? <SkeletonRows rows={6} card={false} label="Loading the market" />
           : market.isError ? <p className="notice small" role="status">The market didn't load. Check your connection and try again.</p>
+          : drinks.length === 0 ? <p className="muted small" role="status" data-testid="try-empty">{city.name}'s practice market opens when 3 bars list the same drink.</p>
           : (
             <ul className="rows" data-testid="try-drinks">
               {drinks.map((d) => {
@@ -66,6 +68,7 @@ export function TryMarketPage() {
                   <li key={d.drink_name} className="try-row" data-testid="try-row">
                     <span className="grow">
                       <span className="row-title block">{d.drink_name}</span>
+                      {d.points.length > 1 && <span className="try-spark block" aria-hidden="true"><Sparkline values={d.points} height={22} /></span>}
                       <span className="muted small block"><span className="mono">{pc(d.price)}</span> · {percentText(move)}{h ? ` · you hold ${h.qty}` : ""}</span>
                     </span>
                     <span className="button-row tight">

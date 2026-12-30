@@ -250,6 +250,40 @@ export async function askAssistant(req: AssistantRequest): Promise<AssistantAnsw
   return a;
 }
 
+// MARK: the assistant for guests (Chat 2's assistant-guest, 30 Dec)
+
+/** The jobs a guest may ask (the server takes these two) */
+export const GUEST_JOBS: Job[] = ["find_pub", "compare_prices"];
+export const GUEST_PER_DAY = 3;
+const BROWSER_KEY = "guestBrowserId";
+
+/** This browser's own random id (not linked to anyone), so the server can count 3 questions a day */
+export function guestBrowserId(): string {
+  try {
+    let id = localStorage.getItem(BROWSER_KEY);
+    if (!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)) { id = crypto.randomUUID(); localStorage.setItem(BROWSER_KEY, id); }
+    return id;
+  } catch { return crypto.randomUUID(); }
+}
+
+export interface GuestAnswer extends AssistantAnswer { left: number | null }
+/** A refusal written for people by the server ("You've used today's 3 questions…"); `limit` when it's the daily limit */
+export class GuestRefused extends Error { constructor(message: string, readonly limit: boolean) { super(message); } }
+
+export async function askAssistantGuest(req: AssistantRequest, turnstile: string): Promise<GuestAnswer> {
+  const { data, error } = await supabase.functions.invoke("assistant-guest", { body: { ...req, browser: guestBrowserId(), turnstile } });
+  if (error) {
+    const res = (error as { context?: Response }).context;
+    let body: { error?: string; reason?: string } | null = null;
+    try { body = res ? await res.json() : null; } catch { /* not JSON */ }
+    if (body?.error) throw new GuestRefused(body.error, res?.status === 429 && (body.reason === "browser" || body.reason === "ip"));
+    throw error;
+  }
+  const a = data as GuestAnswer;
+  if (!a || typeof a.text !== "string" || !Array.isArray(a.pubs)) throw new Error("unexpected answer");
+  return a;
+}
+
 export function footnote(source: string): string | null {
   return source === "ai" ? "Written by AI from Pint Trader's prices and ratings" : source === "fallback" ? "Plain answer (no AI)" : null;
 }

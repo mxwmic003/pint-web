@@ -49,3 +49,29 @@ test("Try the market as a guest: real practice prices, credits in this browser o
   // nothing traded on the server: only the market's prices were read
   expect(sent.filter((u) => /rpc\/sim_(?!market\b)/.test(u))).toEqual([]);
 });
+
+test("the assistant for guests: an are-you-human check, an answer, the count, then Sign up for more", async ({ page }) => {
+  await page.goto("#/home/ask");
+  const box = page.getByTestId("assistant-guest");
+  await expect(box).toContainText("Try it without an account: 3 questions a day.");
+  await expect(box.getByRole("button", { name: "Find a pub" })).toBeVisible();
+  await expect(box.getByRole("button", { name: "Plan my night" })).toHaveCount(0);   // guests: the two jobs the server takes
+  await box.getByTestId("assistant-field").fill("somewhere with a beer garden");
+  await expect(box.getByTestId("assistant-ask")).toBeEnabled({ timeout: 20_000 });  // Turnstile's test key passes
+  const sent = page.waitForRequest(/functions\/v1\/assistant-guest/);
+  await box.getByTestId("assistant-ask").click();
+  const body = (await sent).postDataJSON();
+  expect(Object.keys(body).sort()).toEqual(expect.arrayContaining(["browser", "city", "job", "text", "turnstile"]));
+  expect(body.browser).toMatch(/^[A-Za-z0-9-]{16,64}$/);
+  await expect(box.getByTestId("assistant-answer")).not.toBeEmpty({ timeout: 30_000 });
+  await expect(box.getByTestId("assistant-left")).toHaveText(/^[12] questions? left today\.$/);
+
+  // the daily limit (the server's own words), stood in so the test doesn't use up this address's questions
+  await page.route(/functions\/v1\/assistant-guest/, (route) => route.fulfill({ status: 429,
+    json: { error: "You've used today's 3 free questions. Sign up to ask more.", reason: "browser" } }));
+  await expect(box.getByTestId("assistant-ask")).toBeEnabled({ timeout: 20_000 });
+  await box.getByTestId("assistant-ask").click();
+  await expect(box.getByTestId("assistant-problem")).toHaveText("You've used today's 3 free questions. Sign up to ask more.");
+  await expect(box.getByTestId("assistant-sign-up")).toHaveAttribute("href", "#/account?create=1");
+  await expect(box.getByTestId("assistant-field")).toHaveCount(0);
+});

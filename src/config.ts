@@ -35,6 +35,11 @@ export const TURNSTILE_SITE_KEY = import.meta.env.DEV || IS_TEST_PROJECT ? TURNS
 // set this to true in the same change.
 export const CAPTCHA_REQUIRED = false;
 
+// The assistant for guests (Michael, 30 Dec; Chat 2's assistant-guest, 3 questions a day per browser, Turnstile on
+// every question). Test builds have it; live once Chat 2 posts it's live there (49a + its secrets), then set true.
+export const GUEST_ASSISTANT_LIVE = false;
+export const GUEST_ASSISTANT = IS_TEST_PROJECT || GUEST_ASSISTANT_LIVE;
+
 // Sentry error reports: set as a GitHub repo variable (SENTRY_DSN) and passed in at build time. Empty = off.
 export const SENTRY_DSN: string = IS_TEST_PROJECT ? "" : String(import.meta.env.VITE_SENTRY_DSN ?? "");
 

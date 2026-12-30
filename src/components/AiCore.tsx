@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { LIVE_SQL, TASTE_OPT_IN } from "../config";
+import { GUEST_ASSISTANT, LIVE_SQL, TASTE_OPT_IN } from "../config";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
 import { useMyLocation } from "../lib/pubHooks";
 import {
-  askAssistant, assistantRequest, CHOICE_KEY, LEARN_LABEL, LEARN_TEXT, footnote, isMissing, JOBS, UNAVAILABLE, useAlerts, useExperience, useTasteProfile,
-  type AssistantAnswer, type Job,
+  askAssistant, askAssistantGuest, assistantRequest, CHOICE_KEY, GUEST_JOBS, GUEST_PER_DAY, GuestRefused, LEARN_LABEL, LEARN_TEXT, footnote, isMissing, JOBS, UNAVAILABLE, useAlerts, useExperience, useTasteProfile,
+  type AssistantAnswer, type GuestAnswer, type Job,
 } from "../lib/aiCore";
 import { Toggle } from "./Toggle";
+import { Turnstile, type CheckState } from "./Turnstile";
 
 // AI core screens shared by several pages (the app's AICore.swift, word for word). See src/lib/aiCore.ts.
 
@@ -111,10 +112,87 @@ export function AssistantSection() {
   );
 }
 
-/** Signed in and on this server: the assistant above Ask's search */
+/** Signed in and on this server: the assistant above Ask's search; guests get 3 questions a day (30 Dec) */
 export function AssistantIfAvailable() {
-  const { session } = useAuth();
-  return LIVE_SQL.aiCore && session ? <AssistantSection /> : null;
+  const { session, ready } = useAuth();
+  if (LIVE_SQL.aiCore && session) return <AssistantSection />;
+  return ready && !session && GUEST_ASSISTANT ? <GuestAssistantSection /> : null;
+}
+
+/** Ask the assistant as a guest: 3 questions a day in this browser, an "are you human?" check on each, then sign up */
+export function GuestAssistantSection() {
+  const { city } = useCity();
+  const me = useMyLocation();
+  const [job, setJob] = useState<Job>("find_pub");
+  const [text, setText] = useState("");
+  const [answer, setAnswer] = useState<GuestAnswer | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [used, setUsed] = useState(false);
+  const [working, setWorking] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [check, setCheck] = useState<CheckState>("loading");
+  const [resetKey, setResetKey] = useState(0);
+  const jobs = JOBS.filter((j) => GUEST_JOBS.includes(j.job));
+  const example = jobs.find((j) => j.job === job)!.example;
+
+  async function ask() {
+    if (!token) return;
+    setWorking(true); setProblem(null);
+    try {
+      const a = await askAssistantGuest(assistantRequest(job, text, city.id, me.at), token);
+      setAnswer(a);
+      if (a.left === 0) setUsed(true);
+    } catch (e) {
+      setAnswer(null);
+      if (e instanceof GuestRefused) { setProblem(e.message); if (e.limit) setUsed(true); } else setProblem(UNAVAILABLE);
+    } finally { setWorking(false); setToken(null); setResetKey((k) => k + 1); }   // each question needs a fresh check
+  }
+
+  const note = answer ? footnote(answer.source) : null;
+  return (
+    <section className="card stack-s" aria-labelledby="assistant-title" data-testid="assistant-guest">
+      <h2 id="assistant-title">Ask the assistant</h2>
+      <p className="muted small">Try it without an account: {GUEST_PER_DAY} questions a day.</p>
+      {!used && (
+        <>
+          <div className="chips" role="group" aria-label="What to ask">
+            {jobs.map((j) => (
+              <button key={j.job} type="button" className={`chip${j.job === job ? " on" : ""}`} aria-pressed={j.job === job}
+                data-testid={`assistant-job-${j.job}`} onClick={() => setJob(j.job)}>{j.title}</button>
+            ))}
+          </div>
+          <form className="stack-s" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+            <textarea rows={2} aria-label={jobs.find((j) => j.job === job)!.title} placeholder={example} value={text}
+              onChange={(e) => setText(e.target.value)} maxLength={300} data-testid="assistant-field" />
+            <Turnstile onToken={(t, state) => { setToken(t); setCheck(state); }} resetKey={resetKey} />
+            <button className="primary" disabled={working || !token || check !== "done"} data-testid="assistant-ask">{working ? "Asking…" : "Ask"}</button>
+          </form>
+          <p className="muted tiny">Sends only your words, the city and, if your browser already knows it, roughly where you are (to about 100 m).</p>
+        </>
+      )}
+      {problem && <p className="small" role="status" data-testid="assistant-problem">{problem}</p>}
+      {answer && (
+        <div className="stack-s" aria-live="polite">
+          <p data-testid="assistant-answer">{answer.text}</p>
+          {answer.pubs.length > 0 && (
+            <ul className="rows">
+              {answer.pubs.map((p) => (
+                <li key={p.id}>
+                  <Link className="link-row" to={`/prices/pub/${p.id}`} data-testid="assistant-pub">
+                    <strong className="block">{p.name}</strong>
+                    {p.area && <span className="muted small">{p.area}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {note && <p className="muted tiny" data-testid="assistant-source">{note}</p>}
+          {answer.left != null && answer.left > 0 && <p className="muted small" data-testid="assistant-left">{answer.left === 1 ? "1 question left today." : `${answer.left} questions left today.`}</p>}
+        </div>
+      )}
+      {used && <Link to="/account?create=1" className="button primary" data-testid="assistant-sign-up">Sign up for more</Link>}
+    </section>
+  );
 }
 
 /** One Me panel (the same look as AccountPage's MeCard) */

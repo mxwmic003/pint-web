@@ -31,6 +31,17 @@ export interface SimDrink {
 }
 export const fetchSimMarket = (city: City) => rpc<SimDrink[]>("sim_market", simCity(city));
 
+/** The practice market for guests (Chat 2's practice_prices, 49a, 30 Dec: visitors may call it): the price now, the
+ *  open, and the last 24 hourly closes + now for a sparkline. Until 49a is on a server, sim_market (also real prices). */
+export interface PracticePrice { drink_name: string; drink_type: string | null; price: number; open_price: number; points: number[] }
+export async function fetchPracticePrices(city: City): Promise<PracticePrice[]> {
+  const { data, error } = await supabase.rpc("practice_prices", cityArg(city));
+  if (!error) return ((data ?? []) as PracticePrice[]).map((d) => ({ ...d, points: d.points ?? [] }));
+  const missing = error.code === "PGRST202" || /Could not find the function/i.test(error.message ?? "");
+  if (!missing) throw error;
+  return (await fetchSimMarket(city)).map((d) => ({ drink_name: d.drink_name, drink_type: d.drink_type, price: d.price, open_price: d.open_price, points: [] }));
+}
+
 export interface PricePoint { at: string; price: number }
 export const fetchSimHistory = (drink: string, hours: number, city: City) =>
   rpc<PricePoint[]>("sim_history_for", { p_drink_name: drink, p_hours: hours, ...simCity(city) });
