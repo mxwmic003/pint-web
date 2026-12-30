@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LIVE_SQL } from "../config";
+import { LIVE_SQL, TASTE_OPT_IN } from "../config";
 import { useAuth } from "./auth";
 import { loadPreferences, type Preferences } from "./preferences";
 import { supabase } from "./supabase";
@@ -93,7 +93,7 @@ export async function tellNotForMe(pubId: number) {
 
 /** At sign-in (and after the welcome): send a "yes" from the welcome, once. Not on this server or offline: next time. */
 export async function syncPending(): Promise<boolean> {
-  if (get(PENDING_KEY) !== "true") return false;
+  if (!TASTE_OPT_IN || get(PENDING_KEY) !== "true") return false;   // off on live until Michael approves the wording
   try { await setLearning(true); set(PENDING_KEY, "false"); return true; } catch { return false; }
 }
 

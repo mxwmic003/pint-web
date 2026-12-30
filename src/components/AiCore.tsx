@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { LIVE_SQL } from "../config";
+import { LIVE_SQL, TASTE_OPT_IN } from "../config";
 import { useAuth } from "../lib/auth";
 import { useCity } from "../lib/city";
 import { useMyLocation } from "../lib/pubHooks";
@@ -131,6 +131,7 @@ function Row({ to, title, detail, testid, badge }: { to: string; title: string; 
 export function TasteRow() {
   const q = useTasteProfile();
   if (!LIVE_SQL.aiCore || (q.error && isMissing(q.error))) return null;
+  if (!TASTE_OPT_IN && !q.data?.learning) return null;   // on live only for someone already learning, until Michael approves
   return (
     <Row to="/account/taste" testid="me-taste-profile" title="What we think you like"
       detail={q.data?.learning ? "Learned from your ratings. See it, reset it or turn it off." : "Off. Switch on to let Pint Trader learn from your ratings."} />

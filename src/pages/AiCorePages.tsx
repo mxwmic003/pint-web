@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LIVE_SQL } from "../config";
+import { LIVE_SQL, TASTE_OPT_IN } from "../config";
 import { useAuth } from "../lib/auth";
 import {
   alertFewer, alertRead, day, fetchAlertSettings, LIMITS_LINE, resetTaste, setAlertKind, setLearning, useAlerts, useExperience,
@@ -46,11 +46,11 @@ export function TastePage() {
   return (
     <div className="stack">
       <PageHeader title="What we think you like" back="/account" backLabel="Me" />
-      <Card>
+      {(TASTE_OPT_IN || profile?.learning) && <Card>   {/* on live only to turn it off, until Michael approves the wording */}
         <Toggle label="Let Pint Trader learn what you like" checked={!!profile?.learning} disabled={working || !profile}
           onChange={(on) => { if (on) run(() => setLearning(true)); else setConfirm("off"); }} />
         <p className="muted small">Learned from your ratings, the notes you pick and "Not for me". Never how much you drink or spend, your health, or where you've been. Only you see it.</p>
-      </Card>
+      </Card>}
       {message && <p className="notice small" role="status">{message}</p>}
       {confirm === "off" && (
         <section className="card" role="alertdialog" aria-labelledby="taste-off-title" aria-describedby="taste-off-text">
