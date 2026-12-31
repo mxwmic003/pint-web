@@ -81,10 +81,13 @@ test("the Ask bubble: bottom right on the Explore list, opens Ask in a sheet, ne
   const bubble = page.getByRole("button", { name: "Ask Pint Trader" });
   await expect(bubble).toBeVisible();
   // scrolled to the bottom, the last thing on the page ends above the bubble
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const last = await page.locator("main > div > *").last().boundingBox();
-  const b = await bubble.boundingBox();
-  expect(last!.y + last!.height).toBeLessThanOrEqual(b!.y);
+  // (the page loads on demand and its list arrives after the bubble, so scroll and measure until the bottom settles)
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const last = await page.locator("main > div > *").last().boundingBox();
+    const b = await bubble.boundingBox();
+    return last && b ? last.y + last.height - b.y : 1;
+  }).toBeLessThanOrEqual(0);
   await bubble.click();
   const sheet = page.getByRole("dialog", { name: "Ask" });
   await expect(sheet.getByLabel("Ask in plain English")).toBeFocused();
