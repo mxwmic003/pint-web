@@ -7,7 +7,10 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 
 const SITE = "https://mxwmic003.github.io/pint-web/";
-const API_HOST = "michaels-macbook-pro.tailda2909.ts.net";
+// Read-only screenshots of the public site. The server's host name is given when run (API_HOST=…), so no script names
+// the live project (src/live-writes.test.ts); this Mac's Chrome needs it mapped to its public address (see HANDOVER).
+const API_HOST = process.env.API_HOST;
+if (!API_HOST) throw new Error("Give the server's host: API_HOST=<host> node scripts/phone-shots.mjs");
 const OUT = "design/screenshots/wow-30dec";
 const ip = execFileSync("dig", ["+short", "@1.1.1.1", API_HOST], { encoding: "utf8" }).split("\n").find((l) => /^\d+\.\d+\.\d+\.\d+$/.test(l));
 mkdirSync(OUT, { recursive: true });

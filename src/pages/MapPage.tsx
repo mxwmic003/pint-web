@@ -4,7 +4,7 @@ import { ForYouPanel } from "../nav/NavBar";
 import { NEW_NAV } from "../nav/flag";
 import { LIVE_SQL } from "../config";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -226,9 +226,14 @@ export function MapPage() {
     me.ask();
   }
   // "Explore pubs near me" on the welcome (30 Dec): arrive and find me at once, then forget it (Back won't ask again)
-  const arrived = useLocation(), go = useNavigate();
+  const arrived = useLocation();
   useEffect(() => {
-    if ((arrived.state as { findMe?: boolean } | null)?.findMe) { findMe(); go(".", { replace: true, state: null }); }
+    if ((arrived.state as { findMe?: boolean } | null)?.findMe) {
+      findMe();
+      // forget it without a navigation (a late navigate(".") could pull a visitor who has already moved on back to the map)
+      const h = window.history.state as { usr?: unknown } | null;
+      if (h && typeof h === "object") window.history.replaceState({ ...h, usr: null }, "");
+    }
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     setOutside(false);
