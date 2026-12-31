@@ -72,6 +72,16 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**31 Dec 14:20, IN PROGRESS: "wow" (the 20:00 publish on 30 Dec was MISSED: the Mac slept at 16:20 and its lid was
+closed at 18:41, so this session stopped until 13:56 today; nothing from wow is published).** Branch `wow` (../pint-web-wow,
+pushed). 30 Dec 18:33 specs: 44 passed, 3 failed, all fixed in 9c7518a (map clears "find me" with replaceState, not a
+late navigation that pulled visitors back to the map; Try-market test refuses only sim_trade/sim_join writes; the guest
+assistant is checked against Chat 2's written contract because TEST has no assistant-guest function right now (404):
+the real call still to check once Chat 2's guest-demo is running). Unit 384/384. og-image.png rendered and committed.
+Scripts that need the server's host take API_HOST=… when run (no script may name live). Opt-in: STILL OFF on live and
+must stay off: Chat 2 (inbox 31 Dec 14:05) says the server does NOT learn from "the pubs you look at", so Michael's
+approved words need changing (or a server change) first. Next: one session → specs → Lighthouse → full suite (logs/
+wow-*-31dec.log) → merge → publish → ~10 min → safety:live → phone shots → concept videos → ONE list.
 **30 Dec 16:25, IN PROGRESS: "wow" release for Michael to share tonight (publish by ~20:00; the Mac queue has quiet
 hours 19:30–23:00, so the final suite + publish + live check must START by ~18:30).** Branch `wow` (../pint-web-wow,
 3662d22), pushed, not merged. Built: privacy page #/privacy (footer, sign-up, Settings, opt-in links; draft status in
