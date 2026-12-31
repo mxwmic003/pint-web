@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70">
+  <!-- A price tag with a string hole; the £ only (no number: the numbers come from the real board) -->
+  <path d="M30 6 H110 a6 6 0 0 1 6 6 V58 a6 6 0 0 1 -6 6 H30 L6 35 Z" fill="#FFF3CF" stroke="#3A1F04" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="26" cy="35" r="5" fill="none" stroke="#3A1F04" stroke-width="3"/>
+  <text x="74" y="47" text-anchor="middle" font-family="Space Mono, Menlo, monospace" font-weight="700" font-size="34" fill="#3A1F04">£</text>
+</svg>

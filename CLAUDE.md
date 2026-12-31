@@ -29,6 +29,7 @@ Before any UI work, run `git -C ~/Projects/enzula-design pull` and read ~/Projec
 (the Enzula Design Standard), then this repo's design/*_DESIGN.md. The project file wins where they differ.
 Every UI change: tokens only (no raw colours), light + dark, Reduce Motion fallback, VoiceOver/keyboard labels,
 contrast check passing, before/after screenshots in design/screenshots/.
+Keep the optional walkthrough (§5.3) current whenever navigation or a main screen changes.
 
 ## Build, test, run
 

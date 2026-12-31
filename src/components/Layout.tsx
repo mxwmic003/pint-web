@@ -61,7 +61,7 @@ export function Layout() {
       </main>
       <footer>
         <p>Practice market prices are in Pint Credits, which aren't money. Please drink responsibly.</p>
-        <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors. <Link to="/account/about">About and data sources</Link></p>
+        <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors. <Link to="/account/about">About and data sources</Link> · <Link to="/privacy">Privacy policy</Link></p>
       </footer>
       {bubble && <AskBubble />}
       {NEW_NAV ? <><MeAvatar /><NavTabBar /></> : <nav className="tabbar" aria-label="Main">

@@ -27,7 +27,8 @@ async function scout(browser: import("@playwright/test").Browser, opts: Paramete
   const before = Number(await points.textContent());
   // leave and come back (hash links, the app stays loaded): the cached points show at once, then the page's own
   // fetch brings the new number, so the same Odometer rolls from one to the other
-  const more = async () => { await page.goto("#/account"); await page.goto("#/account/price-scout"); };
+  // (wait for Me to show: pages load on demand, and a navigation away that hasn't finished loading never leaves)
+  const more = async () => { await page.goto("#/account"); await expect(points).toHaveCount(0); await page.goto("#/account/price-scout"); };
   return { context, page, points, before, more };
 }
 

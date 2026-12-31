@@ -110,7 +110,10 @@ export function MarketPage() {
               {joining ? "Opening…" : `Start with ${start} Pint Credits (PC)`}
             </button>
           ) : (
-            <Link to="/account?create=1" className="button primary-on-hero" data-testid="sign-up-nudge">Sign up to start practice trading</Link>
+            <div className="button-row">
+              <Link to="/market/try" className="button primary-on-hero" data-testid="try-market-link">Try the market</Link>
+              <Link to="/account?create=1" className="button secondary-on-hero" data-testid="sign-up-nudge">Sign up</Link>
+            </div>
           )}
         </section>
       )}

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { FlapText, REPLAY_MS } from "../components/k/FlapText";
 import { Pint } from "../components/k/PourLoader";
 import { Bubbles } from "../components/k/Bubbles";
+import { KExploreIcon, KMarketIcon } from "../components/k/KIcons";
+import { PintGlass } from "../components/k/Icon";
+import { PopularNearYou } from "../components/Crown";
 import { Navigate, useNavigate } from "react-router";
 import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
 import { useCity } from "../lib/city";
@@ -27,12 +30,13 @@ export function StartPage() {
 export function WelcomePage() {
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
-  const { cities, choose } = useCity();
+  const { cities, choose, city } = useCity();
   useGuessCity();
 
-  const finish = (to: "sign-up" | "sign-in" | "guest") => {
+  const finish = (to: "sign-up" | "sign-in" | "guest" | "explore") => {
     markWelcomeDone();
     setCityFromDevice(cities, choose);   // the city this device is in (worked out here, never sent)
+    if (to === "explore") { navigate("/map", { replace: true, state: { findMe: true } }); return; }   // finds you on the map, no sign-up
     navigate(to === "sign-up" ? "/account?create=1" : to === "sign-in" ? "/account" : "/home", { replace: true });
   };
 
@@ -46,15 +50,19 @@ export function WelcomePage() {
         <div className="welcome-hero" aria-hidden="true"><Pint size={96} once outline="#fff" repeatMs={REPLAY_MS} /></div>
         <p className="welcome-kicker">Welcome to</p>
         <h1 className="welcome-title"><FlapText text="Pint Trader" rows={["PINT", "TRADER"]} repeatMs={REPLAY_MS} /></h1>
-        <p className="welcome-text">Find the cheapest pint, catch the deal, beat your mates on the market.</p>
+        <ul className="welcome-hook" data-testid="welcome-hook">
+          <li><KExploreIcon /><span>Find the cheapest pint near you</span></li>
+          <li><PintGlass size={22} /><span>Rate a pint by pouring</span></li>
+          <li><KMarketIcon /><span>Trade pints for fun</span></li>
+        </ul>
         <CityChip light />
-        <p className="welcome-city-note">Picked on your phone. Your location is never sent.</p>
       </div>
       <div className="welcome-actions">
-        <button type="button" className="welcome-primary" onClick={() => setAsking(true)}>Sign up</button>
-        <button type="button" className="welcome-guest" onClick={() => finish("guest")}>Continue as guest</button>
+        <button type="button" className="welcome-primary" data-testid="welcome-explore" onClick={() => finish("explore")}>Explore pubs near me</button>
+        <p className="welcome-note">No sign-up needed. Your location stays on your phone.</p>
+        <div className="welcome-popular"><PopularNearYou city={city} at={null} /></div>
+        <button type="button" className="welcome-guest" onClick={() => setAsking(true)}>Sign up</button>
         <button type="button" className="welcome-signin" onClick={() => finish("sign-in")}>I already have an account · Sign in</button>
-        <p className="welcome-note">Guests can browse prices, the map and the market. Trading, rating and check-ins need an account.</p>
       </div>
     </div>
   );

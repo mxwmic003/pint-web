@@ -683,3 +683,16 @@ html[data-no-vt] .pub-enter { animation: pub-enter var(--motion-standard) var(--
 /* The nav's centre glass fills once when it appears (K's pour, 1.8 s, the app's FillingPintIcon); still with Reduce Motion */
 .k-glass-pour .k-glass-beer { transform-box: fill-box; transform-origin: 50% 100%; animation: k-pour 1.8s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .k-glass-pour .k-glass-beer { animation: none; } }
+
+/* Welcome, the first 30 seconds (30 Dec): the hook over a drawn map (our own drawing, no prices), one big "Explore
+   pubs near me", real Popular near you under it, Sign up / Sign in quieter */
+html[data-look="glass"] .welcome::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url("./assets/welcome-map.svg") center / cover no-repeat; }
+.welcome-hook { list-style: none; margin: 6px 0 2px; padding: 10px 14px; display: grid; gap: 8px; justify-items: start;
+  border-radius: 16px; background: var(--k-glass-card); text-align: left; }
+.welcome-hook li { display: flex; align-items: center; gap: 10px; font: 700 1.05rem/1.25 var(--k-font); color: #FFFFFF; }
+.welcome-hook svg { width: 22px; height: 22px; flex: none; }
+.welcome-popular:empty { display: none; }
+.welcome-popular .card { text-align: left; margin: 0; }
+html[data-look="glass"] .welcome-guest { color: #FFFFFF; }
+@media (prefers-reduced-transparency: reduce) { .welcome-hook { background: #3A2008; } }

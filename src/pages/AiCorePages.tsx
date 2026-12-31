@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LIVE_SQL, TASTE_OPT_IN } from "../config";
 import { useAuth } from "../lib/auth";
 import {
-  alertFewer, alertRead, day, fetchAlertSettings, LIMITS_LINE, resetTaste, setAlertKind, setLearning, useAlerts, useExperience,
+  alertFewer, alertRead, day, fetchAlertSettings, LEARN_LABEL, LEARN_TEXT, LIMITS_LINE, resetTaste, setAlertKind, setLearning, useAlerts, useExperience,
   useTasteProfile, type AlertKindSetting, type TasteProfileReply,
 } from "../lib/aiCore";
 import { Card, PageHeader } from "../components/PageHeader";
@@ -47,9 +47,9 @@ export function TastePage() {
     <div className="stack">
       <PageHeader title="What we think you like" back="/account" backLabel="Me" />
       {(TASTE_OPT_IN || profile?.learning) && <Card>   {/* on live only to turn it off, until Michael approves the wording */}
-        <Toggle label="Let Pint Trader learn what you like" checked={!!profile?.learning} disabled={working || !profile}
+        <Toggle label={LEARN_LABEL} checked={!!profile?.learning} disabled={working || !profile}
           onChange={(on) => { if (on) run(() => setLearning(true)); else setConfirm("off"); }} />
-        <p className="muted small">Learned from your ratings, the notes you pick and "Not for me". Never how much you drink or spend, your health, or where you've been. Only you see it.</p>
+        <p className="muted small" data-testid="learn-text">{LEARN_TEXT} <Link to="/privacy">Privacy policy</Link></p>
       </Card>}
       {message && <p className="notice small" role="status">{message}</p>}
       {confirm === "off" && (

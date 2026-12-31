@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- The share image (Open Graph / Twitter, 1200×630): the split-flap name and a filling pint, our own drawing (30 Dec).
+     Rendered to public/og-image.png by scripts/share-image.mjs. No prices on it (never fake prices). -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Space Mono"; font-weight: 700; src: url("../../node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 100 900; src: url("../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2"); }
+  html, body { margin: 0; }
+  .card { width: 1200px; height: 630px; box-sizing: border-box; position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 85% 10%, #C9781B 0%, #8A4510 45%, #3A1F04 100%);
+    font-family: "Archivo", sans-serif; color: #fff; display: grid; grid-template-columns: 1fr 380px; align-items: center; padding: 0 64px 0 80px; }
+  .bubbles circle { fill: #FFE7A8; opacity: .18; }
+  .bubbles { position: absolute; inset: 0; }
+  .left { position: relative; z-index: 1; }
+  .board { display: grid; gap: 14px; }
+  .row { display: flex; gap: 10px; }
+  .tile { width: 86px; height: 112px; border-radius: 12px; background: #141210; position: relative; display: grid; place-items: center;
+    font: 700 84px/1 "Space Mono", monospace; color: #FFC93C; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.35); }
+  .tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: #000; opacity: .85; }
+  .hook { margin: 34px 0 0; font-weight: 700; font-size: 34px; line-height: 1.25; max-width: 15em; }
+  .sub { margin: 12px 0 0; font-weight: 500; font-size: 24px; color: rgba(255,255,255,.82); }
+  .glass { position: relative; z-index: 1; justify-self: center; filter: drop-shadow(0 18px 40px rgba(0,0,0,.4)); }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <svg class="bubbles" viewBox="0 0 1200 630" aria-hidden="true">
+    <circle cx="140" cy="560" r="10"/><circle cx="260" cy="600" r="6"/><circle cx="520" cy="580" r="8"/><circle cx="700" cy="40" r="7"/>
+    <circle cx="1080" cy="590" r="12"/><circle cx="980" cy="70" r="6"/><circle cx="620" cy="610" r="5"/><circle cx="60" cy="90" r="7"/>
+  </svg>
+  <div class="left">
+    <div class="board" aria-label="Pint Trader">
+      <div class="row"><div class="tile">P</div><div class="tile">I</div><div class="tile">N</div><div class="tile">T</div></div>
+      <div class="row"><div class="tile">T</div><div class="tile">R</div><div class="tile">A</div><div class="tile">D</div><div class="tile">E</div><div class="tile">R</div></div>
+    </div>
+    <p class="hook">Find the cheapest pint near you.</p>
+    <p class="sub">Rate it by pouring · Trade pints for fun</p>
+  </div>
+  <svg class="glass" width="300" height="404" viewBox="0 0 104 140" aria-hidden="true">
+    <defs><clipPath id="g"><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z"/></clipPath></defs>
+    <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="rgba(255,255,255,.12)"/>
+    <g clip-path="url(#g)">
+      <rect x="0" y="46" width="104" height="104" fill="#FFB81C"/>
+      <rect x="0" y="46" width="104" height="104" fill="url(#shade)"/>
+      <circle cx="36" cy="112" r="3" fill="#FFE7A8"/><circle cx="56" cy="96" r="2.5" fill="#FFE7A8"/><circle cx="72" cy="118" r="3" fill="#FFE7A8"/>
+      <circle cx="44" cy="80" r="2" fill="#FFE7A8"/><circle cx="64" cy="70" r="1.8" fill="#FFE7A8"/>
+      <path d="M0 26 H104 V50 Q90 58 78 50 Q64 42 52 50 Q40 58 26 50 Q12 42 0 50 Z" fill="#FFFFFF"/>
+    </g>
+    <defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
+    <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  </svg>
+</div>
+</body>
+</html>

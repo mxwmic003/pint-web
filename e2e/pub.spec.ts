@@ -21,7 +21,7 @@ test("a visitor sees the menu, deals, trust badges and What's here", async ({ pa
   const menu = page.getByRole("region", { name: "Prices at the bar" });   // KPub (9 Dec): one list, the featured pint first
   await expect(menu.locator("li")).toHaveCount(5);
   await expect(menu).toContainText("Lucky Saint");
-  await expect(menu.getByText("Unconfirmed").first()).toBeVisible();   // sample prices score low, like the app
+  await expect(menu.getByText(/Unconfirmed|Needs a check/).first()).toBeVisible();   // sample prices score low, like the app (Needs a check once the seed is 30+ days old)
   // KPub: a drink that trades on the practice market shows its market price and today's move, and opens it there
   const guinness = menu.getByRole("link", { name: /Guinness/ });
   await expect(guinness).toContainText(/MARKET \d+\.\d\d PC/);

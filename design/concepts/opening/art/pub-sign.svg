@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130">
+  <!-- A hanging pub sign: bracket, chains and a painted board with a pint on it (no real pub's name) -->
+  <g stroke="#3A1F04" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M6 10 h108 M14 10 v-4 M106 10 v-4"/>
+    <path d="M30 10 v18 M90 10 v18" stroke-dasharray="4 3"/>
+  </g>
+  <rect x="14" y="28" width="92" height="96" rx="10" fill="#2A5C3F" stroke="#3A1F04" stroke-width="4"/>
+  <rect x="22" y="36" width="76" height="80" rx="6" fill="none" stroke="#E2B04A" stroke-width="2.5"/>
+  <g transform="translate(43 52) scale(.33)">
+    <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="#FFB81C" stroke="#FFF3CF" stroke-width="8"/>
+    <path d="M12 16 H92 V36 Q80 44 68 36 Q56 28 44 36 Q32 44 20 36 Q14 32 12 34 Z" fill="#FFFFFF"/>
+  </g>
+</svg>

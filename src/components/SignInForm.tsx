@@ -1,6 +1,6 @@
 import { PasswordInput } from "./PasswordInput";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { sendPasswordReset, supabase } from "../lib/supabase";
 import { friendlyAuthError } from "../lib/auth";
 import { report } from "../lib/monitoring";
@@ -152,6 +152,7 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
       <p className="muted small">
         The same account works in the Pint Trader app. You show as "Anonymous trader" unless you choose a leaderboard name.
       </p>
+      {creating && <p className="muted small" data-testid="signup-privacy">How we use your data: <Link to="/privacy">Privacy policy</Link>.</p>}
     </section>
   );
 }

@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../lib/auth";
 import { KExploreIcon, KMarketIcon } from "../components/k/KIcons";
 import { lightsDim } from "../components/Layout";
-import { ForYouCards } from "../pages/HomePage";
+import { SkeletonRows } from "../components/Skeleton";
+// For you's cards load when the panel first opens (30 Dec): they bring Home, Friends and the QR code reader, which the
+// start page doesn't need (Lighthouse on a phone)
+const ForYouCards = lazy(() => import("../pages/HomePage").then((m) => ({ default: m.ForYouCards })));
 import { PintSheet } from "./PintSheet";
 import "./nav.css";
 import { PintGlass } from "../components/k/Icon";
@@ -72,7 +75,7 @@ export function ForYouPanel({ onClose }: { onClose: () => void }) {
         <h2 id="nav-foryou-title" ref={heading} tabIndex={-1}>For you</h2>
         <span className="muted small">Pull down or tap Map for the map</span>
       </div>
-      <div className="nav-foryou-body stack"><ForYouCards /></div>
+      <div className="nav-foryou-body stack"><Suspense fallback={<SkeletonRows rows={3} label="Loading For you" />}><ForYouCards /></Suspense></div>
     </section>
   );
 }

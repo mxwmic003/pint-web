@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- Pint Trader signature opening: CONCEPT for Michael's approval (Enzula Design Standard v1.2 §5.4, 30 Dec 2026).
+     Not in the app. Story (12 s): the glass rises under the tap → the tap pulls (the main action) and the pint pours →
+     pint glasses, pub signs, price tags and pint vouchers burst out of the foam and swirl in depth → they settle into the
+     split-flap price board → the line types and edits itself → one sentence, one button.
+     The board shows SAMPLE prices, labelled (§5.4 item 8: real data in the app, labelled sample data before there is any).
+     Drawings: art/*.svg, one file each, so an illustrator's set can replace them.
+     ?record=1&theme=night&motion=reduce&visit=return : full-screen stage, no controls; window.__seek(ms) draws one frame. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pint Trader · signature opening (concept)</title>
+<style>
+  @font-face { font-family: "Space Mono"; font-weight: 700; src: url("../../../node_modules/@fontsource/space-mono/files/space-mono-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 100 900; src: url("../../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2"); }
+  :root { --ink: #2A1706; --muted: rgba(42,23,6,.45); --bg1: #FFF6E0; --bg2: #F6C766; --tile-top: #232019; --tile-bot: #1B1813; --tile-ink: #FFF6E0;
+          --board: #141210; --amber: #FFB81C; --btn: #2A1706; --btn-ink: #FFF6E0; }
+  .night { --ink: #FFF6E0; --muted: rgba(255,246,224,.42); --bg1: #2A1706; --bg2: #0E0905; --btn: #FFB81C; --btn-ink: #2A1706; }
+  html, body { margin: 0; height: 100%; font-family: "Archivo", system-ui, sans-serif; background: #1a1208; }
+  .page { min-height: 100%; display: grid; place-items: center; gap: 14px; padding: 18px; box-sizing: border-box; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .controls button { font: 700 14px "Archivo", sans-serif; border-radius: 999px; border: 1px solid #FFF6E055; background: #FFF6E014; color: #FFF6E0; padding: 8px 14px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: #FFB81C; color: #2A1706; }
+  .stage { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.5);
+           background: radial-gradient(120% 80% at 50% 100%, var(--bg2), var(--bg1) 70%); color: var(--ink); }
+  .record .page { padding: 0; } .record .controls { display: none; } .record .stage { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; }
+  .name { position: absolute; top: 54px; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; }
+  .tile { width: 21px; height: 28px; border-radius: 4px; display: grid; place-items: center; font: 700 17px "Space Mono", monospace; color: var(--tile-ink);
+          background: linear-gradient(var(--tile-top) 49%, #000 49% 51%, var(--tile-bot) 51%); }
+  .gap { width: 10px; }
+  .board { position: absolute; left: 18px; right: 18px; top: 104px; border-radius: 18px; background: var(--board); padding: 12px 10px 10px; box-shadow: inset 0 1px 0 #ffffff1f, 0 12px 30px rgba(0,0,0,.35); }
+  .board-head { display: flex; justify-content: space-between; font: 700 10px "Space Mono", monospace; color: #FFC93C; letter-spacing: .14em; margin: 0 4px 8px; }
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; padding: 5px 4px; border-top: 1px solid #ffffff12; }
+  .row .tiles { display: flex; gap: 2px; } .row .t { width: 14px; height: 20px; border-radius: 3px; font: 700 12px "Space Mono", monospace; display: grid; place-items: center;
+          color: #FFF6E0; background: linear-gradient(#232019 49%, #000 49% 51%, #1B1813 51%); }
+  .row .price .t { color: #FFC93C; }
+  .row small { grid-column: 1 / -1; font: 600 10px "Archivo", sans-serif; color: #FFF6E099; margin-top: -1px; }
+  .hero { position: absolute; left: 50%; bottom: 0; width: 230px; height: 0; }
+  .glass { position: absolute; left: -95px; width: 190px; height: 256px; bottom: -128px; }
+  .tapw { position: absolute; left: -60px; width: 120px; height: 200px; }
+  .handle { transform-origin: 60px 100px; }
+  .thing { position: absolute; left: 0; top: 0; width: 54px; height: 54px; will-change: transform, opacity, filter; }
+  .thing img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .line { position: absolute; left: 26px; right: 26px; top: 520px; font: 800 31px/1.15 "Archivo", sans-serif; letter-spacing: -.01em; min-height: 76px; }
+  .line s { color: var(--muted); text-decoration-thickness: 3px; }
+  .caret { display: inline-block; width: 3px; height: 1em; background: currentColor; vertical-align: -0.15em; margin-left: 2px; }
+  .sentence { position: absolute; left: 26px; right: 26px; top: 610px; font: 500 16px/1.45 "Archivo", sans-serif; opacity: .85; }
+  .cta { position: absolute; left: 26px; right: 26px; bottom: 150px; height: 56px; border-radius: 999px; border: 0; background: var(--btn); color: var(--btn-ink);
+         font: 800 18px "Archivo", sans-serif; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="controls" role="group" aria-label="Concept controls">
+    <button id="replay">Replay</button>
+    <button id="theme" aria-pressed="false">Night</button>
+    <button id="motion" aria-pressed="false">Reduce Motion</button>
+    <button id="visit" aria-pressed="false">Returning visitor (2.5 s)</button>
+  </div>
+  <div class="stage" id="stage" tabindex="0" aria-label="Pint Trader opening. Tap or press Escape to skip.">
+    <div class="name" id="name" aria-hidden="true"></div>
+    <div class="board" id="board" aria-hidden="true">
+      <div class="board-head"><span>CHEAPEST NEAR YOU</span><span>SAMPLE PRICES</span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="hero" id="hero" aria-hidden="true">
+      <svg class="tapw" id="tap" viewBox="0 0 120 200"><g class="handle" id="handle"><image href="art/tap.svg" width="120" height="200"/></g></svg>
+      <svg class="glass" id="glass" viewBox="0 0 104 140">
+        <defs><clipPath id="gc"><path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z"/></clipPath></defs>
+        <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="rgba(255,255,255,.28)"/>
+        <g clip-path="url(#gc)">
+          <rect id="beer" x="0" y="140" width="104" height="140" fill="#FFB81C"/>
+          <g id="bub"><circle cx="36" cy="120" r="3" fill="#FFE7A8"/><circle cx="56" cy="104" r="2.5" fill="#FFE7A8"/><circle cx="72" cy="124" r="3" fill="#FFE7A8"/></g>
+          <path id="foam" d="M0 0 H104 V24 Q90 32 78 24 Q64 16 52 24 Q40 32 26 24 Q12 16 0 24 Z" fill="#FFFFFF"/>
+        </g>
+        <path id="stream" d="M50 -10 h4 v0 h-4 z" fill="#FFB81C"/>
+        <path d="M10 14 L94 14 L86 128 Q85 134 78 134 L26 134 Q19 134 18 128 Z" fill="none" stroke="#3A1F04" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div id="things" aria-hidden="true"></div>
+    <p class="line" id="line" aria-hidden="true"></p>
+    <p class="sentence" id="sentence" aria-hidden="true">Real prices from pubs and drinkers near you, rated by the people drinking them.</p>
+    <button class="cta" id="cta" tabindex="-1">Let's begin</button>
+    <p class="sr" id="said" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const RECORD = q.has("record");
+if (RECORD) document.documentElement.classList.add("record");
+const state = { night: q.get("theme") === "night", reduce: q.get("motion") === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches, ret: q.get("visit") === "return" };
+
+// SAMPLE rows (labelled on the board): pretend pubs, never shown as real prices
+const ROWS = [
+  { drink: "GUINNESS", pub: "The Lamplighter · 120 m", price: "£5.10" },
+  { drink: "CAMDEN HELLS", pub: "The Brass Compass · 300 m", price: "£5.40" },
+  { drink: "NECK OIL", pub: "The Old Bell · 450 m", price: "£5.80" },
+  { drink: "ASPALL", pub: "The Ferryman · 600 m", price: "£5.90" },
+  { drink: "LUCKY SAINT", pub: "The Night Owl · 800 m", price: "£4.60" },
+];
+const ART = ["pint-glass", "pub-sign", "price-tag", "qr-voucher"];
+const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWXYZ£0123456789";
+
+// deterministic "random" so every recording is identical
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const $ = (id) => document.getElementById(id);
+const name = $("name");
+"PINT TRADER".split("").forEach((c) => { const d = document.createElement("div"); d.className = c === " " ? "gap" : "tile"; d.textContent = c === " " ? "" : c; name.appendChild(d); });
+
+const rowsEl = $("rows");
+const rowTiles = ROWS.map((r) => {
+  const row = document.createElement("div"); row.className = "row";
+  const left = document.createElement("div"); left.className = "tiles";
+  const right = document.createElement("div"); right.className = "tiles price";
+  const mk = (host, text) => text.split("").map((c) => { const t = document.createElement("span"); t.className = "t"; t.dataset.c = c; t.textContent = c === " " ? "" : c; host.appendChild(t); return t; });
+  const a = mk(left, r.drink.padEnd(12).slice(0, 12)), b = mk(right, r.price);
+  const small = document.createElement("small"); small.textContent = r.pub;
+  row.append(left, right, small); rowsEl.appendChild(row);
+  return { row, tiles: [...a, ...b], small };
+});
+
+// 16 things: 4 of each drawing; each settles into a board row (3 to 4 per row)
+const thingsEl = $("things");
+const things = Array.from({ length: 16 }, (_, i) => {
+  const el = document.createElement("div"); el.className = "thing";
+  const img = document.createElement("img"); img.src = `art/${ART[i % 4]}.svg`; img.alt = ""; el.appendChild(img); thingsEl.appendChild(el);
+  return { el, angle: (i / 16) * Math.PI * 2 + rnd() * .4, radius: 90 + rnd() * 70, depth: rnd(), spin: (rnd() - .5) * 720, row: i % 5, slot: Math.floor(i / 5), delay: rnd() * 400 };
+});
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const easeIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const LINE_A = "The ", STRUCK = "cheapest", LINE_B = " best pint near you.";
+
+function draw(t) {
+  const st = $("stage"); st.classList.toggle("night", state.night);
+  const W = st.clientWidth, H = st.clientHeight, cx = W / 2;
+  const glassTopY = H - 128;          // the glass's top edge (half off the bottom)
+  const short = state.ret, R = state.reduce;
+  const T = short ? (x) => x * 0.21 : (x) => x;   // returning visitors: the same story in about 2.5 s
+
+  // name: flips in during the first second
+  [...name.children].forEach((d, i) => { if (!d.classList.contains("tile")) return; const p = seg(t, T(150 + i * 60), T(700 + i * 60));
+    d.textContent = p >= 1 || R ? "PINT TRADER"[i] : LETTERS[Math.floor((t / 70 + i * 3) % LETTERS.length)]; d.style.opacity = R ? seg(t, 0, T(600)) : (p > 0 ? 1 : 0); });
+
+  // hero: rises (0–1 s), tap pulls (1–1.4 s), pours (1.4–3.2 s)
+  const rise = R ? 1 : ease(seg(t, 0, T(1000)));
+  $("glass").style.transform = `translateY(${(1 - rise) * 260}px)`;
+  $("glass").style.opacity = R ? seg(t, 0, T(800)) : 1;
+  $("tap").style.top = "-338px";
+  $("tap").style.transform = `translateY(${(1 - rise) * -320}px)`;
+  $("tap").style.opacity = R ? seg(t, 0, T(800)) : 1;
+  const pull = R ? 0 : Math.sin(Math.PI * seg(t, T(1000), T(3200))) ;
+  $("handle").style.transform = `rotate(${-24 * clamp(pull * 2)}deg)`;
+  const fill = R ? seg(t, T(800), T(2400)) : easeIO(seg(t, T(1400), T(3200)));
+  $("beer").setAttribute("y", 140 - fill * 118);
+  $("foam").setAttribute("transform", `translate(0 ${140 - fill * 118 - 18})`);
+  $("bub").style.opacity = fill > .6 ? 1 : 0;
+  $("bub").setAttribute("transform", `translate(0 ${-((t / 30) % 30)})`);
+  const pouring = !R && t > T(1300) && t < T(3100);
+  $("stream").setAttribute("d", pouring ? `M50 -60 h4 V${140 - fill * 118} h-4 Z` : "M0 0");
+  // the hero sinks a little once the board takes over
+  const sink = ease(seg(t, T(6000), T(7600)));
+  $("hero").style.transform = `translateY(${sink * 70}px)`;
+
+  // board fades in as the things arrive
+  const boardIn = R ? seg(t, T(4500), T(6500)) : seg(t, T(5600), T(6400));
+  $("board").style.opacity = boardIn; $("board").style.transform = `scale(${.96 + .04 * boardIn})`;
+  const boardRect = $("board").getBoundingClientRect(), stageRect = st.getBoundingClientRect();
+
+  // things: burst out of the foam and swirl in depth (3–6 s), then settle into their board rows (6–8.2 s)
+  things.forEach((k, i) => {
+    const start = T(3000 + k.delay), burst = seg(t, start, T(6000)), settle = easeIO(seg(t, T(6000 + k.delay * .5), T(8000 + k.delay * .5)));
+    const rowEl = rowTiles[k.row].row.getBoundingClientRect();
+    const tx = rowEl.left - stageRect.left + 30 + k.slot * 90, ty = rowEl.top - stageRect.top + rowEl.height / 2 - 27;
+    if (R) {
+      const p = seg(t, T(3000), T(4500)), out = seg(t, T(4500), T(6500));
+      const x = cx - 27 + Math.cos(k.angle) * k.radius, y = glassTopY - 160 + Math.sin(k.angle) * k.radius * .7;
+      k.el.style.transform = `translate(${x}px, ${y}px)`; k.el.style.opacity = p * (1 - out); k.el.style.filter = "none"; return;
+    }
+    if (t < start) { k.el.style.opacity = 0; return; }
+    const a = k.angle + burst * 2.6 + (k.depth - .5);
+    const r = k.radius * Math.sin(Math.PI * clamp(burst * 1.1)) * (1 - settle) + 10;
+    const z = Math.sin(a * 1.3 + k.depth * 6);           // depth: -1 far … 1 near
+    const sx = cx - 27 + Math.cos(a) * r * 1.25, sy = glassTopY - 40 - ease(burst) * 260 + Math.sin(a) * r * .65;
+    const x = sx + (tx - sx) * settle, y = sy + (ty - sy) * settle;
+    const scale = (1 + z * .35) * (1 - settle * .55);
+    k.el.style.transform = `translate(${x}px, ${y}px) rotate(${k.spin * burst * (1 - settle)}deg) scale(${scale})`;
+    k.el.style.filter = `blur(${Math.max(0, -z) * 2.2 * (1 - settle)}px)`;
+    k.el.style.opacity = (seg(t, start, start + 200)) * (1 - seg(t, T(7800 + k.delay * .5), T(8300 + k.delay * .5)));
+    k.el.style.zIndex = z > 0 ? 3 : 1;
+  });
+
+  // board rows flip to their letters as their things land
+  rowTiles.forEach((r, ri) => {
+    const lock = R ? T(6500) : T(7000 + ri * 220);
+    r.tiles.forEach((el, i) => { const c = el.dataset.c; const done = t >= lock + i * 35;
+      el.textContent = c === " " ? "" : (done || R ? c : (t > T(5800) ? LETTERS[Math.floor((t / 70 + i * 5 + ri) % LETTERS.length)] : "")); });
+    r.small.style.opacity = seg(t, lock + 300, lock + 700);
+  });
+
+  // the line types and edits itself (8.2–10.8 s); Reduce Motion: whole, already struck
+  const line = $("line");
+  if (R) { line.innerHTML = t >= T(6500) ? `${LINE_A}<s>${STRUCK}</s>${LINE_B}` : ""; }
+  else {
+    const a = Math.floor(seg(t, T(8200), T(9000)) * (LINE_A + STRUCK).length);
+    const struck = t >= T(9300), b = Math.floor(seg(t, T(9600), T(10800)) * LINE_B.length);
+    const typedA = (LINE_A + STRUCK).slice(0, a);
+    const html = typedA.length > LINE_A.length ? LINE_A + (struck ? `<s>${typedA.slice(LINE_A.length)}</s>` : typedA.slice(LINE_A.length)) : typedA;
+    const caret = t > T(8200) && t < T(11200) && Math.floor(t / 450) % 2 === 0 ? '<span class="caret"></span>' : "";
+    line.innerHTML = html + LINE_B.slice(0, b) + caret;
+  }
+  const end = R ? T(7000) : T(10800);
+  $("sentence").style.opacity = .85 * seg(t, end, end + T(500));
+  $("sentence").style.transform = `translateY(${(1 - seg(t, end, end + T(500))) * 10}px)`;
+  $("cta").textContent = state.ret ? "Continue" : "Let's begin";
+  $("cta").style.opacity = seg(t, end + T(300), end + T(800));
+  $("cta").tabIndex = t >= end ? 0 : -1;
+}
+
+const LENGTH = () => (state.reduce ? 8000 : 12000) * (state.ret ? .21 : 1);
+let t0 = performance.now(), frozen = null;
+function frame(now) { if (frozen !== null) return; const t = now - t0; draw(Math.min(t, LENGTH())); if (t < LENGTH() + 50) requestAnimationFrame(frame); else announce(); }
+function announce() { $("said").textContent = "The best pint near you. Real prices from pubs and drinkers near you, rated by the people drinking them."; }
+function play() { t0 = performance.now(); frozen = null; seed = 7; requestAnimationFrame(frame); }
+function skip() { t0 = performance.now() - LENGTH() - 100; }
+window.__seek = (ms) => { frozen = ms; draw(ms); };
+window.__length = LENGTH;
+
+$("stage").addEventListener("pointerdown", (e) => { if (e.target.id !== "cta") skip(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") skip(); });
+$("replay").onclick = play;
+$("theme").onclick = (e) => { state.night = !state.night; e.target.setAttribute("aria-pressed", state.night); play(); };
+$("motion").onclick = (e) => { state.reduce = !state.reduce; e.target.setAttribute("aria-pressed", state.reduce); play(); };
+$("visit").onclick = (e) => { state.ret = !state.ret; e.target.setAttribute("aria-pressed", state.ret); play(); };
+document.fonts.ready.then(() => { if (!RECORD) play(); else draw(0); });
+</script>
+</body>
+</html>

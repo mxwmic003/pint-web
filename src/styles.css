@@ -564,3 +564,28 @@ html[data-look="glass"] .segmented.glide::before { background: var(--button); }
 .odo-col::before { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; display: block;
   transform: translateY(calc(var(--d) * -1lh)); transition: transform var(--motion-expressive) var(--ease-expressive); }
 @media (prefers-reduced-motion: reduce) { .odo-col::before { transition: none; } }
+
+/* Privacy policy and other legal pages: readable lines, quiet structure */
+.legal p, .legal li, .legal dd { line-height: 1.55; }
+.legal-list { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; }
+.legal-dl { margin: 0; display: grid; gap: 4px; }
+.legal-dl dt { font-weight: 800; margin-top: 10px; }
+.legal-dl dt:first-child { margin-top: 0; }
+.legal-dl dd { margin: 0; }
+
+/* "Taking a short break" (the server can't be reached): the glass, one line, one button */
+.break-page { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 32px 24px;
+  text-align: center; background: var(--k-bg, #2b1606); color: #fff; }
+.break-page h1 { font-size: 1.6rem; line-height: 1.2; max-width: 16em; margin: 0; }
+.break-page p { margin: 0; max-width: 26em; }
+.break-page .muted { color: rgba(255, 255, 255, .72); }
+
+/* Market hero for guests: "Try the market" (main) beside a quieter "Sign up" */
+.hero .button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.button.secondary-on-hero { display: inline-block; width: auto; margin-top: 10px; background: transparent; color: var(--hero-text);
+  border: 1.5px solid color-mix(in srgb, var(--hero-text) 55%, transparent); }
+/* Try the market rows: name and price left, Sell / Buy right */
+.try-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.button-row.tight { display: flex; gap: 8px; }
+.small-button { min-height: 40px; padding: 0 14px; width: auto; }
+.try-spark { width: 96px; margin: 2px 0; }

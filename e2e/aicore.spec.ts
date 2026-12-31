@@ -36,7 +36,9 @@ test("the welcome: Let Pint Trader learn what you like is off until chosen; a ye
   await g.page.getByRole("button", { name: "Next" }).click();
   await g.page.getByRole("button", { name: "Next" }).click();
   const learn = g.page.getByTestId("onboarding-learn");
-  await expect(learn).toContainText("Learned from your ratings, never how much you drink. Change it any time in Me.");
+  // Michael's approved wording (30 Dec), word for word, with the Privacy policy link
+  await expect(learn.getByTestId("learn-text")).toHaveText("We use the pints you rate and the pubs you look at to suggest pints and pubs you'll probably like. This is saved on our server, linked to your account. Only you see it in the app; it's never shown to other people, sold or shared, and only Pint Trader staff can access it if needed to run the service. You can see it, reset it or turn it off any time in Me › What we think you like. If you turn learning off or delete your account, we delete it within 30 days. Privacy policy");
+  await expect(learn.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "#/privacy");
   await expect(learn.getByRole("switch", { name: "Let Pint Trader learn what you like" })).not.toBeChecked();   // off by default
   await learn.locator("label.toggle").click();
   await expect(learn.getByRole("switch")).toBeChecked();

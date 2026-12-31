@@ -190,6 +190,7 @@ export function SettingsPage() {
       <CrownSetting />
       <AddToHomeScreen />
       <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
+      <MeCard to="/privacy" data-testid="settings-privacy" title="🔒 Privacy policy" detail="What we keep, why, who helps us run Pint Trader, and your rights." />
       <ReportBug />
       {session && <button className="secondary danger" onClick={signOut}>Sign out</button>}
       {session && LIVE_SQL.deleteAccount && <Link className="muted-link small note" to="/account/delete">Delete my account</Link>}
