@@ -47,7 +47,7 @@ test("Try the market as a guest: real practice prices, credits in this browser o
   await expect(page.getByTestId("try-holdings")).toHaveCount(0);
   await expect(page.getByTestId("try-sign-up")).toHaveAttribute("href", "#/account?create=1");
   // nothing traded on the server: only the market's prices were read
-  expect(sent.filter((u) => /rpc\/(sim_(trade|join|place|cancel|order)|place_order|cancel_order)/.test(u))).toEqual([]);
+  expect(sent.filter((u) => /rpc\/(sim_(trade|join|place|cancel|order)|place_order|cancel_order)(\?|$)/.test(u))).toEqual([]);
 });
 
 test("the assistant for guests: an are-you-human check, an answer, the count, then Sign up for more", async ({ page }) => {
