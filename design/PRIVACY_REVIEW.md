@@ -17,3 +17,17 @@ Points for the lawyer and for Michael:
 8. **Assistant location:** a rough position (about 100 m) is sent with an assistant question only if the browser already
    knows it. Confirm whether the server passes it to Anthropic.
 9. Cookie notice: no advertising/tracking cookies; Turnstile, Stripe.js and Sentry may set their own. Banner needed?
+
+## Added 31 Dec 2026 (facts from Chat 2, inbox 31 Dec 14:05)
+
+10. **Backups:** the page says "deleted after 14 days". Exception today: three 28–30 Dec backups kept on Michael's
+    instruction. Delete them, or the page must say so.
+11. **Sign-up and password emails** go through Michael's Gmail, so a copy stays in its Sent folder until deleted. Needs a
+    rule (for example a filter that deletes them after 30 days), or the page must say so.
+12. **Server access log** (internet addresses and pages asked for): rolls at 10 MB, five old files (about 2–4 weeks now).
+    The page says "error reports and security records: up to 90 days"; a fixed limit would be better.
+13. **Sentry** keeps crash reports for its plan's period: check it's within 90 days.
+14. **Purchase records and price reports** are kept without the account (UK company records, 6 years).
+15. **The taste opt-in's approved words** say "the pubs you look at", but the server doesn't learn from pubs looked at
+    (only ratings, notes picked and "Not for me"). The opt-in stays off until Michael changes the words or OKs a server
+    change. This page already describes what really happens.

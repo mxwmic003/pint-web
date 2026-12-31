@@ -54,7 +54,7 @@ export function PrivacyPage() {
           <dt>Practice market and purchases</dt>
           <dd>Your practice trades (Pint Credits aren't money), and for real pints you buy: what, where, when and the amount, as the law requires us to keep records of sales.</dd>
           <dt>Taste profile (only if you switch it on)</dt>
-          <dd>What we learn from the pints you rate and the pubs you look at, to suggest pints and pubs you'll probably like. It's off until you choose it. You can see it, reset it or turn it off in Me › What we think you like.</dd>
+          <dd>What we learn from the pints you rate (and the notes you pick) and the suggestions you mark "Not for me", to suggest pints and pubs you'll probably like. It's off until you choose it. You can see it, reset it or turn it off in Me › What we think you like.</dd>
           <dt>Technical information</dt>
           <dd>Error reports (what broke, the browser and page), and the records any server keeps of requests (such as your internet address) for security, for a short time.</dd>
         </dl>
@@ -74,11 +74,13 @@ export function PrivacyPage() {
 
       <Card title="How long we keep it">
         <ul className="legal-list">
-          <li>Your account, ratings, reports and check-ins: while your account is open. When you delete your account, we delete them within 30 days.</li>
+          <li>Your account, ratings, check-ins, friends and practice account: while your account is open. "Delete my account" deletes them at once.</li>
+          <li>Your practice trades stay in the practice market's history after you leave, without your name.</li>
           <li>Prices you reported stay on the price list after you leave, without your name.</li>
           <li>Your taste profile: until you turn learning off, reset it or delete your account; then deleted within 30 days.</li>
           <li>Records of real purchases: as long as tax and consumer law require (usually 6 years).</li>
-          <li>Backups are kept for a short time and then overwritten.</li>
+          <li>Backups: encrypted, and deleted after 14 days.</li>
+          <li>Questions you ask the assistant, and its answers: never stored. We count how many you asked today, for the daily limit, and delete the count after 2 days.</li>
           <li>Error reports and security records: up to 90 days.</li>
         </ul>
       </Card>
