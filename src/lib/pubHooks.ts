@@ -9,6 +9,8 @@ import { LIVE_SQL } from "../config";
 import { useCity } from "./city";
 import { fetchStartCash, STARTING_CREDITS } from "./sim";
 import { useAuth } from "./auth";
+import { useFilters } from "./filters";
+import { fetchPubsNearLine, parseLineKey } from "./lines";
 
 /** Games pubs are showing in the next 36 hours (30a), by pub; refreshed every few minutes */
 export function useScreenings() {
@@ -30,8 +32,12 @@ export function useMatchInputs(pubs: Pub[], city: City): MatchInputs & { sunReas
   const reason = sunReason(city, weather.data ?? null);
   const games = useScreenings();
   const matchOn = useMemo(() => new Set([...games].filter(([, g]) => g.some((s) => s.on_now)).map(([id]) => id)), [games]);
+  // "Near a station on the ___ line" (51a): the pubs about a 5-minute walk from any of its stations
+  const lineKey = useFilters().selected.map(parseLineKey).find(Boolean) ?? null;
+  const near = useQuery({ queryKey: ["pubs_near_line", lineKey?.id], queryFn: () => fetchPubsNearLine(lineKey!.id), enabled: LIVE_SQL.lines && !!lineKey, staleTime: 3600_000 });
+  const nearLine = useMemo(() => new Set((near.data ?? []).map((r) => r.pub_id)), [near.data]);
   return {
-    features: features.data ?? {}, pins: pins.data ?? {}, sunIsOut: reason == null, sunReason: reason, city, matchOn,
+    features: features.data ?? {}, pins: pins.data ?? {}, sunIsOut: reason == null, sunReason: reason, city, matchOn, nearLine,
     loading: features.isPending || pins.isPending,
   };
 }

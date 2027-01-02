@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { isConfirmed, isOpen, type FeatureState, type Pub, type RatingPin } from "./pubs";
 import type { City } from "./city";
+import { LINE_PREFIX, parseLineKey } from "./lines";
 
 // The filters (the app's PubFilter): shared by Prices and Map, kept while the site is open in this tab.
 export const OPEN_NOW = "open_now";
@@ -40,6 +41,7 @@ export interface MatchInputs {
   pins: Record<number, RatingPin>;
   sunIsOut: boolean;
   matchOn?: Set<number>; // pubs with a game on now (30a)
+  nearLine?: Set<number>; // pubs near a station on the chosen line (51a)
   city: City;
   now?: Date;
 }
@@ -53,6 +55,8 @@ export function matchPub(pub: Pub, filters: FilterState, x: MatchInputs): Match 
       if (isOpen(pub, x.city, x.now) !== true) return "no";
     } else if (key === MATCH_ON) {
       if (!x.matchOn?.has(pub.id)) return "no";
+    } else if (key.startsWith(LINE_PREFIX)) {
+      if (!x.nearLine?.has(pub.id)) return "no";
     } else if (key === RATING_PUB) {
       if ((pin?.pub_score ?? 0) < 8) return "no";
     } else if (key === RATING_WELL_KEPT) {
@@ -66,7 +70,9 @@ export function matchPub(pub: Pub, filters: FilterState, x: MatchInputs): Match 
       if (!filters.includeUnconfirmed || outside.length === 0) return "no";
       allConfirmed = false;
     } else {
-      const s = x.features[pub.id]?.[key];
+      // a real log or open fire is a fireplace too, when nothing is known about the fireplace itself (50a, like the app)
+      const s = key === "fireplace" && x.features[pub.id]?.fireplace?.value == null && x.features[pub.id]?.open_fire?.value === true
+        ? x.features[pub.id]?.open_fire : x.features[pub.id]?.[key];
       if (s?.value !== true) return "no";
       if (!isConfirmed(s)) {
         if (!filters.includeUnconfirmed) return "no";
@@ -85,6 +91,8 @@ export function filterLabel(key: string, labels: Record<string, string>): string
   if (key === SUN_OUT) return "Sun's out";
   if (key === OPEN_NOW) return "Open now";
   if (key === MATCH_ON) return "Match on now";
+  const line = parseLineKey(key);
+  if (line) return `Near the ${line.title}`;
   if (key === RATING_PUB) return "Pub 8+";
   if (key === RATING_WELL_KEPT) return "Well-kept";
   if (key.startsWith(RATING_DRINK)) return `8+ ${key.slice(RATING_DRINK.length)}`;
@@ -97,7 +105,7 @@ const ICONS: Record<string, string> = {
   food: "plate", sunday_roast: "roast", real_ale: "pint", cocktails: "cocktail", no_low: "drop", dog_friendly: "paw", family_friendly: "family",
   step_free: "access", accessible_toilets: "toilet", toilet_cleanliness: "sparkle", live_sport: "ball", pool: "pool", darts: "target", quiz: "question",
   live_music: "mic", karaoke: "note", board_games: "dice", open_now: "clock", late_licence: "moon", takes_bookings: "calendar", wifi: "wifi",
-  quiet: "hush", fireplace: "logs", historic: "columns", [SUN_OUT]: "sun", [MATCH_ON]: "ball", [RATING_PUB]: "star", [RATING_WELL_KEPT]: "check",
+  quiet: "hush", fireplace: "logs", open_fire: "flame", historic: "columns", [SUN_OUT]: "sun", [MATCH_ON]: "ball", [RATING_PUB]: "star", [RATING_WELL_KEPT]: "check",
 };
 /** The icon's name for a feature or filter (render it with <Icon name={…} />) */
 export const featureIcon = (key: string) => ICONS[key] ?? (key.startsWith(RATING_DRINK) ? "pint" : "dot");

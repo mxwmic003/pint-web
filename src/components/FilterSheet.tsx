@@ -4,9 +4,11 @@ import { useStored } from "../lib/stored";
 import { PIN_FILL_KEY, type PinFill } from "../lib/pinFill";
 import { FEATURE_GROUPS, type FeatureInfo, type RatingPin } from "../lib/pubs";
 import { LIVE_SQL } from "../config";
+import { fetchTransitLines, lineKey, lineTitle, LINE_PREFIX, NEAR_LINE_METRES } from "../lib/lines";
 import { featureIcon, filterLabel, MATCH_ON, OPEN_NOW, RATING_DRINK, RATING_PUB, RATING_WELL_KEPT, setFilters, SUN_OUT, toggleFilter, useFilters } from "../lib/filters";
 import { WEATHER_CREDIT } from "../lib/sun";
-import type { City } from "../lib/city";
+import { useCity, type City } from "../lib/city";
+import { useQuery } from "@tanstack/react-query";
 import { Toggle } from "./Toggle";
 import { Icon } from "./k/Icon";
 import { useGlide } from "../lib/glide";
@@ -110,6 +112,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
               {city.weather_source && WEATHER_CREDIT[city.weather_source] ? ` ${WEATHER_CREDIT[city.weather_source]}.` : ""}
             </p>
           </section>
+          {LIVE_SQL.lines && <NearALine />}
           {FEATURE_GROUPS.map((group) => {
             const items = features.filter((f) => f.grp === group && f.kind === "yes_no");
             if (!items.length) return null;
@@ -131,10 +134,31 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
           </section>
           <section>
             <Toggle label="Include unconfirmed" checked={filters.includeUnconfirmed} onChange={(v) => setFilters({ ...filters, includeUnconfirmed: v })} />
-            <p className="muted small">Unconfirmed = from OpenStreetMap or only one or two drinkers so far. Those pubs are shown with a dashed outline. Confirmed = set by the pub, or several drinkers agree.</p>
+            <p className="muted small">Unconfirmed = from OpenStreetMap, the pub's website or only one or two drinkers so far. Those pubs are shown with a dashed outline. Confirmed = set by the pub, or several drinkers agree.</p>
           </section>
         </div>
       </div>
     </div>
   , document.body);
+}
+
+/** "Near a station" (51a, like the app's Filters): one line at a time; the pubs about a 5-minute walk from its stations */
+function NearALine() {
+  const { city } = useCity();
+  const filters = useFilters();
+  const lines = useQuery({ queryKey: ["transit_lines", city.id], queryFn: () => fetchTransitLines(city.id), staleTime: 3600_000 });
+  const current = filters.selected.find((k) => k.startsWith(LINE_PREFIX)) ?? "";
+  const chosen = (lines.data ?? []).find((l) => lineKey(l) === current);
+  if (!lines.data?.length) return null;
+  return (
+    <section>
+      <h3 id="near-a-station">Near a station</h3>
+      <select aria-labelledby="near-a-station" data-testid="filter-line" value={current}
+        onChange={(e) => setFilters({ ...filters, selected: [...filters.selected.filter((k) => !k.startsWith(LINE_PREFIX)), ...(e.target.value ? [e.target.value] : [])] })}>
+        <option value="">Any line</option>
+        {lines.data.map((l) => <option key={String(l.id)} value={lineKey(l)}>{lineTitle(l)}</option>)}
+      </select>
+      <p className="muted small">Pubs about a 5-minute walk ({NEAR_LINE_METRES} m) from a station on the line.{chosen ? ` ${chosen.credit}` : ""}</p>
+    </section>
+  );
 }
