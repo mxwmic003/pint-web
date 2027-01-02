@@ -4,11 +4,11 @@ import { personOnIPhone } from "./helpers";
 // Pubs along a transport line (51a, TEST only until Michael OKs it for live): the Filters' "Near a station" picker (one
 // line at a time, the chip says which, the line's credit shows) and Plan a crawl › Along a line (the server picks a pub
 // per station; every stop can be changed, moved or removed; the credit shows). Fireplace / log fire (50a) has its chip.
+test.use({ ...devices["iPhone 15"] });
 test.describe("visitor", () => {
-  test.use({ ...devices["iPhone 15"] });
   test("Near a station: pick the Victoria line, the chip and the credit, then Any line", async ({ page }) => {
     await page.goto("#/prices");
-    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("button", { name: /^Filters/ }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     const pick = sheet.getByTestId("filter-line");
     await expect(pick.locator("option", { hasText: "Victoria line" })).toHaveCount(1);
@@ -18,7 +18,7 @@ test.describe("visitor", () => {
     await expect(sheet.getByRole("button", { name: "Log or open fire" })).toBeVisible();     // 50a
     await sheet.getByRole("button", { name: /^Show|Done/ }).click();
     await expect(page.getByRole("button", { name: "Remove Near the Victoria line filter" })).toBeVisible();
-    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("button", { name: /^Filters/ }).click();
     await sheet.getByTestId("filter-line").selectOption("");
     await sheet.getByRole("button", { name: "Done" }).click();
     await expect(page.getByRole("button", { name: "Remove Near the Victoria line filter" })).toHaveCount(0);
