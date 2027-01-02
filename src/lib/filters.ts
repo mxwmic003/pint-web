@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { isConfirmed, isOpen, type FeatureState, type Pub, type RatingPin } from "./pubs";
 import type { City } from "./city";
+import { LINE_PREFIX, parseLineKey } from "./lines";
 
 // The filters (the app's PubFilter): shared by Prices and Map, kept while the site is open in this tab.
 export const OPEN_NOW = "open_now";
@@ -40,6 +41,7 @@ export interface MatchInputs {
   pins: Record<number, RatingPin>;
   sunIsOut: boolean;
   matchOn?: Set<number>; // pubs with a game on now (30a)
+  nearLine?: Set<number>; // pubs near a station on the chosen line (51a)
   city: City;
   now?: Date;
 }
@@ -53,6 +55,8 @@ export function matchPub(pub: Pub, filters: FilterState, x: MatchInputs): Match 
       if (isOpen(pub, x.city, x.now) !== true) return "no";
     } else if (key === MATCH_ON) {
       if (!x.matchOn?.has(pub.id)) return "no";
+    } else if (key.startsWith(LINE_PREFIX)) {
+      if (!x.nearLine?.has(pub.id)) return "no";
     } else if (key === RATING_PUB) {
       if ((pin?.pub_score ?? 0) < 8) return "no";
     } else if (key === RATING_WELL_KEPT) {
@@ -87,6 +91,8 @@ export function filterLabel(key: string, labels: Record<string, string>): string
   if (key === SUN_OUT) return "Sun's out";
   if (key === OPEN_NOW) return "Open now";
   if (key === MATCH_ON) return "Match on now";
+  const line = parseLineKey(key);
+  if (line) return `Near the ${line.title}`;
   if (key === RATING_PUB) return "Pub 8+";
   if (key === RATING_WELL_KEPT) return "Well-kept";
   if (key.startsWith(RATING_DRINK)) return `8+ ${key.slice(RATING_DRINK.length)}`;
