@@ -6,6 +6,9 @@ import { KExploreIcon, KMarketIcon } from "../components/k/KIcons";
 import { PintGlass } from "../components/k/Icon";
 import { PopularNearYou } from "../components/Crown";
 import { Navigate, useNavigate } from "react-router";
+import { SignatureOpening } from "../components/SignatureOpening";
+import { sampleRows } from "../lib/opening";
+import { prefersLessMotion } from "../components/k/FlapText";
 import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
 import { useCity } from "../lib/city";
 import { Card, PageHeader } from "../components/PageHeader";
@@ -43,8 +46,15 @@ export function WelcomePage() {
   useEffect(() => { document.documentElement.dataset.look = "glass"; delete document.documentElement.dataset.group; }, []);
 
   if (asking) return <Questions onDone={() => finish("sign-up")} />;
+  // The signature opening (§5.4) fills the first screen; "Let's begin" brings up the welcome's choices below it
+  const begin = () => {
+    document.getElementById("welcome-start")?.scrollIntoView({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "start" });
+    document.querySelector<HTMLButtonElement>("[data-testid=welcome-explore]")?.focus({ preventScroll: true });
+  };
   return (
-    <div className="welcome" data-testid="welcome">
+    <>
+    <SignatureOpening rows={sampleRows(city.id)} symbol={city.currency_symbol} area={city.name} onBegin={begin} />
+    <div className="welcome" data-testid="welcome" id="welcome-start">
       <Bubbles />
       <div className="welcome-body">
         <div className="welcome-hero" aria-hidden="true"><Pint size={96} once outline="#fff" repeatMs={REPLAY_MS} /></div>
@@ -65,6 +75,7 @@ export function WelcomePage() {
         <button type="button" className="welcome-signin" onClick={() => finish("sign-in")}>I already have an account · Sign in</button>
       </div>
     </div>
+    </>
   );
 }
 
