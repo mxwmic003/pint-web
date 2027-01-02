@@ -6,11 +6,16 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { tmpdir } from "node:os";
 
 const here = dirname(fileURLToPath(import.meta.url));
+// compiled, not run as a script: `swift file.swift` can't load AppKit (NSImage) on this Mac
+const encoder = join(tmpdir(), "pint-opening-encode");
+execFileSync("swiftc", ["-O", join(here, "encode.swift"), "-o", encoder, "-framework", "AppKit", "-framework", "AVFoundation"], { stdio: "inherit" });
+const themes = process.argv.slice(2).length ? process.argv.slice(2) : ["day", "night"];   // e.g. node record.mjs night
 const browser = await chromium.launch();
 try {
-  for (const theme of ["day", "night"]) {
+  for (const theme of themes) {
     const frames = join(here, `.frames-${theme}`);
     rmSync(frames, { recursive: true, force: true }); mkdirSync(frames);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5 });
@@ -24,7 +29,7 @@ try {
       await page.screenshot({ path: join(frames, `${String(i).padStart(4, "0")}.png`) });
     }
     await page.close();
-    execFileSync("swift", [join(here, "encode.swift"), frames, join(here, `opening-${theme}.mp4`), "2400000"], { stdio: "inherit" });
+    execFileSync(encoder, [frames, join(here, `opening-${theme}.mp4`), "2400000"], { stdio: "inherit" });
     rmSync(frames, { recursive: true, force: true });
   }
 } finally { await browser.close(); }
