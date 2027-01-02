@@ -72,6 +72,16 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**2 Jan 15:50, IN PROGRESS: signature opening to Michael's approved demo (brief pasted 2 Jan, reference artifact
+1SbVzp5tsVVfhMHeFvwLez).** Branch `opening` (../pint-web-opening, 9d0fdcc, pushed, NOT to be merged until Michael OKs the
+recording): engine src/lib/opening.ts (sprout, orbit, spring 95/11 → 170/16, pendulum ±38°, populate 45 ms; unit
+tests src/lib/opening.test.ts 22/22, all unit 413/413), src/components/SignatureOpening.tsx (one rAF loop; ?record=1 for
+recordings), art src/assets/opening/*.svg, WelcomePage shows it first ("Let's begin" scrolls to the old choices),
+e2e/opening.spec.ts (3 sizes, ring on screen, skip, short, Reduce Motion, light/dark shots to design/screenshots/
+opening-2jan), design/concepts/opening/record-app.mjs (opening-small-phone / large-phone / desktop .mp4). Queued in the
+Mac session (scratchpad opening.sh): opening spec → recordings → 15 welcome specs → Lighthouse (logs/opening-*-2jan.log,
+logs/record-2jan.log, logs/lighthouse-opening-2jan.log). Timings posted to Chat 2 (inbox 66e692b). Next: fix any
+failures, commit the videos + shots, send Michael the recordings, release only on his OK.
 **2 Jan 15:40, IN PROGRESS: walkthrough + lines on live.** Branch `walkthrough` (../pint-web-tour, 82cb025, pushed,
 not merged): the §5.3 walkthrough with Chat 2's words (agreed in the inbox 3923085): src/lib/tour.ts (words, state in
 localStorage), src/components/Tour.tsx (offer, spotlight steps, What next?, CompleteSetup, HelpCard; loaded lazily from
