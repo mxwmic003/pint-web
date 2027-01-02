@@ -40,11 +40,7 @@ export interface TasteProfileReply {
 
 /** The welcome toggle, kept in this browser */
 /** The opt-in, word for word as Michael approved it (30 Dec; the app uses the same words): the label, then the text */
-export const LEARN_LABEL = "Let Pint Trader learn what you like";
-export const LEARN_TEXT = "We use the pints you rate and the pubs you look at to suggest pints and pubs you'll probably like. "
-  + "This is saved on our server, linked to your account. Only you see it in the app; it's never shown to other people, sold "
-  + "or shared, and only Pint Trader staff can access it if needed to run the service. You can see it, reset it or turn it "
-  + "off any time in Me › What we think you like. If you turn learning off or delete your account, we delete it within 30 days.";
+export { LEARN_LABEL, LEARN_TEXT } from "./learnText";
 
 export const CHOICE_KEY = "tasteLearningChoice";
 /** The welcome said yes and the server hasn't been told yet */
