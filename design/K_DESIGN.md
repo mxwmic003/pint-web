@@ -132,9 +132,11 @@ Concept: `design/concepts/opening/opening-concept.html` (day and night, replay, 
 loading screens only, never inside the app.
 - **Hero object:** a full K pint glass under a brass beer tap, half off the bottom edge.
 - **Main action:** the tap handle pulls and the pint pours (Pint Trader's own "+": pouring is how you rate).
-- **The things:** pint glasses, hanging pub signs, price tags and QR pint vouchers burst out of the foam and swirl in depth.
-- **The main picture:** they settle into the split-flap price board, "Cheapest near you": each thing lands on a row and
-  the row flips to drink, pub and price. In the app the rows are real (the cheapest prices nearby, or the city's
+- **The things:** pint glasses, hanging pub signs and price tags burst out of the foam and swirl in depth. **Only things
+  that own a share of the picture take part** (Michael, 31 Dec, the same rule as Wealth Manager): the QR pint voucher owns
+  nothing on the board, so it sits out (its drawing is kept for when the opening can show a person's own pints).
+- **The main picture:** they settle into the split-flap price board, "Cheapest near you": each row owns three things,
+  which land on the part they stand for (glass → the drink, sign → the pub, tag → the price), then the row flips. In the app the rows are real (the cheapest prices nearby, or the city's
   cheapest when the location isn't known); before that, labelled sample rows. The end state is the board itself.
 - **The line:** "The ~~cheapest~~ best pint near you." ("cheapest" typed, struck and left visible, muted; then "best").
   Michael's starting idea, kept: Pint Trader is about the best pint, which is price and rating together, so the edit
@@ -143,7 +145,7 @@ loading screens only, never inside the app.
 - **Changes from Michael's starting idea, and why:** the glass is *under* the tap rather than "at the tap" so the pull
   reads as the action (§5.4 item 2's "+"); pub signs hang (a recognisable pub shape at 54 px); the board is labelled
   "Cheapest near you" so it explains itself.
-- **Timing:** 12 s first time (rise 0–1 s, pull and pour 1–3.2 s, burst and swirl 3–6 s, settle and flip 6–8.2 s, the
+- **Timing:** 12 s first time (rise 0–1 s, pull and pour 1–3.2 s, burst and swirl 3–6 s, settle row by row 5.1–7.8 s, the
   line 8.2–10.8 s, sentence and button by 11.6 s); about 2.5 s for returning visitors. Tap or Escape skips to the end.
 - **Reduce Motion:** the things fade in around the glass, then fade into the board; the line appears whole, already struck.
 - **Performance:** the opening must keep Lighthouse mobile at 95+ on the start page (§5.4 item 5): SVG + CSS transforms

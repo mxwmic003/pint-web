@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- Pint Trader signature opening: CONCEPT for Michael's approval (Enzula Design Standard v1.2 §5.4, 30 Dec 2026).
      Not in the app. Story (12 s): the glass rises under the tap → the tap pulls (the main action) and the pint pours →
-     pint glasses, pub signs, price tags and pint vouchers burst out of the foam and swirl in depth → they settle into the
-     split-flap price board → the line types and edits itself → one sentence, one button.
+     pint glasses, pub signs and price tags burst out of the foam and swirl in depth → each settles into the part of a
+     split-flap board row it owns (glass → drink, sign → pub, tag → price) → the line types and edits itself → one sentence, one button.
      The board shows SAMPLE prices, labelled (§5.4 item 8: real data in the app, labelled sample data before there is any).
      Drawings: art/*.svg, one file each, so an illustrator's set can replace them.
      ?record=1&theme=night&motion=reduce&visit=return : full-screen stage, no controls; window.__seek(ms) draws one frame. -->
@@ -42,11 +42,11 @@
   .handle { transform-origin: 60px 100px; }
   .thing { position: absolute; left: 0; top: 0; width: 54px; height: 54px; will-change: transform, opacity, filter; }
   .thing img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .line { position: absolute; left: 26px; right: 26px; top: 520px; font: 800 31px/1.15 "Archivo", sans-serif; letter-spacing: -.01em; min-height: 76px; }
+  .line { position: absolute; left: 26px; right: 26px; top: 496px; font: 800 31px/1.15 "Archivo", sans-serif; letter-spacing: -.01em; min-height: 76px; }
   .line s { color: var(--muted); text-decoration-thickness: 3px; }
   .caret { display: inline-block; width: 3px; height: 1em; background: currentColor; vertical-align: -0.15em; margin-left: 2px; }
-  .sentence { position: absolute; left: 26px; right: 26px; top: 610px; font: 500 16px/1.45 "Archivo", sans-serif; opacity: .85; }
-  .cta { position: absolute; left: 26px; right: 26px; bottom: 150px; height: 56px; border-radius: 999px; border: 0; background: var(--btn); color: var(--btn-ink);
+  .sentence { position: absolute; left: 26px; right: 26px; top: 584px; font: 500 16px/1.45 "Archivo", sans-serif; opacity: .85; }
+  .cta { position: absolute; left: 26px; right: 26px; bottom: 132px; height: 56px; border-radius: 999px; border: 0; background: var(--btn); color: var(--btn-ink);
          font: 800 18px "Archivo", sans-serif; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -100,7 +100,10 @@ const ROWS = [
   { drink: "ASPALL", pub: "The Ferryman · 600 m", price: "£5.90" },
   { drink: "LUCKY SAINT", pub: "The Night Owl · 800 m", price: "£4.60" },
 ];
-const ART = ["pint-glass", "pub-sign", "price-tag", "qr-voucher"];
+// Only things that own a share of the picture take part (Michael, 31 Dec, via the Wealth Manager design file): in each
+// row the pint glass becomes the drink, the pub sign the pub and the price tag the price. The QR voucher owns nothing on
+// the board, so it sits out (art/qr-voucher.svg is kept for when the opening can show a person's own pints).
+const ART = ["pint-glass", "pub-sign", "price-tag"];
 const LETTERS = "ABCDEFGHIJKLMNOPRSTUVWXYZ£0123456789";
 
 // deterministic "random" so every recording is identical
@@ -119,15 +122,15 @@ const rowTiles = ROWS.map((r) => {
   const a = mk(left, r.drink.padEnd(12).slice(0, 12)), b = mk(right, r.price);
   const small = document.createElement("small"); small.textContent = r.pub;
   row.append(left, right, small); rowsEl.appendChild(row);
-  return { row, tiles: [...a, ...b], small };
+  return { row, tiles: [...a, ...b], small, parts: [left, small, right] };
 });
 
-// 16 things: 4 of each drawing; each settles into a board row (3 to 4 per row)
+// 15 things: 3 per row (glass → drink, sign → pub, tag → price); each lands on the part of its row that it owns
 const thingsEl = $("things");
-const things = Array.from({ length: 16 }, (_, i) => {
+const things = Array.from({ length: ROWS.length * 3 }, (_, i) => {
   const el = document.createElement("div"); el.className = "thing";
-  const img = document.createElement("img"); img.src = `art/${ART[i % 4]}.svg`; img.alt = ""; el.appendChild(img); thingsEl.appendChild(el);
-  return { el, angle: (i / 16) * Math.PI * 2 + rnd() * .4, radius: 90 + rnd() * 70, depth: rnd(), spin: (rnd() - .5) * 720, row: i % 5, slot: Math.floor(i / 5), delay: rnd() * 400 };
+  const img = document.createElement("img"); img.src = `art/${ART[i % 3]}.svg`; img.alt = ""; el.appendChild(img); thingsEl.appendChild(el);
+  return { el, angle: (i / 15) * Math.PI * 2 + rnd() * .4, radius: 90 + rnd() * 70, depth: rnd(), spin: (rnd() - .5) * 720, row: Math.floor(i / 3), part: i % 3, delay: rnd() * 400 };
 });
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -153,7 +156,8 @@ function draw(t) {
   $("glass").style.opacity = R ? seg(t, 0, T(800)) : 1;
   $("tap").style.top = "-338px";
   $("tap").style.transform = `translateY(${(1 - rise) * -320}px)`;
-  $("tap").style.opacity = R ? seg(t, 0, T(800)) : 1;
+  // the tap has done its job once the board settles: it fades so the line and sentence read on a clear ground
+  $("tap").style.opacity = (R ? seg(t, 0, T(800)) : 1) * (1 - seg(t, R ? T(6000) : T(7600), R ? T(6800) : T(8400)));
   const pull = R ? 0 : Math.sin(Math.PI * seg(t, T(1000), T(3200))) ;
   $("handle").style.transform = `rotate(${-24 * clamp(pull * 2)}deg)`;
   const fill = R ? seg(t, T(800), T(2400)) : easeIO(seg(t, T(1400), T(3200)));
@@ -172,11 +176,13 @@ function draw(t) {
   $("board").style.opacity = boardIn; $("board").style.transform = `scale(${.96 + .04 * boardIn})`;
   const boardRect = $("board").getBoundingClientRect(), stageRect = st.getBoundingClientRect();
 
-  // things: burst out of the foam and swirl in depth (3–6 s), then settle into their board rows (6–8.2 s)
+  // things: burst out of the foam and swirl in depth (3–6 s), then each settles onto its part of a row (5.1–6.9 s)
   things.forEach((k, i) => {
-    const start = T(3000 + k.delay), burst = seg(t, start, T(6000)), settle = easeIO(seg(t, T(6000 + k.delay * .5), T(8000 + k.delay * .5)));
-    const rowEl = rowTiles[k.row].row.getBoundingClientRect();
-    const tx = rowEl.left - stageRect.left + 30 + k.slot * 90, ty = rowEl.top - stageRect.top + rowEl.height / 2 - 27;
+    // each row's three things land together, just before that row flips to its letters
+    const land = 6000 + k.row * 220;
+    const start = T(3000 + k.delay), burst = seg(t, start, T(6000)), settle = easeIO(seg(t, T(land - 900 + k.delay * .3), T(land + 900)));
+    const partEl = rowTiles[k.row].parts[k.part].getBoundingClientRect();
+    const tx = partEl.left - stageRect.left + Math.min(partEl.width, 60) / 2 - 27, ty = partEl.top - stageRect.top + partEl.height / 2 - 27;
     if (R) {
       const p = seg(t, T(3000), T(4500)), out = seg(t, T(4500), T(6500));
       const x = cx - 27 + Math.cos(k.angle) * k.radius, y = glassTopY - 160 + Math.sin(k.angle) * k.radius * .7;
@@ -191,13 +197,13 @@ function draw(t) {
     const scale = (1 + z * .35) * (1 - settle * .55);
     k.el.style.transform = `translate(${x}px, ${y}px) rotate(${k.spin * burst * (1 - settle)}deg) scale(${scale})`;
     k.el.style.filter = `blur(${Math.max(0, -z) * 2.2 * (1 - settle)}px)`;
-    k.el.style.opacity = (seg(t, start, start + 200)) * (1 - seg(t, T(7800 + k.delay * .5), T(8300 + k.delay * .5)));
+    k.el.style.opacity = (seg(t, start, start + 200)) * (1 - seg(t, T(land + 700), T(land + 1100)));
     k.el.style.zIndex = z > 0 ? 3 : 1;
   });
 
   // board rows flip to their letters as their things land
   rowTiles.forEach((r, ri) => {
-    const lock = R ? T(6500) : T(7000 + ri * 220);
+    const lock = R ? T(6500) : T(6900 + ri * 220);
     r.tiles.forEach((el, i) => { const c = el.dataset.c; const done = t >= lock + i * 35;
       el.textContent = c === " " ? "" : (done || R ? c : (t > T(5800) ? LETTERS[Math.floor((t / 70 + i * 5 + ri) % LETTERS.length)] : "")); });
     r.small.style.opacity = seg(t, lock + 300, lock + 700);
