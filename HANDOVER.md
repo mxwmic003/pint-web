@@ -72,6 +72,23 @@ default, /pg/, /mcp, /auth/v1/admin 404). .env now points at local TEST (127.0.0
 session (`session start "Pint Trader web"`) → full suite on local-supabase (log logs/full-local-28dec.log) → fix/rerun
 to green → merge local-supabase (contains design-batch1) into main → publish → ~10 min → `npm run safety:live` + by
 hand: sign-in, a price list, sign-up says "check your email", admin pages 404 → session end → inbox reply → ONE list.
+**2 Jan 15:40, IN PROGRESS: walkthrough + lines on live.** Branch `walkthrough` (../pint-web-tour, 82cb025, pushed,
+not merged): the §5.3 walkthrough with Chat 2's words (agreed in the inbox 3923085): src/lib/tour.ts (words, state in
+localStorage), src/components/Tour.tsx (offer, spotlight steps, What next?, CompleteSetup, HelpCard; loaded lazily from
+Layout), ? on Me → #/account/help, Help card in Settings, data-tour on the 4 nav controls; e2e/tour.spec.ts (light/dark
+shots to design/screenshots/walkthrough-2jan). Same branch: `LIVE_SQL.lines = true` (line data on live since 14:10;
+hidden where a city has no lines). Unit 395/395. Next: session (specs → Lighthouse → full suite, logs/tour-*-2jan.log)
+→ merge → publish → live check. The 11:25 publish's live check was still waiting for the Mac at 14:10 (load 15–97).
+**2 Jan 11:40: DONE and published.** (1) main 18cd959 (10:37): taste opt-in ON on live with Michael's FINAL wording
+(src/lib/learnText.ts, word for word; TASTE_OPT_IN = true; app opened at the same time), guest assistant ON
+(GUEST_ASSISTANT_LIVE = true), privacy page matches (updated 2 Jan), welcome layout steady (Lighthouse mobile
+performance 94, layout shift 0; target 95 for the opening). Live check 50/50: safety log 2027-01-02_1107-optin-guest.
+(2) main 87d0858 (11:25): fire-lines = fireplace/log fire (50a: open_fire chip, log fire counts as fireplace, "the pub's
+website" wording) + pubs along a line (51a: Filters › Near a station, Plan a crawl › Along a line), both behind
+LIVE_SQL.lines = TEST only until Chat 2 posts 50a/51a are live (then set `lines: true`, test, publish); full suite 285/285.
+Also merged: the opening concept (design/concepts/opening/, videos opening-day.mp4 / opening-night.mp4) for Michael's OK.
+A real guest question on live needs a person (Turnstile asks automated browsers to tick): Michael to try one.
+Next: live check for 87d0858 (running), Michael's answer on the opening, 50a/51a live → lines on, drop sim_market fallback.
 **1 Jan 15:45: wow DONE and published** (main 9f84e18, 31 Dec 21:34). Full suite 277/282 then the 5 failures fixed
 (tests waiting for pages that now load on demand; pub test's sample-price label ages to "Needs a check"; only test files
 changed), each rerun green; unit 384/384. Live check 50/50: ~/Projects/pint-web-safety-logs/2027-01-01_0530-wow-rerun.log
