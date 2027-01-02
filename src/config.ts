@@ -11,7 +11,7 @@ import { LIVE_SUPABASE_PUBLISHABLE_KEY, LIVE_SUPABASE_URL } from "./liveProject"
 export const IS_TEST_PROJECT = import.meta.env.MODE === "e2e";
 /** "Let Pint Trader learn what you like" (47c): OFF on live until Michael approves its privacy wording (30 Dec); the
  *  browser tests keep it, so it stays tested. On live, whoever already turned it on can still turn it off. */
-export const TASTE_OPT_IN = IS_TEST_PROJECT;
+export const TASTE_OPT_IN = true;   // on for live since 2 Jan 2027: Michael's final wording, privacy page live, app opens at the same time
 function testProject(): { url: string; key: string } {
   const url = String(import.meta.env.VITE_TEST_SUPABASE_URL ?? "").replace(/\/(rest\/v1\/?)?$/, "");
   const key = String(import.meta.env.VITE_TEST_SUPABASE_PUBLISHABLE_KEY ?? "");
@@ -37,7 +37,7 @@ export const CAPTCHA_REQUIRED = false;
 
 // The assistant for guests (Michael, 30 Dec; Chat 2's assistant-guest, 3 questions a day per browser, Turnstile on
 // every question). Test builds have it; live once Chat 2 posts it's live there (49a + its secrets), then set true.
-export const GUEST_ASSISTANT_LIVE = false;
+export const GUEST_ASSISTANT_LIVE = true;   // live since 1 Jan 2027 15:16 (Chat 2, inbox 4b93ff9)
 export const GUEST_ASSISTANT = IS_TEST_PROJECT || GUEST_ASSISTANT_LIVE;
 
 // Sentry error reports: set as a GitHub repo variable (SENTRY_DSN) and passed in at build time. Empty = off.

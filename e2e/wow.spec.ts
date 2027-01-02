@@ -81,3 +81,20 @@ test("the assistant for guests: an are-you-human check, an answer, the count, th
   await expect(box.getByTestId("assistant-sign-up")).toHaveAttribute("href", "#/account?create=1");
   await expect(box.getByTestId("assistant-field")).toHaveCount(0);
 });
+
+test("the real guest assistant on TEST (the plain answer: TEST has no Claude key by design)", async ({ page }) => {
+  await page.goto("#/home/ask");
+  const box = page.getByTestId("assistant-guest");
+  await box.getByTestId("assistant-field").fill("somewhere with a beer garden");
+  await expect(box.getByTestId("assistant-ask")).toBeEnabled({ timeout: 20_000 });
+  const res = page.waitForResponse(/functions\/v1\/assistant-guest/);
+  await box.getByTestId("assistant-ask").click();
+  const r = await res;
+  if (r.status() === 429) {   // this address used its 20 questions today on TEST: the server's own words, then Sign up for more
+    await expect(box.getByTestId("assistant-problem")).not.toBeEmpty();
+    return;
+  }
+  expect(r.status()).toBe(200);
+  await expect(box.getByTestId("assistant-answer")).not.toBeEmpty({ timeout: 30_000 });
+  await expect(box.getByTestId("assistant-left")).toHaveText(/^[012] questions? left today\.$/);
+});

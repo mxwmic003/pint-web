@@ -248,7 +248,7 @@ html[data-look="glass"] .city-chip { font: 700 .85rem var(--k-mono); letter-spac
 /* ---------- Welcome (glass) ---------- */
 html[data-look="glass"] .welcome { background: none; color: #FFFFFF; position: relative; text-align: center; align-items: center;
   justify-content: space-between; padding: max(32px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
-html[data-look="glass"] .welcome-body { margin-top: 4vh; display: grid; justify-items: center; gap: 10px; position: relative; z-index: 1; }
+html[data-look="glass"] .welcome-body { margin-top: 4vh; width: 100%; display: grid; justify-items: center; gap: 10px; position: relative; z-index: 1; }
 .welcome-hero { width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: var(--k-glass-hero);
   border: 1px solid rgba(255,255,255,.5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); margin-bottom: 14px; }
 html[data-look="glass"] .welcome-kicker { font: 700 .8rem var(--k-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--k-on-glass-2); margin: 0; }

@@ -7,7 +7,7 @@ import { Card, PageHeader } from "../components/PageHeader";
 // lawyer are in design/PRIVACY_REVIEW.md. Keep in step with the app's wording (CHAT_INBOX.md, 30 Dec) and with what the
 // code really does: if a feature starts collecting something new, this page changes in the same commit.
 
-export const PRIVACY_UPDATED = "30 December 2026";
+export const PRIVACY_UPDATED = "2 January 2027";
 
 /** Who sees your data on our behalf, and why (processors). Each one is used only for the job named. */
 export const PROCESSORS: { name: string; what: string }[] = [
@@ -62,7 +62,7 @@ export function PrivacyPage() {
       </Card>
 
       <Card title="Stored in your browser">
-        <p>Some things never leave your browser: your location, your welcome answers, your look (light or dark), your city, and the picks in For you. We don't use advertising or tracking cookies. Signing in keeps a sign-in token in your browser so you stay signed in.</p>
+        <p>Some things never leave your browser: your location, your welcome answers, your look (light or dark), your city, the picks in For you, and the pubs you look at (they only shape suggestions in this browser and aren't sent to us). We don't use advertising or tracking cookies. Signing in keeps a sign-in token in your browser so you stay signed in.</p>
       </Card>
 
       <Card title="Who processes it for us">
@@ -77,7 +77,7 @@ export function PrivacyPage() {
           <li>Your account, ratings, check-ins, friends and practice account: while your account is open. "Delete my account" deletes them at once.</li>
           <li>Your practice trades stay in the practice market's history after you leave, without your name.</li>
           <li>Prices you reported stay on the price list after you leave, without your name.</li>
-          <li>Your taste profile: until you turn learning off, reset it or delete your account; then deleted within 30 days.</li>
+          <li>Your taste profile: until you turn it off, reset it or delete your account; then it's deleted straight away (backups are cleared within 14 days).</li>
           <li>Records of real purchases: as long as tax and consumer law require (usually 6 years).</li>
           <li>Backups: encrypted, and deleted after 14 days.</li>
           <li>Questions you ask the assistant, and its answers: never stored. We count how many you asked today, for the daily limit, and delete the count after 2 days.</li>

@@ -16,7 +16,7 @@ test("A reports a price and sees the points on Price Scout", async ({ browser })
 
   await page.goto("#/account");
   await page.getByRole("link", { name: /Price Scout/ }).click();
-  await expect(page.getByRole("heading", { name: "Price Scout" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Price Scout", exact: true })).toBeVisible();
   await expect(page.getByTestId("scout-level")).not.toBeEmpty();
   await expect(page.getByTestId("scout-points")).toHaveText(/^\d+$/);
   await expect(page.getByText("Today you can still earn for")).toBeVisible();
