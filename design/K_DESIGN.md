@@ -126,30 +126,36 @@ The reference screens are in `k-reference/` (KWelcome, KHome, KMarket, KWallet, 
 - Three columns, DRINK · MARKET · TODAY (see section 5), each row 46 px high, all in Space Mono.
 - **When a price updates (9 Dec):** only the changed digits tick over through the numbers to the new value (counting up, 9 wraps to 0; the same flap effect), the whole change **under 1 s**; the % beside it updates in green/red. Same on the ticker. **Never on first load**, only on a real change.
 
-**Signature opening (Standard v1.2 §5.4, 30 Dec 2026): CONCEPT, waiting for Michael's approval; not in the app.**
-Concept: `design/concepts/opening/opening-concept.html` (day and night, replay, Reduce Motion, returning visitor), videos
-`opening-day.mp4` and `opening-night.mp4`, drawings in `design/concepts/opening/art/` (one SVG each). Welcome and
-loading screens only, never inside the app.
-- **Hero object:** a full K pint glass under a brass beer tap, half off the bottom edge.
-- **Main action:** the tap handle pulls and the pint pours (Pint Trader's own "+": pouring is how you rate).
-- **The things:** pint glasses, hanging pub signs and price tags burst out of the foam and swirl in depth. **Only things
-  that own a share of the picture take part** (Michael, 31 Dec, the same rule as Wealth Manager): the QR pint voucher owns
-  nothing on the board, so it sits out (its drawing is kept for when the opening can show a person's own pints).
-- **The main picture:** they settle into the split-flap price board, "Cheapest near you": each row owns three things,
-  which land on the part they stand for (glass → the drink, sign → the pub, tag → the price), then the row flips. In the app the rows are real (the cheapest prices nearby, or the city's
-  cheapest when the location isn't known); before that, labelled sample rows. The end state is the board itself.
-- **The line:** "The ~~cheapest~~ best pint near you." ("cheapest" typed, struck and left visible, muted; then "best").
-  Michael's starting idea, kept: Pint Trader is about the best pint, which is price and rating together, so the edit
-  is the point. **Supporting sentence:** "Real prices from pubs and drinkers near you, rated by the people drinking
-  them." **Button:** "Let's begin" (returning: "Continue").
-- **Changes from Michael's starting idea, and why:** the glass is *under* the tap rather than "at the tap" so the pull
-  reads as the action (§5.4 item 2's "+"); pub signs hang (a recognisable pub shape at 54 px); the board is labelled
-  "Cheapest near you" so it explains itself.
-- **Timing:** 12 s first time (rise 0–1 s, pull and pour 1–3.2 s, burst and swirl 3–6 s, settle row by row 5.1–7.8 s, the
-  line 8.2–10.8 s, sentence and button by 11.6 s); about 2.5 s for returning visitors. Tap or Escape skips to the end.
-- **Reduce Motion:** the things fade in around the glass, then fade into the board; the line appears whole, already struck.
-- **Performance:** the opening must keep Lighthouse mobile at 95+ on the start page (§5.4 item 5): SVG + CSS transforms
-  only, no video or canvas in the app.
+**Signature opening (Standard v1.2 §5.4, with §5.1 #12 and #13): built to Michael's approved demo (2 Jan 2027), on branch `opening`; waiting for Michael's OK on the recording before release.**
+Code: engine `src/lib/opening.ts` (timings, ring, springs, swing; unit tests), drawing `src/components/SignatureOpening.tsx`,
+art `src/assets/opening/*.svg` (one file per piece + the glass). Recordings: `design/concepts/opening/opening-small-phone.mp4`,
+`opening-large-phone.mp4`, `opening-desktop.mp4` (`record-app.mjs`). Welcome screen only, never inside the app.
+- **Hero object:** a full pint glass, half off the bottom edge, with the **+** on its rim.
+- **The pieces:** pint icon, pub sign, price tag, move ticket, crown. Each owns one cell of a row on the board.
+- **1. Sprout:** the + (or the first visit) sends each piece up out of the glass in a high arc (~0.6 × the glass width
+  above the rim), ~30 ms apart, each growing from 25 %.
+- **2. Orbit:** they join a flattened ring centred just below the + (half-width 0.85 × the glass, height 0.38 of that),
+  1.5 turns over 3.45 s, ease-in-out. Front half in front of the glass and slightly bigger; back half behind it and smaller.
+- **3. Dangle:** every piece follows its target through a spring (95/11 orbiting, 170/16 landing), so it lags and overshoots
+  a little, and swings like a pendulum hung 8 % down from its top edge (tilts against its sideways speed, max ±38°,
+  damped spring 60/7). While orbiting it bobs ±5 px on its own phase.
+- **4. Populate:** after the turns, pieces leave one at a time (45 ms apart, row by row) in a gentle arc (850 ms) to their
+  own cell on **Cheapest near you**. As each lands it settles and fades (220 ms) and its cell fills: the pub name
+  text-decodes (§5.1 #13, 520 ms), the price flaps in (§5.1 #12, 45 ms a flip, tile i lands after 4 + 2i flips), the move
+  shows green ▲ / red ▼, the crown pops in. Cells only fill when their own piece lands.
+- **The line:** "Your ~~round~~ pint, priced live." (typed 90 ms a letter, a 700 ms pause, "round" struck, 700 ms, then the
+  rest at 70 ms a letter). **Sentence:** "Find the best-priced pint near you, rate it by pouring a glass, and trade pint
+  prices for fun." **Button:** "Let's begin" (later visits: "Continue"); it brings up the welcome's choices.
+- **Timing:** about 10.3 s the first time (glass rises 0–0.9 s, + pulses 0.9–2 s, sprout 2–3.15 s, orbit 3.15–6.6 s, populate
+  from 6.6 s, sentence and button ~1 s after the last cell); later visits ~2.5 s (no orbit). Tap anywhere, Skip or Escape
+  fills the board at once. Reduce Motion: a fade with the board already filled and the line whole.
+- **The board:** clearly labelled SAMPLE PRICES rows for the city (London in £, Cape Town in R): a first visitor has no data
+  of their own (§5.4 item 8).
+- **Screens:** ring and pieces scale to the glass and screen (never below 68 %) and the ring is clamped to stay on screen.
+- **One loop:** one requestAnimationFrame loop draws everything; the physics runs in fixed 1/120 s steps, so 60 and 120 fps
+  look the same. Chat 2 matches these numbers in the app (TimelineView / CADisplayLink).
+- **Haptics (app):** light as the + pulses, and a light one as each row completes.
+- The earlier tap-and-pour concept (`opening-concept.html`, `opening-day.mp4`, `opening-night.mp4`) is replaced by this.
 
 ## 4. Which screens get which look
 
