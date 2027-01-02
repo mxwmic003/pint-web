@@ -398,7 +398,7 @@ function WhatsHere({ pub }: { pub: Pub }) {
           </div>
         )}
         {toilets?.rating != null && <p className="small">✨ Toilets: {toilets.rating.toFixed(1)} / 10 from {toilets.ratings} drinkers</p>}
-        <p className="muted tiny">Dashed = unconfirmed (from OpenStreetMap or only a few drinkers). Pub data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors.</p>
+        <p className="muted tiny">Dashed = unconfirmed (from OpenStreetMap, the pub's website or only a few drinkers). Pub data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors.</p>
       </Card>
       {asked < 2 && question && (
         <Card title="Help other drinkers">

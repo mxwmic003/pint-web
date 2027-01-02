@@ -66,7 +66,9 @@ export function matchPub(pub: Pub, filters: FilterState, x: MatchInputs): Match 
       if (!filters.includeUnconfirmed || outside.length === 0) return "no";
       allConfirmed = false;
     } else {
-      const s = x.features[pub.id]?.[key];
+      // a real log or open fire is a fireplace too, when nothing is known about the fireplace itself (50a, like the app)
+      const s = key === "fireplace" && x.features[pub.id]?.fireplace?.value == null && x.features[pub.id]?.open_fire?.value === true
+        ? x.features[pub.id]?.open_fire : x.features[pub.id]?.[key];
       if (s?.value !== true) return "no";
       if (!isConfirmed(s)) {
         if (!filters.includeUnconfirmed) return "no";
@@ -97,7 +99,7 @@ const ICONS: Record<string, string> = {
   food: "plate", sunday_roast: "roast", real_ale: "pint", cocktails: "cocktail", no_low: "drop", dog_friendly: "paw", family_friendly: "family",
   step_free: "access", accessible_toilets: "toilet", toilet_cleanliness: "sparkle", live_sport: "ball", pool: "pool", darts: "target", quiz: "question",
   live_music: "mic", karaoke: "note", board_games: "dice", open_now: "clock", late_licence: "moon", takes_bookings: "calendar", wifi: "wifi",
-  quiet: "hush", fireplace: "logs", historic: "columns", [SUN_OUT]: "sun", [MATCH_ON]: "ball", [RATING_PUB]: "star", [RATING_WELL_KEPT]: "check",
+  quiet: "hush", fireplace: "logs", open_fire: "flame", historic: "columns", [SUN_OUT]: "sun", [MATCH_ON]: "ball", [RATING_PUB]: "star", [RATING_WELL_KEPT]: "check",
 };
 /** The icon's name for a feature or filter (render it with <Icon name={…} />) */
 export const featureIcon = (key: string) => ICONS[key] ?? (key.startsWith(RATING_DRINK) ? "pint" : "dot");

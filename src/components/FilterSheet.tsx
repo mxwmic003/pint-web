@@ -131,7 +131,7 @@ export function FilterSheet({ open, onClose, count, features, pins, sunReason, c
           </section>
           <section>
             <Toggle label="Include unconfirmed" checked={filters.includeUnconfirmed} onChange={(v) => setFilters({ ...filters, includeUnconfirmed: v })} />
-            <p className="muted small">Unconfirmed = from OpenStreetMap or only one or two drinkers so far. Those pubs are shown with a dashed outline. Confirmed = set by the pub, or several drinkers agree.</p>
+            <p className="muted small">Unconfirmed = from OpenStreetMap, the pub's website or only one or two drinkers so far. Those pubs are shown with a dashed outline. Confirmed = set by the pub, or several drinkers agree.</p>
           </section>
         </div>
       </div>
