@@ -1,5 +1,8 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { useEffect, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
+import { offerPending, useTour } from "../lib/tour";
+// the walkthrough (§5.3) loads only when it has something to show (the start page stays light)
+const TourHost = lazy(() => import("./Tour").then((m) => ({ default: m.TourHost })));
 import { MeAvatar, NavTabBar } from "../nav/NavBar";
 import { NEW_NAV } from "../nav/flag";
 import { useAuth } from "../lib/auth";
@@ -34,6 +37,7 @@ export function lightsDim(from: string, to: string): { viewTransition: boolean; 
 }
 
 export function Layout() {
+  const tour = useTour();
   const { linkProblem } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -63,6 +67,7 @@ export function Layout() {
         <p>Practice market prices are in Pint Credits, which aren't money. Please drink responsibly.</p>
         <p>Pub data © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer" target="_blank">OpenStreetMap</a> contributors. <Link to="/account/about">About and data sources</Link> · <Link to="/privacy">Privacy policy</Link></p>
       </footer>
+      {(() => { const t = tour; return (t.running != null || t.whatNext || offerPending()) && <Suspense fallback={null}><TourHost /></Suspense>; })()}
       {bubble && <AskBubble />}
       {NEW_NAV ? <><MeAvatar /><NavTabBar /></> : <nav className="tabbar" aria-label="Main">
         {TABS.map(({ to, label, Icon, also }) => (

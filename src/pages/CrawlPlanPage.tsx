@@ -11,6 +11,7 @@ import { LIVE_SQL } from "../config";
 import { createCrawl, createCrawlWithStops, LIKE_TYPES, likesFromPreferences, PACE_NOTE, planRoute, splitPlanWords, walkMinutes, type RoutePlan } from "../lib/crawls";
 import { PageHeader } from "../components/PageHeader";
 import { LineCrawl } from "../components/LineCrawl";
+import { fetchTransitLines } from "../lib/lines";
 
 // Explore > Plan a crawl (#/crawl/plan). Pick where to start (the nearest pub is filled in if the browser knows where
 // you are; the location is never sent), optionally say what you want ("4 cheap pubs ending near Liverpool St"), and the
@@ -55,6 +56,9 @@ function Planner() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [along, setAlong] = useState(false);   // Plan a crawl › Along a line (51a)
+  // only where the city has lines (the app hides it too while a city's list is empty)
+  const lines = useQuery({ queryKey: ["transit_lines", city.id], queryFn: () => fetchTransitLines(city.id), enabled: LIVE_SQL.lines, staleTime: 3600_000 });
+  const hasLines = (lines.data?.length ?? 0) > 0;
 
   // The nearest pub as the start, when the browser already knows where you are (worked out here, never sent)
   const near = useQuery({
@@ -109,13 +113,13 @@ function Planner() {
   return (
     <div className="stack">
       <PageHeader title="Plan a crawl" back="/explore" backLabel="Explore" />
-      {LIVE_SQL.lines && (
+      {LIVE_SQL.lines && hasLines && (
         <div className="segmented" role="group" aria-label="How to plan" style={{ gridTemplateColumns: "1fr 1fr" }}>
           <button type="button" aria-pressed={!along} onClick={() => setAlong(false)}>From a pub</button>
           <button type="button" aria-pressed={along} onClick={() => setAlong(true)}>Along a line</button>
         </div>
       )}
-      {along ? <LineCrawl startsAt={startsAt} setStartsAt={setStartsAt} minutes={minutes} /> : <>
+      {along && hasLines ? <LineCrawl startsAt={startsAt} setStartsAt={setStartsAt} minutes={minutes} /> : <>
       <section className="card form stack-s" aria-label="Plan a crawl">
         {LIVE_SQL.simFixes && <>
         <label>Plan it for me (optional)

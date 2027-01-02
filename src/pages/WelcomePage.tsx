@@ -6,6 +6,7 @@ import { KExploreIcon, KMarketIcon } from "../components/k/KIcons";
 import { PintGlass } from "../components/k/Icon";
 import { PopularNearYou } from "../components/Crown";
 import { Navigate, useNavigate } from "react-router";
+import { queueOffer } from "../lib/tour";
 import { CityChip, setCityFromDevice, useGuessCity } from "../components/CityChip";
 import { useCity } from "../lib/city";
 import { Card, PageHeader } from "../components/PageHeader";
@@ -35,6 +36,7 @@ export function WelcomePage() {
 
   const finish = (to: "sign-up" | "sign-in" | "guest" | "explore") => {
     markWelcomeDone();
+    if (to === "explore" || to === "guest") queueOffer();   // the walkthrough's offer, once, on the next screen (§5.3)
     setCityFromDevice(cities, choose);   // the city this device is in (worked out here, never sent)
     if (to === "explore") { navigate("/map", { replace: true, state: { findMe: true } }); return; }   // finds you on the map, no sign-up
     navigate(to === "sign-up" ? "/account?create=1" : to === "sign-in" ? "/account" : "/home", { replace: true });

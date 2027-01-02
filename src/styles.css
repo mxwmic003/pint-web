@@ -589,3 +589,21 @@ html[data-look="glass"] .segmented.glide::before { background: var(--button); }
 .button-row.tight { display: flex; gap: 8px; }
 .small-button { min-height: 40px; padding: 0 14px; width: auto; }
 .try-spark { width: 96px; margin: 2px 0; }
+
+/* The optional walkthrough (Standard §5.3): the offer card, the spotlight, the step card, Complete setup */
+.tour-offer { position: fixed; left: 12px; right: 12px; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 60; max-width: 520px; margin: 0 auto; box-shadow: 0 12px 32px rgba(0,0,0,.3); }
+.tour { position: fixed; inset: 0; z-index: 200; }
+.tour-dim { position: fixed; inset: 0; background: rgba(0,0,0,.6); }
+.tour-hole { position: fixed; border-radius: 20px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.6); outline: 2px solid var(--accent, #FFB81C); outline-offset: 2px;
+  transition: top var(--motion-standard) var(--ease-standard), left var(--motion-standard) var(--ease-standard), width var(--motion-standard) var(--ease-standard), height var(--motion-standard) var(--ease-standard); }
+.tour-card { position: fixed; left: 12px; right: 12px; max-width: 520px; margin: 0 auto; z-index: 1; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.tour-card:focus { outline: none; }
+.tour-card h2 { margin: 0 0 6px; }
+.tour-sample { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tour-hole { transition: none; animation: tour-fade var(--motion-fade) var(--ease-standard) both; }
+  @keyframes tour-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+.setup-bar { height: 6px; border-radius: 3px; background: var(--line, rgba(127,127,127,.25)); overflow: hidden; margin: 4px 0 8px; }
+.setup-bar span { display: block; height: 100%; background: var(--accent, #FFB81C); border-radius: 3px; }
+.setup-done { text-decoration: line-through; opacity: .7; }

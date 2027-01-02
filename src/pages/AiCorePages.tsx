@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { markAlertsChosen } from "../lib/tour";
 import { Link, Navigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LIVE_SQL, TASTE_OPT_IN } from "../config";
@@ -169,6 +170,7 @@ export function AlertsPage() {
 /** Me › Alerts › Choose your alerts: one switch per kind, every one OFF until chosen. The plan's suggestions come first,
  *  still off. */
 export function AlertSettingsPage() {
+  useEffect(() => { markAlertsChosen(); }, []);   // Complete setup › Choose the alerts you want (§5.3)
   const { session, ready } = useAuth();
   const qc = useQueryClient();
   const plan = useExperience();

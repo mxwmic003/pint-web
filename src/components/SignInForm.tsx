@@ -1,4 +1,5 @@
 import { PasswordInput } from "./PasswordInput";
+import { queueOffer } from "../lib/tour";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { sendPasswordReset, supabase } from "../lib/supabase";
@@ -57,6 +58,7 @@ export function SignInForm({ startCreating = false }: { startCreating?: boolean 
           options: { ...captcha, emailRedirectTo: SITE_URL, data: { display_name: name.trim() } },
         });
         if (error) throw error;
+        queueOffer();   // a new account: the walkthrough's offer once, on the next screen (§5.3)
         if (!data.session) setCheckEmail(true);
         else navigate("/home", { replace: true });   // signed up and in: land on Home (9 Dec, as the app)
       } else {

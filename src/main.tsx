@@ -58,6 +58,7 @@ const router = createHashRouter([
       { path: "wallet", lazy: () => import("./pages/WalletPage").then((m) => ({ Component: m.WalletPage })) },
       { path: "wallet/:id", lazy: () => import("./pages/VoucherPage").then((m) => ({ Component: m.VoucherPage })) },
       { path: "account", lazy: () => import("./pages/AccountPage").then((m) => ({ Component: m.AccountPage })) },
+      { path: "account/help", lazy: () => import("./pages/AccountPage").then((m) => ({ Component: m.HelpPage })) },
       { path: "account/settings", lazy: () => import("./pages/AccountPage").then((m) => ({ Component: m.SettingsPage })) },
       { path: "account/preferences", element: <PreferencesPage /> },
       ...(LIVE_SQL.aiCore ? [

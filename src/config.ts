@@ -90,9 +90,9 @@ export const LIVE_SQL = {
   // 24 Dec (Chat 2, inbox 13:40; checked read-only: my_experience and experience_lists answer guests as on TEST; the
   // signed-in calls and the assistant refuse them). Off: the Me rows hide, For you keeps its own order, Ask only searches.
   aiCore: true,
-  // 50a + 51a (Michael 1 Jan 2027: fireplace/log fire, pubs along a transport line): TEST only until Michael OKs them for
-  // live (Chat 2, inbox 74dab72). Off: no "Near a station" filter, no "Along a line" crawl.
-  lines: IS_TEST_PROJECT,
+  // 50a + 51a (Michael 1 Jan 2027: fireplace/log fire, pubs along a transport line): live since 2 Jan (run 10:24), line
+  // data imported 14:10 (Chat 2, inbox 374f07c). A city with no lines yet hides "Near a station" and "Along a line".
+  lines: true,
 };
 
 // Where people write to for help (shown on Delete my account)

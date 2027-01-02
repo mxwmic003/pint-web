@@ -8,6 +8,7 @@ import { SkeletonRows } from "../components/Skeleton";
 // start page doesn't need (Lighthouse on a phone)
 const ForYouCards = lazy(() => import("../pages/HomePage").then((m) => ({ default: m.ForYouCards })));
 import { PintSheet } from "./PintSheet";
+import { OPEN_IM_HERE } from "../lib/tour";
 import "./nav.css";
 import { PintGlass } from "../components/k/Icon";
 
@@ -17,15 +18,17 @@ import { PintGlass } from "../components/k/Icon";
 export function NavTabBar() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  // What next? › Report a price where you are opens this sheet (the walkthrough, §5.3)
+  useEffect(() => { const o = () => setOpen(true); window.addEventListener(OPEN_IM_HERE, o); return () => window.removeEventListener(OPEN_IM_HERE, o); }, []);
   const explore = ["/explore", "/map", "/prices", "/home"].some((a) => pathname.startsWith(a));
   return (
     <>
       <nav className="tabbar nav-tabbar" aria-label="Main">
-        <NavLink to="/map" {...lightsDim(pathname, "/map")} className={explore ? "tab on" : "tab"}><KExploreIcon /><span>Explore</span></NavLink>
-        <button type="button" className="nav-pint" aria-label="I'm here: rate a pint or report a price" data-testid="nav-pint" onClick={() => setOpen(true)}>
+        <NavLink to="/map" data-tour="explore" {...lightsDim(pathname, "/map")} className={explore ? "tab on" : "tab"}><KExploreIcon /><span>Explore</span></NavLink>
+        <button type="button" className="nav-pint" aria-label="I'm here: rate a pint or report a price" data-testid="nav-pint" data-tour="im-here" onClick={() => setOpen(true)}>
           <PintGlass size={40} outline="#3A1F04" pour />
         </button>
-        <NavLink to="/market" {...lightsDim(pathname, "/market")} className={({ isActive }) => (isActive ? "tab on" : "tab")}><KMarketIcon /><span>Market</span></NavLink>
+        <NavLink to="/market" data-tour="market" {...lightsDim(pathname, "/market")} className={({ isActive }) => (isActive ? "tab on" : "tab")}><KMarketIcon /><span>Market</span></NavLink>
       </nav>
       {open && <PintSheet onClose={() => setOpen(false)} />}
     </>
@@ -42,7 +45,7 @@ export function MeAvatar() {
   const on = pathname.startsWith("/account") || pathname.startsWith("/wallet") || pathname.startsWith("/friends");
   return (
     <div className="nav-top">
-      <button type="button" className={`nav-me${on ? " on" : ""}`} aria-label="Me" data-testid="nav-me" onClick={() => navigate("/account")}>{initials}</button>
+      <button type="button" className={`nav-me${on ? " on" : ""}`} aria-label="Me" data-testid="nav-me" data-tour="me" onClick={() => navigate("/account")}>{initials}</button>
     </div>
   );
 }

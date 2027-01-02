@@ -1,4 +1,5 @@
 import { NewCityBanner } from "../components/NewCityBanner";
+import { CompleteSetup } from "../components/Tour";
 import { Fragment, useMemo, useState } from "react";
 import { ScoutWeekHomeCard } from "../components/ScoutWeek";
 import { LIVE_SQL } from "../config";
@@ -115,6 +116,7 @@ export function ForYouCards() {
       <BringForwardChips />
       {!order && cards.scout_week}
       <h2 className="k-home-for-you">For you</h2>
+      <CompleteSetup />
       {(order ?? APP_ORDER.filter((k) => k !== "scout_week")).map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
       <IndexCard pubs={nearby} nearMe={!!me.at} />
     </div>

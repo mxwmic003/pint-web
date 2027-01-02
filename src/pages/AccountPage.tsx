@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { HelpCard } from "../components/Tour";
 import { YourTaste } from "../components/Unlocks";
 import { fetchStamps } from "../lib/passport";
 import { NEW_NAV } from "../nav/flag";
@@ -32,7 +33,7 @@ import { Icon } from "../components/k/Icon";
 // The Me tab (2 Dec; was Account, the app's AccountView): your profile, Friends, My ratings, Price Scout and your pubs,
 // or the sign-in form. Settings (city, appearance, Pro charts, Home Screen, report a bug, sign out, delete my account)
 // are behind the gear, the same for everyone.
-const gear = <Link className="gear" to="/account/settings" aria-label="Settings" data-testid="me-settings">⚙︎</Link>;
+const gear = <span className="button-row"><Link className="gear" to="/account/help" aria-label="Help" data-testid="me-help">?</Link><Link className="gear" to="/account/settings" aria-label="Settings" data-testid="me-settings">⚙︎</Link></span>;
 
 export function AccountPage() {
   const { session, ready } = useAuth();
@@ -189,6 +190,7 @@ export function SettingsPage() {
         detail="Some parts of the app appear once it knows you a little. Switch any of them on early, or off." />}
       <CrownSetting />
       <AddToHomeScreen />
+      <HelpCard />
       <MeCard to="/account/about" data-testid="settings-about" title="ℹ️ About and data sources" detail="Where the pub, venue and weather data comes from, and the licences." />
       <MeCard to="/privacy" data-testid="settings-privacy" title="🔒 Privacy policy" detail="What we keep, why, who helps us run Pint Trader, and your rights." />
       <ReportBug />
@@ -261,5 +263,15 @@ function DeletedNotice() {
       <span>Your account has been deleted.</span>
       <button className="link" onClick={() => setShow(false)}>OK</button>
     </p>
+  );
+}
+
+/** Me › ? (the walkthrough, §5.3): the same Help as in Settings */
+export function HelpPage() {
+  return (
+    <div className="stack">
+      <PageHeader title="Help" back="/account" backLabel="Me" />
+      <HelpCard />
+    </div>
   );
 }
